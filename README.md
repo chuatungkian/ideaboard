@@ -1,4 +1,4 @@
-# IdeaBoard v0.3.1
+# IdeaBoard v0.3.2
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -12,7 +12,7 @@ Open http://localhost:8000. The demo uses local storage; it never uploads demo d
 ## Hosted Supabase
 The project is provisioned in Singapore (ap-southeast-1); config.js contains only its public project URL and browser-safe publishable key. Migrations 001–005 are applied to the hosted project.
 
-Production configuration: email/password and mandatory email confirmation are enabled; anonymous sign-in is enabled. The site URL and exact redirect allowlist entry are https://chuatungkian.github.io/ideaboard/. GitHub Pages uses main / (root).
+Production configuration: email/password and mandatory email confirmation are enabled; anonymous sign-in is enabled. The site URL and exact redirect allowlist entry are https://chuatungkian.github.io/ideaboard/. GitHub Pages uses main / (root). HTML, CSS and JavaScript module URLs include the release version so new deployments do not reuse older cached assets.
 
 Before wider rollout:
 1. Guests authenticate into an isolated account and join private boards using an invitation. Review anonymous-user retention and enable CAPTCHA/rate-limit protection before broad public use.

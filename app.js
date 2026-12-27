@@ -1,7 +1,7 @@
-import {templates,rich,roleFor,scopedSections,filteredPosts,xlsx,qrSvg} from './features.js';
-import {layouts,colors,id,now,board,post,escapeHtml as e,safeUrl,visiblePosts,csv} from './model.js';
-import * as db from './backend.js';
-import {themes,labels,boardColors,fontSizes,initialTheme,storeTheme,applyTheme,colorVars} from './theme.js';
+import {templates,rich,roleFor,scopedSections,filteredPosts,xlsx,qrSvg} from './features.js?v=0.3.2';
+import {layouts,colors,id,now,board,post,escapeHtml as e,safeUrl,visiblePosts,csv} from './model.js?v=0.3.2';
+import * as db from './backend.js?v=0.3.2';
+import {themes,labels,boardColors,fontSizes,initialTheme,storeTheme,applyTheme,colorVars} from './theme.js?v=0.3.2';
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal');
 let appearance=initialTheme(localStorage,matchMedia('(prefers-color-scheme: dark)').matches);
 function syncAppearance(){applyTheme(document.documentElement,appearance);const toggle=$('#mode-toggle');if(toggle){toggle.textContent=appearance.dark?'☀':'☾';toggle.setAttribute('aria-pressed',String(appearance.dark));toggle.setAttribute('aria-label',appearance.dark?'Switch to light mode':'Switch to dark mode');toggle.title=toggle.getAttribute('aria-label')}const scheme=$('#scheme-select');if(scheme)scheme.value=appearance.scheme;const size=$('#font-size');if(size)size.value=String(appearance.fontSize);document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.documentElement).getPropertyValue('--page').trim()}

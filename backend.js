@@ -1,4 +1,4 @@
-import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=0.3.2';
 export const cloud=Boolean(SUPABASE_URL&&SUPABASE_KEY);
 let session=null;try{session=JSON.parse(sessionStorage.getItem('ib-session')||'null')}catch{sessionStorage.removeItem('ib-session')}
 let generation=0,refreshing=null,socket=null,heartbeat=null,stopped=true,reconnect=null;
