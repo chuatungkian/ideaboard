@@ -61,3 +61,13 @@ dialog{width:min(540px,calc(100vw - 24px))}
 @media(max-width:420px){header .actions{flex:1 1 100%;justify-content:space-between}.appearance-controls{flex:1 1 auto}.boardhead h1{font-size:calc(25px * var(--font-scale,1))}}
 
 .post button.ghost{color:inherit}
+
+/* Collaboration and classroom controls inherit the workspace theme. */
+.formatbar,.poll{display:flex;gap:.4rem;flex-wrap:wrap;margin:.4rem 0}
+.invite{display:grid;gap:.5rem;padding:.65rem;border:1px solid currentColor;border-radius:.6rem;overflow-wrap:anywhere}
+.join-qr{display:block;width:min(12rem,100%);height:auto;image-rendering:pixelated;background:white;border-radius:.25rem}
+.feedback{border-left:3px solid currentColor;padding:.5rem;font-size:.9em;overflow-wrap:anywhere}
+.post[draggable=true]{cursor:grab}
+.post[draggable=true]:active{cursor:grabbing}
+.toolbar{flex-wrap:wrap}
+.preview-media{max-width:100%;max-height:55vh}

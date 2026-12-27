@@ -1,42 +1,42 @@
-# IdeaBoard v0.1.0
-An original, responsive collaboration workspace. No third-party copyrighted interface or assets. Dependency-free ES modules; serves on static hosting including GitHub Pages.
+# IdeaBoard v0.3.0
+An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
-## Run locally
+## Quick start
 ```sh
 python3 -m http.server 8000
-# open http://localhost:8000
 npm test
 npm run check
 ```
-The local demo runs without an account, with data stored in the browser. No demo data is written to a configured cloud project.
+Open http://localhost:8000. The demo uses local storage; it never uploads demo data. Cloud data is separate from local data.
 
-## Hosted Supabase project
+## Hosted Supabase
+The project is provisioned in Singapore (ap-southeast-1); config.js contains only its public project URL and browser-safe publishable key. Migrations 001–005 are applied to the hosted project.
 
-The IdeaBoard project is provisioned in Singapore (`ap-southeast-1`). `config.js` points to the live project using a browser-safe publishable key. Database migrations `001_init.sql`, `002_access_hardening.sql` and `003_rls_performance.sql` have been applied. The rollback-only `tests/rls-smoke.sql` verifies privacy, moderation and freeze policies with synthetic fixtures.
+Before production:
+1. In Supabase Authentication, enable email/password and set the Site URL and redirect allowlist to https://chuatungkian.github.io/ideaboard/ (or your actual deployed URL).
+2. For guest participation, enable anonymous sign-ins in Authentication settings. Guests authenticate into an isolated account; they join private boards using an invitation. Enable CAPTCHA/rate-limit protection and review anonymous-user cleanup before opening it publicly.
+3. Test real email confirmation, guest authentication, two browser sessions, Realtime delivery, storage uploads, and recording permissions on target devices. Use a secure HTTPS origin for microphone/camera. Do not use real student information before security and privacy review.
 
-For deployment, set the Supabase Auth Site URL and redirect allowlist to `https://chuatungkian.github.io/ideaboard/`, then test actual email signup/login and two-browser collaboration. Do not use real student information until authentication and production security have been reviewed.
+To move to another Supabase project, execute migrations 001–005 in order on a clean project, update config.js with the project URL and publishable key, and configure Auth as above. Never place the service-role key in the frontend.
 
-## Connect a different Supabase project
-1. Create a Supabase project. Run the three numbered SQL migrations in order in SQL Editor once on a clean project.
-2. In `config.js`, add your project URL and **publishable or anon key** only. Never put a service-role key or database password in the frontend.
-3. Enable email/password authentication; configure the correct site URL and confirmation redirect for your GitHub Pages deployment.
-4. Run the app and sign up/sign in. Cloud data uses the Supabase REST API, scoped with row-level security. Changes are polled every five seconds. Sign in with a second account to verify private boards and public read/write behavior.
-5. Deploy static files from the repository main branch/root in GitHub Pages settings.
+## Collaboration and classroom tools
+- Live Realtime subscriptions with five-second REST fallback. Notifications are in-app new-post notices and recent activity, not email/push.
+- Owner, administrator, moderator, writer and reader access. Owners create/revoke invitation codes, assign role and optional breakout section, change memberships, and remove members. Invitation QR codes are generated locally; no external QR service. Codes expire (maximum 30 days); revoking a code stops new joins, not existing members. Remove the member separately. Signed-in shared read/write boards are discoverable; guest accounts require invitation codes.
+- Board settings: blind submissions reveal approved posts once the contributor submits; submission-only boards restrict non-managers to their own posts; deadlines block participant writes; freeze blocks writes; scheduled posts are hidden from other participants until publication. Scheduled posts use database read-time visibility, not a job scheduler.
+- Post editor supports bold/italic markup, line breaks, local text drafts, custom text fields, and single-choice polls. Drafts are device-local, not synced. Poll choices cannot be modified after votes exist.
+- Private attachments via Supabase Storage (20 MB, allowlisted MIME types). Camera capture and browser microphone recording depend on device/browser permissions; file upload is the fallback. Signed media URLs expire after five minutes. Files uploaded before a failed post save may remain as orphaned objects; review storage retention periodically.
+- Drag posts between Columns sections or reposition Freeform cards. Touch drag is supported for Freeform pointer handling; Columns uses native HTML drag-and-drop, best on desktop. The section selector is an alternative on touch.
+- Board templates, private teacher feedback, moderation queue, post search with section/status/author filters, contributor counts and posts per display name, export to real Excel (.xlsx), CSV, JSON and print/PDF. Audit records cover board, post, membership and invitation changes; managers see audit records. Feedback is visible only to the author of the post and board managers. Analytics use visible data and are not attendance records.
+- Nine layouts: Map is a location collection with map links, not an embedded map. Presentation and existing board management remain.
+- Navy, Maroon, White and Black pastel schemes, light/dark mode, bundled Inter fonts (SIL OFL), responsive layouts, persistent 50–150% font sizing in 10% steps.
 
-Local and cloud data are separate; this release does not automatically migrate local data. Shared read/write boards are discoverable by all signed-in users with those permissions. Private boards are owner-only. Contributor display names are self-reported. Cloud provisioning, live database tests, and production security review remain necessary before using real student information.
+## Tests
+- npm test (model, theme, interface, collaboration utilities, QR matrix, Excel ZIP)
+- npm run check (JavaScript syntax)
+- tests/rls-smoke.sql and tests/classroom-smoke.sql: rollback-only database fixtures; verified on the hosted database.
+- Full-browser integration test could not launch in the build environment (Chromium executable missing); manual mobile/device and end-to-end checks remain outstanding. The automated interface regression uses a mocked DOM.
+- Excel file validated with an independent workbook reader, QR matrix against an independent QR implementation.
+- Actual live sign-in and cross-device end-to-end testing remain deployment acceptance steps.
 
-## Implemented
-Workspace dashboard, search, favourites, archive/restore, duplicate, title and settings, nine layout options (Map is a location list with map links, not an embedded map), draggable freeform cards, post CRUD, URL attachments, comments and hearts, private/read/write access, manual post approval, freeze, slideshow, CSV/JSON export, print/PDF via browser, simple contributor counts. Local mode is single-browser only. Supabase integration code and schema are included; the live project URL and browser-safe publishable key are configured; no secret credentials are included.
-
-## Roadmap
-- v0.2: Supabase realtime subscriptions, private invitation/membership roles, signed uploads, accounts and ownership transfer, audit logs, integration tests.
-- v0.3: classroom response forms, blind submissions, breakout groups, custom fields, scheduling, moderation queues, polls.
-- v0.4: multipage canvas, pen/shapes/connectors, undo/redo, layers, presentation. Interactive embedded map.
-- v0.5: AI synthesis and feedback via a secured server endpoint, teacher analytics, accessibility and translation.
-- v0.6: organisation tenancy, SSO, LMS, retention, backups.
-- v0.7: learning games and live multiplayer, scoreboards.
-
-## Appearance
-Choose Navy, Maroon, White or Black from the header and use the moon/sun switch for dark or light mode. Preferences stay in this browser across visits. Dark mode adapts custom board/post colours without altering saved board data. Inter is bundled as local WOFF2 fonts under the SIL Open Font License (see fonts/OFL.txt).
-
-Font size can be adjusted in 10% steps from 50% to 150%; the header and grid adapt to narrow screens and enlarged typography.
+## Remaining roadmap
+Live multiplayer canvas with shapes/connectors, undo/redo, embedded map, richer WYSIWYG editing and multiple media per post, cloud drafts, organisation tenancy/SSO/LMS, AI tools through secured backend, retention and backup tooling, expanded analytics and notification channels.
