@@ -71,3 +71,40 @@ dialog{width:min(540px,calc(100vw - 24px))}
 .post[draggable=true]:active{cursor:grabbing}
 .toolbar{flex-wrap:wrap}
 .preview-media{max-width:100%;max-height:55vh}
+
+
+/* Phase 4: theme-aware visual studios. All controls use the existing typography scale. */
+.visual-workspace,.geo-workspace{border:1px solid var(--border);border-radius:1rem;overflow:hidden;background:var(--surface);color:var(--ink);margin-bottom:1rem;box-shadow:0 4px 18px #17213812}
+.visual-toolbar,.visual-controls,.visual-modes,.visual-inspector,.geo-controls,.geo-list{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;padding:.65rem}
+.visual-toolbar{gap:0;border-bottom:1px solid var(--border);background:var(--raised);padding:.25rem;display:block}
+.visual-modes,.visual-controls{padding:.35rem}
+.visual-toolbar button,.visual-inspector button,.geo-controls button,.geo-list button{font-size:.85rem;padding:.5rem .72rem;min-height:2.3rem}
+.visual-toolbar button[aria-pressed=true],.geo-controls button[aria-pressed=true]{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}
+.visual-controls input[type=color],.visual-inspector input[type=color]{width:2.65rem;height:2.3rem;padding:.15rem;flex:none}
+.visual-controls select{max-width:12rem}
+.visual-stage{height:clamp(300px,56vh,760px);min-height:300px;overflow:hidden;background:var(--surface);position:relative}
+.visual-stage svg{display:block;width:100%;height:100%;touch-action:none;user-select:none;outline-offset:-3px;color:var(--ink);cursor:crosshair}
+.visual-stage svg [data-object]{cursor:grab;outline:none}
+.visual-stage svg [data-object]:focus{filter:drop-shadow(0 0 2px #9c5876)}
+.visual-stage svg [data-handle]{cursor:nwse-resize}
+.visual-inspector{min-height:3.4rem;border-top:1px solid var(--border);background:var(--raised)}
+.visual-inspector .visual-text{flex:1 1 12rem;min-width:0;min-height:2.6rem;max-height:7rem;resize:vertical}
+.visual-help{color:var(--muted);font-size:.86rem;margin:.2rem}
+.visual-selection,.visual-zoom,.geo-status{font-size:.85rem;color:var(--muted);white-space:nowrap}
+.visual-posts{border:1px solid var(--border);background:var(--surface);border-radius:.75rem;padding:.75rem}
+.visual-posts summary{cursor:pointer;font-weight:650;margin-bottom:.5rem}
+.geo-controls{background:var(--raised);border-bottom:1px solid var(--border)}
+.geo-map{position:relative;height:clamp(320px,53vh,700px);overflow:hidden;touch-action:none;background:#d7e5ec;cursor:grab;isolation:isolate}
+.geo-map:active{cursor:grabbing}.geo-map.pin-mode{cursor:crosshair}
+.geo-layer{position:absolute;inset:0;transform-origin:0 0}
+.geo-tile{position:absolute;max-width:none!important;max-height:none!important;width:256px;height:256px;border-radius:0!important;pointer-events:none;user-select:none;object-fit:fill}
+.geo-marker{position:absolute;z-index:1;transform:translate(-50%,-100%);max-width:12rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:2px solid #263753;background:var(--marker-color,#dce5f2);color:#172138;border-radius:.5rem;box-shadow:0 2px 5px #0005;padding:.35rem .65rem;min-height:2rem;cursor:pointer}
+.geo-marker:after{content:'';position:absolute;width:.45rem;height:.45rem;bottom:0;left:50%;background:#263753;transform:translate(-50%,50%) rotate(45deg)}
+.geo-credit{position:absolute;bottom:0;right:0;z-index:2;background:#ffffffeb;color:#172138;font-size:11px;padding:4px 6px;white-space:normal;text-align:right}
+.geo-credit a{color:#233f70;text-decoration:underline}
+.geo-list{border-top:1px solid var(--border);background:var(--surface);font-size:.85rem}
+.geo-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.geo-fields input{min-width:0;width:100%}
+.geo-cards{margin-top:1rem}
+@media(max-width:550px){.visual-stage{height:52vh}.geo-map{height:48vh}.visual-modes,.visual-controls,.visual-inspector,.geo-controls{gap:.3rem}.visual-toolbar button,.visual-inspector button,.geo-controls button{font-size:.77rem;padding:.42rem .55rem}.visual-inspector .visual-text{flex-basis:100%}.geo-fields{grid-template-columns:1fr}.geo-status{white-space:normal}}
+@media print{.visual-toolbar,.visual-inspector,.geo-controls,.geo-list{display:none!important}.visual-stage,.geo-map{height:550px;break-inside:avoid}}

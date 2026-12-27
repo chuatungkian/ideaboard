@@ -1,4 +1,4 @@
-# IdeaBoard v0.3.2
+# IdeaBoard v0.4.0
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -10,7 +10,7 @@ npm run check
 Open http://localhost:8000. The demo uses local storage; it never uploads demo data. Cloud data is separate from local data.
 
 ## Hosted Supabase
-The project is provisioned in Singapore (ap-southeast-1); config.js contains only its public project URL and browser-safe publishable key. Migrations 001–005 are applied to the hosted project.
+The project is provisioned in Singapore (ap-southeast-1); config.js contains only its public project URL and browser-safe publishable key. Migrations 001–006 are applied to the hosted project.
 
 Production configuration: email/password and mandatory email confirmation are enabled; anonymous sign-in is enabled. The site URL and exact redirect allowlist entry are https://chuatungkian.github.io/ideaboard/. GitHub Pages uses main / (root). HTML, CSS and JavaScript module URLs include the release version so new deployments do not reuse older cached assets.
 
@@ -19,7 +19,7 @@ Before wider rollout:
 2. Keep confirmation enabled and configure a production SMTP provider if registration volume exceeds the built-in mail service limits.
 3. Test real email confirmation, guest authentication, two browser sessions, Realtime delivery, storage uploads, and recording permissions on target devices. Use a secure HTTPS origin for microphone/camera. Do not use real student information before security and privacy review.
 
-To move to another Supabase project, execute migrations 001–005 in order on a clean project, update config.js with the project URL and publishable key, and configure Auth as above. Never place the service-role key in the frontend.
+To move to another Supabase project, execute migrations 001–006 in order on a clean project, update config.js with the project URL and publishable key, and configure Auth as above. Never place the service-role key in the frontend.
 
 ## Collaboration and classroom tools
 - Live Realtime subscriptions with five-second REST fallback. Notifications are in-app new-post notices and recent activity, not email/push.
@@ -29,7 +29,7 @@ To move to another Supabase project, execute migrations 001–005 in order on a 
 - Private attachments via Supabase Storage (20 MB, allowlisted MIME types). Camera capture and browser microphone recording depend on device/browser permissions; file upload is the fallback. Signed media URLs expire after five minutes. Files uploaded before a failed post save may remain as orphaned objects; review storage retention periodically.
 - Drag posts between Columns sections or reposition Freeform cards. Touch drag is supported for Freeform pointer handling; Columns uses native HTML drag-and-drop, best on desktop. The section selector is an alternative on touch.
 - Board templates, private teacher feedback, moderation queue, post search with section/status/author filters, contributor counts and posts per display name, export to real Excel (.xlsx), CSV, JSON and print/PDF. Audit records cover board, post, membership and invitation changes; managers see audit records. Feedback is visible only to the author of the post and board managers. Analytics use visible data and are not attendance records.
-- Nine layouts: Map is a location collection with map links, not an embedded map. Presentation and existing board management remain.
+- Eleven layouts including Whiteboard, Mind Map and interactive Map. Presentation and existing board management remain.
 - Navy, Maroon, White and Black pastel schemes, light/dark mode, bundled Inter fonts (SIL OFL), responsive layouts, persistent 50–150% font sizing in 10% steps.
 
 ## Tests
@@ -40,5 +40,12 @@ To move to another Supabase project, execute migrations 001–005 in order on a 
 - Excel file validated with an independent workbook reader, QR matrix against an independent QR implementation.
 - Actual live sign-in and cross-device end-to-end testing remain deployment acceptance steps.
 
+## Phase 4 visual workspaces
+- **Whiteboard**: pan and zoom over an effectively unbounded vector workspace (coordinates bounded server-side), draw with a pen, create notes/text/rectangles/ellipses/arrows, resize, move, duplicate, recolour and layer objects. Select two objects to make a linked connector.
+- **Mind Map**: same vector tools, child nodes, directed links, automatic level arrangement, locally collapsible branches. Cycles are handled during arrangement. Undo/redo is local per user/board, up to 100 commands; conflicting remote edits prevent destructive undo. Arrange and add-child operations can involve multiple undo steps. Managers can edit objects; writers own their objects. Moderated boards restrict visual edits to managers so the drawing surface cannot bypass post approval. Existing board posts remain available on visual boards.
+- **Map**: interactive pan/zoom, latitude/longitude entry, tap-to-place pins, custom marker colours and titles, map-linked post cards and geography exploration template. Map tile availability depends on OpenStreetMap's best-effort public service; attribution is visible, only visible tiles are requested and browser caching is used. For high-traffic deployments, use an appropriate hosted or self-hosted tile provider. Coordinates remain in Supabase; browsing a map viewport requests tiles from OpenStreetMap. No address geocoding or location tracking.
+- Saved visual objects use per-row ownership, the board's existing permission/deadline/freeze/section/visibility rules, audit events and Realtime; JSON backups include accessible visual objects. CSV/Excel include post coordinates.
+- Create a board and choose Whiteboard, Mind Map or Map, or use Visual brainstorm, Concept map and Geography exploration templates.
+
 ## Remaining roadmap
-Live multiplayer canvas with shapes/connectors, undo/redo, embedded map, richer WYSIWYG editing and multiple media per post, cloud drafts, organisation tenancy/SSO/LMS, AI tools through secured backend, retention and backup tooling, expanded analytics and notification channels.
+Multi-page canvases, simultaneous live cursors, vector export, richer WYSIWYG editing and multiple media per post, cloud drafts, organisation tenancy/SSO/LMS, AI tools through secured backend, retention and backup tooling, expanded analytics and notification channels.
