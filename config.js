@@ -1,3 +1,3 @@
-// Copy your Supabase project URL and publishable/anon key here (never use service_role).
-export const SUPABASE_URL='';
-export const SUPABASE_KEY='';
+// Public browser configuration; never use a service-role or secret key here.
+export const SUPABASE_URL="https://fcgpwmdfceuflvedazso.supabase.co";
+export const SUPABASE_KEY="sb_publishable_fowxyvhgdRjeHlWE5C0CkQ_LZYpW_x8";
