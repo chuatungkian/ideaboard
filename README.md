@@ -1,4 +1,4 @@
-# IdeaBoard v0.3.0
+# IdeaBoard v0.3.1
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -12,9 +12,11 @@ Open http://localhost:8000. The demo uses local storage; it never uploads demo d
 ## Hosted Supabase
 The project is provisioned in Singapore (ap-southeast-1); config.js contains only its public project URL and browser-safe publishable key. Migrations 001–005 are applied to the hosted project.
 
-Before production:
-1. In Supabase Authentication, enable email/password and set the Site URL and redirect allowlist to https://chuatungkian.github.io/ideaboard/ (or your actual deployed URL).
-2. For guest participation, enable anonymous sign-ins in Authentication settings. Guests authenticate into an isolated account; they join private boards using an invitation. Enable CAPTCHA/rate-limit protection and review anonymous-user cleanup before opening it publicly.
+Production configuration: email/password and mandatory email confirmation are enabled; anonymous sign-in is enabled. The site URL and exact redirect allowlist entry are https://chuatungkian.github.io/ideaboard/. GitHub Pages uses main / (root).
+
+Before wider rollout:
+1. Guests authenticate into an isolated account and join private boards using an invitation. Review anonymous-user retention and enable CAPTCHA/rate-limit protection before broad public use.
+2. Keep confirmation enabled and configure a production SMTP provider if registration volume exceeds the built-in mail service limits.
 3. Test real email confirmation, guest authentication, two browser sessions, Realtime delivery, storage uploads, and recording permissions on target devices. Use a secure HTTPS origin for microphone/camera. Do not use real student information before security and privacy review.
 
 To move to another Supabase project, execute migrations 001–005 in order on a clean project, update config.js with the project URL and publishable key, and configure Auth as above. Never place the service-role key in the frontend.
