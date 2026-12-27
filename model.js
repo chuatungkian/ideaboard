@@ -1,5 +1,5 @@
 export const layouts=['Wall','Columns','Grid','Table','Freeform','Rows','Timeline','Stream','Map'];
-export const colors=['#e0ecdc','#f8e4ac','#eadcf3','#d8e7f7','#f7d8ca','#f5f5f1'];
+export const colors=['#dce5f2','#f2dce3','#f2f1ed','#e3e4e8','#e6dce9','#f5e8ed'];
 export const id=()=>crypto.randomUUID();
 export const now=()=>new Date().toISOString();
 export function board(title='Untitled board',layout='Columns'){return {id:id(),title,description:'',layout,color:colors[0],sections:['Ideas','Questions','Next steps'],comments:true,reactions:true,moderation:false,frozen:false,visibility:'private',favorite:false,archived:false,created_at:now()}}

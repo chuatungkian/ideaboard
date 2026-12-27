@@ -35,3 +35,8 @@ Workspace dashboard, search, favourites, archive/restore, duplicate, title and s
 - v0.5: AI synthesis and feedback via a secured server endpoint, teacher analytics, accessibility and translation.
 - v0.6: organisation tenancy, SSO, LMS, retention, backups.
 - v0.7: learning games and live multiplayer, scoreboards.
+
+## Appearance
+Choose Navy, Maroon, White or Black from the header and use the moon/sun switch for dark or light mode. Preferences stay in this browser across visits. Dark mode adapts custom board/post colours without altering saved board data. Inter is bundled as local WOFF2 fonts under the SIL Open Font License (see fonts/OFL.txt).
+
+Font size can be adjusted in 10% steps from 50% to 150%; the header and grid adapt to narrow screens and enlarged typography.
