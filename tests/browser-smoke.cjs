@@ -46,6 +46,7 @@ const assert=require('node:assert/strict');
   const dims=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,inner:innerWidth}));
   console.log(name,scale,JSON.stringify(dims));
   if(dims.scroll>dims.viewport+2)console.log('OVERFLOW',name,scale,await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>{let b=e.getBoundingClientRect();return b.width>0&&b.right>document.documentElement.clientWidth+4}).slice(0,12).map(e=>({tag:e.tagName,class:e.className,width:e.getBoundingClientRect().width}))));
+  assert.ok(dims.scroll<=dims.viewport+2, name+' '+scale+' horizontal overflow');
  }
  await page.getByRole('button',{name:'Singapore QA',exact:true}).click();
  await page.getByRole('dialog').getByRole('heading',{name:'Singapore QA'}).waitFor();

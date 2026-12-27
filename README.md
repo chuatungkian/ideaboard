@@ -1,4 +1,4 @@
-# IdeaBoard v0.4.0
+# IdeaBoard v0.4.1
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -49,3 +49,6 @@ To move to another Supabase project, execute migrations 001–006 in order on a 
 
 ## Remaining roadmap
 Multi-page canvases, simultaneous live cursors, vector export, richer WYSIWYG editing and multiple media per post, cloud drafts, organisation tenancy/SSO/LMS, AI tools through secured backend, retention and backup tooling, expanded analytics and notification channels.
+
+### Responsive browser checks
+GitHub Actions runs the interactive smoke suite at desktop (1440×900), tablet (768×1024) and mobile (390×844) viewports, including touch input, 50/100/150% font controls and first-pin visibility. Map tiles are stubbed in CI to avoid unnecessary requests; live map rendering is checked separately.

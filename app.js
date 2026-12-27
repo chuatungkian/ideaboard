@@ -1,10 +1,10 @@
-import {mountVisual,isVisualLayout} from './visual.js?v=0.4.0';
-import {mountGeography} from './geo.js?v=0.4.0';
-import {coordinates} from './visual-model.js?v=0.4.0';
-import {templates,rich,roleFor,scopedSections,filteredPosts,xlsx,qrSvg} from './features.js?v=0.4.0';
-import {layouts,colors,id,now,board,post,escapeHtml as e,safeUrl,visiblePosts,csv} from './model.js?v=0.4.0';
-import * as db from './backend.js?v=0.4.0';
-import {themes,labels,boardColors,fontSizes,initialTheme,storeTheme,applyTheme,colorVars} from './theme.js?v=0.4.0';
+import {mountVisual,isVisualLayout} from './visual.js?v=0.4.1';
+import {mountGeography} from './geo.js?v=0.4.1';
+import {coordinates} from './visual-model.js?v=0.4.1';
+import {templates,rich,roleFor,scopedSections,filteredPosts,xlsx,qrSvg} from './features.js?v=0.4.1';
+import {layouts,colors,id,now,board,post,escapeHtml as e,safeUrl,visiblePosts,csv} from './model.js?v=0.4.1';
+import * as db from './backend.js?v=0.4.1';
+import {themes,labels,boardColors,fontSizes,initialTheme,storeTheme,applyTheme,colorVars} from './theme.js?v=0.4.1';
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal');
 let appearance=initialTheme(localStorage,matchMedia('(prefers-color-scheme: dark)').matches);
 function syncAppearance(){applyTheme(document.documentElement,appearance);const toggle=$('#mode-toggle');if(toggle){toggle.textContent=appearance.dark?'☀':'☾';toggle.setAttribute('aria-pressed',String(appearance.dark));toggle.setAttribute('aria-label',appearance.dark?'Switch to light mode':'Switch to dark mode');toggle.title=toggle.getAttribute('aria-label')}const scheme=$('#scheme-select');if(scheme)scheme.value=appearance.scheme;const size=$('#font-size');if(size)size.value=String(appearance.fontSize);document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.documentElement).getPropertyValue('--page').trim()}

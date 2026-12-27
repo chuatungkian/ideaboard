@@ -1,4 +1,4 @@
-import {escapeHtml as e} from './model.js?v=0.4.0';
+import {escapeHtml as e} from './model.js?v=0.4.1';
 export const templates={
  'Brainstorming':['Ideas','Questions','Next steps'],
  'Lesson reflection':['What I learnt','Questions','Next steps'],

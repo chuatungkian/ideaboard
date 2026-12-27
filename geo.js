@@ -1,4 +1,4 @@
-import {clamp,color,project,unproject,visibleTiles,markerPosition,coordinates} from './visual-model.js?v=0.4.0';
+import {clamp,color,project,unproject,visibleTiles,markerPosition,coordinates} from './visual-model.js?v=0.4.1';
 const views=new Map();
 const TILE_TEMPLATE='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const tileURL=t=>TILE_TEMPLATE.replace('{z}',t.z).replace('{x}',t.x).replace('{y}',t.y);
@@ -7,7 +7,10 @@ function button(label,fn,disabled=false){const b=element('button','',label);b.ty
 export function mountGeography(root,board,posts,{canWrite,add,view,error}){
  if(!root)return;
  const located=posts.filter(p=>p.lat!==null&&p.lng!==null&&p.lat!==undefined&&p.lng!==undefined&&Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lng)));
- const state=views.get(board.id)||{lat:located.length?Number(located[0].lat):0,lng:located.length?Number(located[0].lng):0,z:located.length?8:2,pin:false};views.set(board.id,state);
+ const state=views.get(board.id)||{lat:located.length?Number(located[0].lat):0,lng:located.length?Number(located[0].lng):0,z:located.length?8:2,pin:false,hasLocated:located.length>0};
+ // Centre the first mapped post even if the board was initially opened empty. On a narrow viewport, the world view can otherwise hide the new marker.
+ if(located.length&&!state.hasLocated){state.lat=Number(located[0].lat);state.lng=Number(located[0].lng);state.z=Math.max(state.z,8);state.hasLocated=true}
+ views.set(board.id,state);
  const controls=element('div','geo-controls'),map=element('div','geo-map'),layer=element('div','geo-layer'),credit=element('div','geo-credit'),status=element('span','geo-status'),list=element('div','geo-list');map.tabIndex=0;map.setAttribute('aria-label','Interactive geographic board. Arrow keys pan, plus and minus zoom.');layer.setAttribute('aria-hidden','false');map.append(layer,credit);
  const attribution=element('a','','© OpenStreetMap contributors');attribution.href='https://www.openstreetmap.org/copyright';attribution.target='_blank';attribution.rel='noopener noreferrer';credit.append(attribution);
  const issue=element('a','','Report a map issue');issue.href='https://www.openstreetmap.org/fixthemap';issue.target='_blank';issue.rel='noopener noreferrer';credit.append(document.createTextNode(' · '),issue);

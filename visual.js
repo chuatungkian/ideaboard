@@ -1,4 +1,4 @@
-import {clamp,color,drawing,visibleObjects,mindLayout,bounds,nextZ,objectData} from './visual-model.js?v=0.4.0';
+import {clamp,color,drawing,visibleObjects,mindLayout,bounds,nextZ,objectData} from './visual-model.js?v=0.4.1';
 const NS='http://www.w3.org/2000/svg',views=new Map();
 function node(tag,attrs={},text){const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(text!==undefined)el.textContent=text;return el}
 function control(label,handler,opts={}){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=!!opts.disabled;if(opts.active)b.setAttribute('aria-pressed','true');b.addEventListener('click',handler);return b}
