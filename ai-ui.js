@@ -2,7 +2,7 @@ import {providers,tasks,endpoint,validateProfile,generate,listModels,boardContex
 import {createVault} from './ai-vault.js?v=0.5.0';
 const el=(tag,text='',cls='')=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(text,fn,cls='')=>{const n=el('button',text,cls);n.type='button';n.addEventListener('click',fn);return n};
-const labelled=(title,input)=>{const n=el('label',title);n.append(input);return n};
+const labelled=(title,input)=>{const n=el('label',title);input.setAttribute('aria-label',title);n.append(input);return n};
 const input=(type,value='',placeholder='')=>{const n=el('input');n.type=type;n.value=value;n.placeholder=placeholder;return n};
 const textarea=(value='',rows=5)=>{const n=el('textarea');n.value=value;n.rows=rows;return n};
 const select=(values,value)=>{const n=el('select');for(const [v,t] of values){const opt=el('option',t);opt.value=v;n.append(opt)}n.value=value;return n};
@@ -40,7 +40,7 @@ export function mountAI(root,ctx){
   const endpointLabel=labelled('API base URL',base),keyLabel=labelled('Your API key (blank keeps saved key)',key),details=el('p','','ai-note'),stored=el('p','','ai-note'),confirm=check('I understand this key is stored encrypted locally and used directly with the selected endpoint.');
   const daily=input('number',s.dailyLimit);daily.min='1';daily.max='200';const max=input('number',s.maxTokens);max.min='64';max.max='4096';
   const models=select([['','Choose a discovered model']],''),modelLabel=labelled('Discovered models',models);modelLabel.hidden=true;models.onchange=()=>{if(models.value)model.value=models.value};
-  function loadProfile(){const p=providers[provider.value],old=s.profiles[provider.value];base.value=old?.base||p.base;base.readOnly=!p.custom;model.value=old?.model||p.model;key.value='';confirm[1].checked=false;stored.textContent=old?(old.key?'Key saved in encrypted vault.':'Saved local endpoint (no key).'):'No saved profile.';keyLabel.firstChild.textContent=p.key?'Your API key (blank keeps saved key)':'Optional endpoint key (Ollama local can omit)';details.textContent=p.custom?'Use only an endpoint you trust. HTTPS is required except loopback HTTP. Browser CORS and local-network permissions must allow access.':'Requests go directly to '+p.base+'. Some providers block browser requests or recommend server-side keys.';modelLabel.hidden=true;list.replaceChildren()}
+  function loadProfile(){const p=providers[provider.value],old=s.profiles[provider.value];base.value=old?.base||p.base;base.readOnly=!p.custom;model.value=old?.model||p.model;key.value='';confirm[1].checked=false;stored.textContent=old?(old.key?'Key saved in encrypted vault.':'Saved local endpoint (no key).'):'No saved profile.';keyLabel.firstChild.textContent=p.key?'Your API key (blank keeps saved key)':'Optional endpoint key (Ollama local can omit)';key.setAttribute('aria-label',keyLabel.firstChild.textContent);details.textContent=p.custom?'Use only an endpoint you trust. HTTPS is required except loopback HTTP. Browser CORS and local-network permissions must allow access.':'Requests go directly to '+p.base+'. Some providers block browser requests or recommend server-side keys.';modelLabel.hidden=true;list.replaceChildren()}
   provider.onchange=loadProfile;loadProfile();
   const savedProfile=()=>{
    const p=providers[provider.value],old=s.profiles[provider.value],candidate={provider:provider.value,base:base.value.trim(),model:model.value.trim(),key:key.value.trim()||old?.key||''};
