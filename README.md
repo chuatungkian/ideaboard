@@ -1,4 +1,4 @@
-# IdeaBoard v0.4.1
+# IdeaBoard v0.5.0
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -10,7 +10,7 @@ npm run check
 Open http://localhost:8000. The demo uses local storage; it never uploads demo data. Cloud data is separate from local data.
 
 ## Hosted Supabase
-The project is provisioned in Singapore (ap-southeast-1); config.js contains only its public project URL and browser-safe publishable key. Migrations 001–006 are applied to the hosted project.
+The project is provisioned in Singapore (ap-southeast-1); config.js contains only its public project URL and browser-safe publishable key. Migrations 001–007 are applied to the hosted project.
 
 Production configuration: email/password and mandatory email confirmation are enabled; anonymous sign-in is enabled. The site URL and exact redirect allowlist entry are https://chuatungkian.github.io/ideaboard/. GitHub Pages uses main / (root). HTML, CSS and JavaScript module URLs include the release version so new deployments do not reuse older cached assets.
 
@@ -52,3 +52,17 @@ Multi-page canvases, simultaneous live cursors, vector export, richer WYSIWYG ed
 
 ### Responsive browser checks
 GitHub Actions runs the interactive smoke suite at desktop (1440×900), tablet (768×1024) and mobile (390×844) viewports, including touch input, 50/100/150% font controls and first-pin visibility. Map tiles are stubbed in CI to avoid unnecessary requests; live map rendering is checked separately.
+
+
+## Phase 5 — AI studio (bring your own key only)
+Open **AI studio** from the dashboard. Create an encrypted vault with a passphrase (at least 10 characters), choose a provider, add your own key and enter a model ID or discover available models, then save. OpenAI, Google Gemini, Anthropic Claude, DeepSeek, Ollama (local endpoint, optional key), and custom OpenAI-compatible endpoints are supported through direct browser requests. OpenAI image-capable profiles can generate a single illustration, downloadable or explicitly attached to a cloud post. Providers may reject browser CORS, model IDs, keys or quotas; configure a trusted browser-compatible endpoint if needed. Ollama needs an explicitly allowed origin/local network access. No shared proxy, automatic fallback, central API keys or Supabase secret storage.
+
+The server stores only a board AI opt-in flag, disabled by default, and content the administrator explicitly publishes using existing board/post APIs. Registered board owners/admins (and owners of local demo workspaces) can use board AI after enabling **Allow administrator AI tools** in Board settings; guests and other board roles cannot use board AI. Dashboard AI creates private board plans and concept maps. The encrypted account-scoped IndexedDB vault uses PBKDF2-SHA256 (600,000 iterations) and AES-GCM; it locks on close/sign-out or 15 minutes of inactivity. Keys are not synchronised across devices, included in backups, written to local/session storage, or sent to Supabase. Forgotten passphrase requires a local reset. Encryption protects at rest, not against compromised browser scripts/extensions or an unlocked session. OpenAI and Google recommend avoiding browser-exposed keys; use scoped, short-lived restricted keys and provider-side budget controls, or a user-controlled endpoint. Never enter an organisation-wide secret, service-role key or provider admin key.
+
+AI tasks cover board plans, lesson design, inquiry questions, polls, differentiated tasks, concept maps, rewriting/translation, illustrations, thematic clustering, summaries, misconceptions, perspectives, qualitative sentiment, rubrics, formative feedback, learning progression, grouping strategies, meeting synthesis, action plans, SWOT and learning insights. All results are editable drafts. Board and mind-map plans are validated before creating new private boards; polls and posts open the ordinary review/publish dialog; private feedback is reviewed before sending. AI drafts are not final grades or student placement decisions. Local participation/word frequency analysis requires no model. Mind-map creation uses separate writes, so partial creation is possible on network failure.
+
+Board context is opt-in: approved and already-published posts, limited to 60 responses/22,000 characters, plus up to three comments per response. Excludes attachments, user IDs, location, private feedback, custom fields and board metadata; common identifiers and known display names are redacted best-effort. The exact editable outbound prompt must be explicitly approved; free text may still contain personal information. Do not send confidential or identifying student information. Provider-side retention and processing policies apply. Provider output is untrusted text, with no tool execution or automatic publishing.
+
+The encrypted local audit records attempted generation requests, model, task, status and provider-reported text token counts, not prompts, outputs or keys. Daily request limits and output caps are browser-local safeguards—not global or monetary hard limits, and not enforced by external providers. Model discovery is not counted. No real API calls are performed in CI: adapters are tested with synthetic responses and browser tests intercept mock requests. Full browser CORS compatibility and billing require the administrator's own restricted credentials.
+
+Migration 007 adds the default-off board opt-in flag and relies on existing administrator RLS. No AI credentials or model data are stored in Supabase.

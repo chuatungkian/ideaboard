@@ -19,3 +19,4 @@ jobs:
           server=$!
           trap 'kill "$server" || true' EXIT
           node tests/browser-smoke.cjs
+          node tests/ai-browser-smoke.cjs

@@ -1,4 +1,4 @@
-import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=0.4.1';
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=0.5.0';
 export const cloud=Boolean(SUPABASE_URL&&SUPABASE_KEY);
 let session=null;try{session=JSON.parse(sessionStorage.getItem('ib-session')||'null')}catch{sessionStorage.removeItem('ib-session')}
 let generation=0,refreshing=null,socket=null,heartbeat=null,stopped=true,reconnect=null;
@@ -28,3 +28,4 @@ export function startRealtime(onChange,onStatus=()=>{}){stopRealtime();stopped=f
  async function connect(){if(stopped||!session)return;try{const access=await token();if(stopped)return;socket=new WebSocket(SUPABASE_URL.replace(/^https/,'wss')+'/realtime/v1/websocket?apikey='+encodeURIComponent(SUPABASE_KEY)+'&vsn=1.0.0');const push=(topic,event,payload)=>{if(socket?.readyState===1)socket.send(JSON.stringify({topic,event,payload,ref:String(++ref)}))};socket.onopen=()=>{push('realtime:ideaboard','phx_join',{config:{broadcast:{self:false},presence:{key:''},postgres_changes:['boards','posts','comments','reactions','board_members','poll_votes','visual_objects'].map(table=>({event:'*',schema:'public',table}))},access_token:access});heartbeat=setInterval(()=>push('phoenix','heartbeat',{}),25000)};socket.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event==='postgres_changes')onChange();if(m.event==='phx_reply'&&m.topic==='realtime:ideaboard')onStatus(m.payload?.status==='ok')}catch{}};socket.onclose=()=>{clearInterval(heartbeat);onStatus(false);if(!stopped)reconnect=setTimeout(connect,4000)};socket.onerror=()=>onStatus(false)}catch{onStatus(false);if(!stopped)reconnect=setTimeout(connect,5000)}}
  connect()
 }
+

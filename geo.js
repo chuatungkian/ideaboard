@@ -1,4 +1,4 @@
-import {clamp,color,project,unproject,visibleTiles,markerPosition,coordinates} from './visual-model.js?v=0.4.1';
+import {clamp,color,project,unproject,visibleTiles,markerPosition,coordinates} from './visual-model.js?v=0.5.0';
 const views=new Map();
 const TILE_TEMPLATE='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const tileURL=t=>TILE_TEMPLATE.replace('{z}',t.z).replace('{x}',t.x).replace('{y}',t.y);
@@ -39,3 +39,4 @@ export function mountGeography(root,board,posts,{canWrite,add,view,error}){
  map.addEventListener('keydown',ev=>{if(ev.key==='+'||ev.key==='=')zoom(1);else if(ev.key==='-')zoom(-1);else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(ev.key)){ev.preventDefault();pan(ev.key==='ArrowLeft'?-100:ev.key==='ArrowRight'?100:0,ev.key==='ArrowUp'?-100:ev.key==='ArrowDown'?100:0)}});
  paint();const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(paint):null;observer?.observe(map);return()=>{disposed=true;observer?.disconnect()};
 }
+

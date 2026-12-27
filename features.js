@@ -1,4 +1,4 @@
-import {escapeHtml as e} from './model.js?v=0.4.1';
+import {escapeHtml as e} from './model.js?v=0.5.0';
 export const templates={
  'Brainstorming':['Ideas','Questions','Next steps'],
  'Lesson reflection':['What I learnt','Questions','Next steps'],
@@ -36,3 +36,4 @@ export function qrMatrix(value){
  let k=0;for(let right=n-1;right>=1;right-=2){if(right===6)right=5;const up=((right+1)&2)===0;for(let v=0;v<n;v++){const y=up?n-1-v:v;for(let j=0;j<2;j++){const x=right-j;if(m[y][x]!==null)continue;const b=k<code.length*8?(code[k>>>3]>>>(7-k%8))&1:0;k++;put(x,y,b^((x+y)%2===0));}}}return m
 }
 export function qrSvg(value){const matrix=qrMatrix(value);let path='';matrix.forEach((row,y)=>row.forEach((cell,x)=>{if(cell)path+='M'+(x+4)+' '+(y+4)+'h1v1h-1z'}));return '<svg class="join-qr" viewBox="0 0 45 45" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Invitation QR code"><rect width="45" height="45" fill="white"/><path d="'+path+'" fill="black"/></svg>'}
+
