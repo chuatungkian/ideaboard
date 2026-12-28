@@ -10,4 +10,17 @@ export function visibleObjects(objects,collapsed){const hidden=new Set(),edges=o
 export function mindLayout(objects){const nodes=objects.filter(o=>o.kind==='node'),ids=new Set(nodes.map(o=>o.id)),edges=objects.filter(o=>o.kind==='connector'&&ids.has(o.payload?.from)&&ids.has(o.payload?.to));const hasParent=new Set(edges.map(o=>o.payload.to)),seen=new Set(),levels=new Map(),result=[];const walk=(id,depth)=>{if(seen.has(id))return;seen.add(id);const row=levels.get(depth)||0;levels.set(depth,row+1);result.push({id,x:80+depth*270,y:80+row*140});edges.filter(e=>e.payload.from===id).forEach(e=>walk(e.payload.to,depth+1))};nodes.filter(n=>!hasParent.has(n.id)).forEach(n=>walk(n.id,0));nodes.forEach(n=>walk(n.id,0));return result}
 export function bounds(objects){const shapes=objects.filter(o=>o.kind!=='connector');if(!shapes.length)return {x:-100,y:-100,w:800,h:500};const x=Math.min(...shapes.map(o=>o.x)),y=Math.min(...shapes.map(o=>o.y));return {x,y,w:Math.max(...shapes.map(o=>o.x+o.w))-x,h:Math.max(...shapes.map(o=>o.y+o.h))-y}}
 export function nextZ(objects){return Math.min(1000000,Math.max(0,...objects.map(o=>o.z||0))+1)}
-export function objectData(kind,pos,section,fill,objects){const isNode=kind==='node',isText=kind==='text';return {kind,x:clamp(pos.x,-999999,999999),y:clamp(pos.y,-999999,999999),w:isText?220:isNode?210:180,h:isText?70:isNode?90:110,z:nextZ(objects),section,color:color(fill),body:isNode?'New idea':kind==='note'?'New note':isText?'Text':'',payload:{}}}
+export function objectData(kind,pos,section,fill,objects){const isNode=kind==='node',isText=kind==='text';return {kind,x:clamp(pos.x,-999999,999999),y:clamp(pos.y,-999999,999999),w:isText?220:isNode?210:180,h:isText?70:isNode?90:110,z:nextZ(objects),section,color:color(fill),body:isNode?'New idea':isText?'Text':'',payload:kind==='note'?{title:'New note'}:{}}}
+
+
+// Existing notes stored their entire text in body. Treat the first line as a
+// legacy heading without rewriting the object until a user saves an edit.
+export function noteContent(object){
+ const text=String(object?.body??'');
+ if(typeof object?.payload?.title==='string')return {title:object.payload.title,body:text};
+ const [first,...rest]=text.split('\n');
+ return first.length<=160?{title:first||'New note',body:rest.join('\n')}:{title:'Note',body:text};
+}
+export function notePatch(object,title,body){
+ return {body:String(body).slice(0,4000),payload:{...(object?.payload||{}),title:String(title).slice(0,160)}};
+}

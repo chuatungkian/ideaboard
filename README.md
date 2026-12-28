@@ -143,3 +143,5 @@ Rich text is sanitized with an HTML allowlist on rendering; text remains availab
 **v0.7.8:** Inline hyperlinks are visibly blue and underlined in the rich-text editor and published cards. Link colours are contrast-checked against card backgrounds in light and dark modes, and keyboard focus/hover states are visible.
 
 **v0.7.9:** Board actions default to a compact icon toolbar with accessible names, grouped menus, and an expand/collapse control that remembers the user's preference. Existing editor hyperlinks can be clicked to edit their destination or text, or removed while retaining their text. Hovering a hyperlink in a post or editor opens a viewport-aware link peek; external page content loads only on explicit request in a restricted iframe (some sites disallow embedding).
+
+**v0.7.10:** Whiteboard notes now have independent headers and body text (with backwards-compatible rendering of legacy notes), visible selected-object controls above the canvas, and a direct Delete note action. Select a connector to change its line/arrow colour, or set the colour before connecting objects. Canvas undo/redo and the existing object permissions remain in effect.
