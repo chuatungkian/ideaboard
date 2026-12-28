@@ -1,4 +1,4 @@
-import {escapeHtml as e,safeUrl} from './model.js?v=0.7.1';
+import {escapeHtml as e,safeUrl} from './model.js?v=0.7.2';
 export const attachments=p=>Array.isArray(p.attachments)&&p.attachments.length?p.attachments:p.media_path?[{media_path:p.media_path,media_name:p.media_name,media_type:p.media_type}]:[];
 export const validColor=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'';
 export function appearanceStyle(p){const a=p.presentation||{};return validColor(a.gradient)?'background-image:linear-gradient(135deg,'+(validColor(p.color)||'#dce5f2')+','+a.gradient+');':''}
@@ -36,3 +36,14 @@ export function importRows(matrix,sectionNames){
  return rows.map(r=>{let section=get(r,'section','column');return {title:get(r,'title').slice(0,300),body:get(r,'body','content','response').slice(0,20000),author:get(r,'author','display name').slice(0,100),section:sectionNames.includes(section)?section:'',url:safeUrl(get(r,'url','link')),presentation:{tags:tags(get(r,'tags'))}}}).filter(r=>r.title||r.body);
 }
 export function editable(p,b,can,manager,mine){return Boolean(can&&(manager||mine)&&p.board_id===b.id)}
+
+// Keep a dropdown anchored to its trigger without crossing any viewport edge.
+export function menuPlacement(anchor,panel,viewport,inset=12,gap=7){
+ const width=Math.max(0,Math.min(panel.width,viewport.width-2*inset));
+ const left=Math.max(viewport.left+inset,Math.min(anchor.left,viewport.left+viewport.width-inset-width));
+ const topLimit=viewport.top+inset,bottomLimit=viewport.top+viewport.height-inset;
+ const below=Math.max(0,bottomLimit-anchor.bottom-gap),above=Math.max(0,anchor.top-gap-topLimit);
+ const upwards=panel.height>below&&above>below,maxHeight=Math.min(panel.height,upwards?above:below);
+ const top=upwards?Math.max(topLimit,anchor.top-gap-maxHeight):Math.min(bottomLimit,Math.max(topLimit,anchor.bottom+gap));
+ return {left,top,width,maxHeight,upwards};
+}

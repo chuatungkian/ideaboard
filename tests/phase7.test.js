@@ -7,3 +7,16 @@ test('untrusted URL and styling are constrained',()=>{assert.equal(linkCard('jav
 test('code and mathematical content escape markup',()=>{assert.match(highlight('<script>const x=1</script>'),/&lt;script&gt;/);assert.match(mathML('\\frac{1}{2}'),/<mfrac>/);assert.doesNotMatch(mathML('<script>'),/<script>/);assert.match(mathML('x^2'),/<msup>/)});
 test('spreadsheet imports only known fields and sections',()=>{const [r]=importRows([['Title','Body','Section','URL','Tags','user_id','status'],['One','Two','missing','javascript:bad','a,a,b','victim','approved']],['Ideas','']);assert.equal(r.section,'');assert.equal(r.url,'');assert.deepEqual(r.presentation.tags,['a','b']);assert.equal(r.user_id,undefined);assert.equal(r.status,undefined);assert.throws(()=>importRows([['Other'],['x']],[]));assert.equal(tags('a,a,b').length,2)});
 test('archive filter separates active and archived posts',()=>{const b={id:'b'},p={board_id:'b',title:'a',author:'X',created_at:'2026-01-01',status:'approved'},posts=[{...p,id:'a'},{...p,id:'z',archived:true}];assert.deepEqual(filteredPosts(posts,b,'','u',true).map(p=>p.id),['a']);assert.deepEqual(filteredPosts(posts,b,'','u',true,{archived:'true'}).map(p=>p.id),['z'])});
+
+test('board menus fit left, right and bottom viewport edges',async()=>{
+ const {menuPlacement}=await import('../phase7.js');
+ const viewport={left:0,top:0,width:854,height:808};
+ const left=menuPlacement({left:28,top:220,bottom:260},{width:192,height:160},viewport);
+ assert.equal(left.left,28);assert.ok(left.left+left.width<=842);
+ const right=menuPlacement({left:780,top:220,bottom:260},{width:260,height:160},viewport);
+ assert.equal(right.left,582);
+ const bottom=menuPlacement({left:28,top:725,bottom:760},{width:192,height:180},viewport);
+ assert.equal(bottom.upwards,true);assert.ok(bottom.top+bottom.maxHeight<=725);
+ const narrow=menuPlacement({left:5,top:100,bottom:140},{width:500,height:1000},{left:0,top:0,width:320,height:400});
+ assert.equal(narrow.width,296);assert.ok(narrow.top+narrow.maxHeight<=388);
+});

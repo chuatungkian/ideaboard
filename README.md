@@ -127,3 +127,5 @@ Rich text is sanitized with an HTML allowlist on rendering; text remains availab
 `npm run check`, `npm test`, `tests/phase7-smoke.sql` (rollback-only database fixtures), and `tests/phase7-browser-smoke.cjs` cover syntax, feature logic, data isolation, and desktop/mobile interaction.
 
 **v0.7.1:** Hardened both attachment representations and limited section undo to reorder operations so undo cannot remove a newly populated section.
+
+**v0.7.2:** Collaborate and Tools dropdowns are viewport-aware: they stay within the screen, flip above the trigger if necessary, wrap long labels, and scroll internally on short screens. Escape closes the open dropdown.

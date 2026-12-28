@@ -1,21 +1,21 @@
 import {createVault} from './ai-vault.js?v=0.6.3';
-import {attachments,appearanceStyle,validColor,tags,sanitizeHTML,plainHTML,linkCard,contentExtras,importRows} from './phase7.js?v=0.7.1';
-import {parseCsv,parseXlsx} from './org-backup.js?v=0.7.1';
-import {icon} from './icons.js?v=0.7.1';
-import {mountOrganisation} from './org-ui.js?v=0.7.1';
+import {attachments,appearanceStyle,validColor,tags,sanitizeHTML,plainHTML,linkCard,contentExtras,importRows,menuPlacement} from './phase7.js?v=0.7.2';
+import {parseCsv,parseXlsx} from './org-backup.js?v=0.7.2';
+import {icon} from './icons.js?v=0.7.2';
+import {mountOrganisation} from './org-ui.js?v=0.7.2';
 import {orgRole,staff,tenantBoardRole,inWorkspace,aiPermitted} from './org-model.js?v=0.6.3';
-import {mountAI} from './ai-ui.js?v=0.7.1';
-import {mountVisual,isVisualLayout} from './visual.js?v=0.7.1';
-import {mountGeography} from './geo.js?v=0.7.1';
+import {mountAI} from './ai-ui.js?v=0.7.2';
+import {mountVisual,isVisualLayout} from './visual.js?v=0.7.2';
+import {mountGeography} from './geo.js?v=0.7.2';
 import {coordinates} from './visual-model.js?v=0.6.3';
-import {templates,rich,roleFor,scopedSections,filteredPosts,boardPreviewPosts,xlsx,qrSvg} from './features.js?v=0.7.1';
-import {layouts,colors,id,now,board,post,escapeHtml as e,safeUrl,visiblePosts,csv,randomDisplayName,withoutBoard} from './model.js?v=0.7.1';
+import {templates,rich,roleFor,scopedSections,filteredPosts,boardPreviewPosts,xlsx,qrSvg} from './features.js?v=0.7.2';
+import {layouts,colors,id,now,board,post,escapeHtml as e,safeUrl,visiblePosts,csv,randomDisplayName,withoutBoard} from './model.js?v=0.7.2';
 import * as db from './backend.js?v=0.6.3';
 import {themes,labels,boardColors,fontSizes,initialTheme,storeTheme,applyTheme,colorVars} from './theme.js?v=0.6.3';
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal');
 let appearance=initialTheme(localStorage,matchMedia('(prefers-color-scheme: dark)').matches);
 function syncAppearance(){applyTheme(document.documentElement,appearance);const toggle=$('#mode-toggle');if(toggle){toggle.innerHTML=icon(appearance.dark?'sun':'moon');toggle.setAttribute('aria-pressed',String(appearance.dark));toggle.setAttribute('aria-label',appearance.dark?'Switch to light mode':'Switch to dark mode');toggle.title=toggle.getAttribute('aria-label')}const scheme=$('#scheme-select');if(scheme)scheme.value=appearance.scheme;const size=$('#font-size');if(size)size.value=String(appearance.fontSize);document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.documentElement).getPropertyValue('--page').trim()}
-function changeAppearance(next){appearance=storeTheme(localStorage,{...appearance,...next});syncAppearance();syncNavMenus()}
+function changeAppearance(next){appearance=storeTheme(localStorage,{...appearance,...next});syncAppearance();syncNavMenus();positionBoardMenus()}
 let sidebarCollapsed=localStorage.getItem('ib-sidebar-collapsed')==='true';
 function syncSidebar(){
  const sidebar=$('#workspace-sidebar-content'),shell=$('.shell'),toggle=$('#sidebar-toggle');
@@ -152,6 +152,19 @@ function boardSnippet(b){
 }
 function dashboard(){let list=data.boards.filter(b=>inWorkspace(b,workspace)&&(filter==='Archived'?b.archived:!b.archived)&&(filter!=='Favourites'||b.favorite)&&[b.title,b.description].join(' ').toLowerCase().includes(query.toLowerCase()));return '<div class="shell'+(sidebarCollapsed?' sidebar-collapsed':'')+'"><aside id="workspace-sidebar" aria-label="Workspace navigation"><div class="sidebar-heading"><span class="label sidebar-title">Workspace</span>'+button(icon('chevron-left','sidebar-toggle-icon'),'sidebar-toggle','id="sidebar-toggle" type="button" aria-controls="workspace-sidebar-content" aria-expanded="'+!sidebarCollapsed+'" aria-label="'+(sidebarCollapsed?'Expand sidebar':'Collapse sidebar')+'" title="'+(sidebarCollapsed?'Expand sidebar':'Collapse sidebar')+'"','sidebar-toggle')+'</div><nav id="workspace-sidebar-content" aria-label="Workspace destinations">'+(online?'<div class="sidebar-group sidebar-workspaces">'+sidebarLink('Personal','home','workspace','data-id=""',!workspace)+rows('organisations').filter(o=>!o.archived).map(o=>sidebarLink(o.name,organisationInitials(o.name),'workspace','data-id="'+e(o.id)+'"',workspace===o.id,true)).join('')+sidebarLink('Organisations','building','organisations')+'</div>':'')+'<div class="sidebar-group">'+[['All boards','grid'],['Favourites','star'],['Archived','archive']].map(([n,icon])=>sidebarLink(n,icon,'filter','data-value="'+n+'"',filter===n)).join('')+'</div><div class="sidebar-group sidebar-resources"><div class="label">Resources</div>'+sidebarLink('Setup & roadmap','compass','roadmap')+(canAI(null)?sidebarLink('AI studio','spark','ai-studio'):'')+'</div>'+'</nav></aside><main><div class="hero"><div><h1>'+e(workspace?rows('organisations').find(o=>o.id===workspace)?.name||'Organisation':'Your ideas visible')+'</h1><p>Organise thoughts, spark conversations and create together.</p>'+(!canCreate()?'':'<div class="hero-actions">'+button('+ Create board','new','','primary')+button('Templates','templates')+'</div>')+'</div><div class="art" aria-hidden="true"><span class="note">'+icon('spark')+'</span><span class="note">'+icon('pen')+'</span><span class="note">'+icon('check')+'</span></div></div><div class="sectionhead"><h2>'+e(filter)+'</h2><input id="search" placeholder="Search boards…" value="'+e(query)+'" aria-label="Search boards"></div><div class="tiles">'+list.map(b=>'<article class="tile"><div class="thumb" style="'+colorVars(b.color)+appearanceStyle(b)+'" data-act="open" data-id="'+e(b.id)+'" role="button" tabindex="0" aria-label="Open '+e(b.title)+'" aria-describedby="tile-preview-'+e(b.id)+'"><div class="tile-preview-content" id="tile-preview-'+e(b.id)+'">'+boardSnippet(b)+'</div></div><div class="tilebody"><h3 data-act="open" data-id="'+e(b.id)+'" tabindex="0">'+e(b.title)+'</h3><p>'+e(b.description||'No description')+'</p><div class="tilebottom"><span>'+e(b.layout)+' · '+data.posts.filter(p=>p.board_id===b.id).length+' posts</span><span class="tile-actions">'+button(b.favorite?'★':'☆','favorite','data-id="'+b.id+'" aria-label="Toggle favourite"','small ghost')+button('•••','manage','data-id="'+b.id+'" aria-label="Board management"','small ghost')+'</span></div></div></article>').join('')+'</div>'+(list.length?'':'<div class="empty">No boards found.</div>')+'</main></div>'}
 function card(p,b){let comments=data.comments.filter(c=>c.post_id===p.id), count=data.reactions.filter(r=>r.post_id===p.id).length, url=safeUrl(p.url);return '<article class="post '+e(['compact','wide'].includes(p.presentation?.size)?p.presentation.size:'')+' '+e(['outline','dashed','accent'].includes(p.presentation?.border)?'border-'+p.presentation.border:'')+'" data-post="'+p.id+'" draggable="'+(b.layout==='Columns'&&writer(b)&&(owner(b)||mine(p)))+'" style="'+colorVars(p.color)+(b.layout==='Freeform'?'left:'+Number(p.x||0)+'px;top:'+Number(p.y||0)+'px':'')+'"><div class="postmeta"><span>'+e(p.author)+' · '+new Date(p.created_at).toLocaleDateString()+(p.pinned?' · Pinned':'')+(p.archived?' · Archived':'')+(p.status==='pending'?' · Pending approval':'')+'</span>'+((writer(b)&&(owner(b)||mine(p)))?'<label class="select-post" title="Select post"><input type="checkbox" aria-label="Select '+e(p.title||'post')+'" data-select-post="'+p.id+'" '+(selected.has(p.id)?'checked':'')+'></label>':'')+((b.layout==='Columns'&&writer(b)&&(owner(b)||mine(p)))?'<span class="touch-drag" title="Drag to move" aria-label="Drag to move">⠿</span>':'')+((owner(b)||mine(p))&&!b.frozen?button('•••','postmenu','data-id="'+p.id+'" aria-label="Post options"','small ghost'):'')+'</div><h3>'+e(p.title||'Untitled')+'</h3><div class="rich-body">'+(p.body_html?sanitizeHTML(p.body_html):rich(p.body))+'</div>'+contentExtras(p)+extras(p,b)+(url?(/\.(png|jpe?g|gif|webp|avif)([?#]|$)/i.test(url)?'<img src="'+e(url)+'" alt="Post attachment" loading="lazy">':/\.(mp4|webm|ogv|m4v)([?#]|$)/i.test(url)?'<video class="linked-video" controls playsinline preload="metadata" src="'+e(url)+'"></video>':linkCard(url)):'')+(p.location?'<p class="inline-icon">'+icon('pin')+e(p.location)+'</p>':'')+(owner(b)&&p.status==='pending'?button('Approve','approve','data-id="'+p.id+'"','small'):'')+'<div class="postfooter">'+(b.reactions?button('♡ '+count,'react','data-id="'+p.id+'" '+(!writer(b)?'disabled':''),'small'):'')+(b.comments?button('Comment '+comments.length,'comment','data-id="'+p.id+'" '+(!writer(b)?'disabled':''),'small'):'')+'</div>'+comments.map(c=>'<div class="comment"><strong>'+e(c.author)+'</strong> · '+e(c.body)+'</div>').join('')+'</article>'}
+function positionBoardMenus(){
+ const v=globalThis.visualViewport,root=document.documentElement;
+ const viewport={left:v?.offsetLeft||0,top:v?.offsetTop||0,width:v?.width||root.clientWidth,height:v?.height||root.clientHeight};
+ for(const menu of (document.querySelectorAll?.('.board-menu[open]')||[])){
+  const trigger=menu.querySelector('summary'),panel=menu.querySelector('.board-menu-panel');
+  if(!trigger||!panel)continue;
+  const anchor=trigger.getBoundingClientRect();
+  if(anchor.bottom<viewport.top||anchor.top>viewport.top+viewport.height){menu.open=false;continue}
+  panel.style.width='';panel.style.maxWidth=Math.max(0,viewport.width-24)+'px';panel.style.maxHeight='none';
+  const rect=panel.getBoundingClientRect(),placement=menuPlacement(anchor,{width:rect.width,height:rect.height},viewport);
+  Object.assign(panel.style,{left:placement.left+'px',top:placement.top+'px',width:placement.width+'px',maxHeight:placement.maxHeight+'px'});
+ }
+}
 function boardMenu(label,items){return '<details class="board-menu"><summary>'+e(label)+' <span aria-hidden="true">⌄</span></summary><div class="board-menu-panel">'+items+'</div></details>'}
 function quickForm(b,section){return quickSection===section?'<form class="quick-post" data-quick="'+e(section)+'"><input name="title" placeholder="Title" aria-label="Quick post title"><textarea name="body" placeholder="Your idea…" aria-label="Quick post body" required></textarea><div class="actions"><button class="primary" type="submit">Post</button>'+button('Full editor','add','data-section="'+e(section)+'" type="button"')+button('Cancel','quick-cancel','type="button"')+'</div></form>':button('+ Quick post','quick-add','data-section="'+e(section)+'"','cardadd')}
 function columnPref(b,name){try{return JSON.parse(localStorage.getItem('ib-column:'+uid()+':'+b.id+':'+name)||'{}')}catch{return {}}}
@@ -394,10 +407,15 @@ case 'ai-studio':openAI(b);return;
 case 'close':closeAI();resetRecording();modal.close();return;
 }render()}
 document.addEventListener('click',ev=>{for(const menu of (document.querySelectorAll?.('.board-menu[open]')||[]))if(!menu.contains(ev.target)||ev.target.closest('[data-act]'))menu.open=false;let el=ev.target.closest('[data-act]');if(navOpen&&(!ev.target.closest('.nav-menu')||(el&&!['nav-menu','mode'].includes(el.dataset.act))))closeNavMenu();if(!el)return;ev.preventDefault();action(el.dataset.act,el).catch(err=>toast(err.message))});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&navOpen){ev.preventDefault();closeNavMenu(true);return}if(ev.key==='Enter'&&ev.target.matches('[data-act]:not(button)'))ev.target.click()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.querySelector?.('.board-menu[open]')){const menu=document.querySelector('.board-menu[open]');menu.open=false;menu.querySelector('summary')?.focus();ev.preventDefault();return}if(ev.key==='Escape'&&navOpen){ev.preventDefault();closeNavMenu(true);return}if(ev.key==='Enter'&&ev.target.matches('[data-act]:not(button)'))ev.target.click()});
 document.addEventListener('input',ev=>{if(ev.target.id==='search'){query=ev.target.value;let pos=ev.target.selectionStart;render();$('#search').focus();$('#search').setSelectionRange(pos,pos)}});
 document.addEventListener('change',ev=>{const picked=ev.target.dataset?.selectPost;if(picked){if(ev.target.checked)selected.add(picked);else selected.delete(picked);render();return}if(ev.target.id==='font-size'){changeAppearance({fontSize:Number(ev.target.value)});return}if(ev.target.id==='scheme-select'){changeAppearance({scheme:ev.target.value});return}if(ev.target.id==='layout')mutate('boards','PATCH',{id:active,layout:ev.target.value}).catch(err=>toast(err.message))});
 globalThis.addEventListener?.('resize',syncNavMenus);
+globalThis.addEventListener?.('resize',positionBoardMenus);
+globalThis.addEventListener?.('scroll',positionBoardMenus,{passive:true});
+globalThis.visualViewport?.addEventListener('resize',positionBoardMenus);
+globalThis.visualViewport?.addEventListener('scroll',positionBoardMenus);
+document.addEventListener('toggle',ev=>{if(ev.target.matches?.('.board-menu[open]'))positionBoardMenus()},true);
 modal.addEventListener?.('cancel',()=>{closeAI();resetRecording()});
 modal.addEventListener?.('close',()=>{if(!modal.open){closeAI();mediaObservers.get(modal)?.disconnect()}});
 syncAppearance();

@@ -1,9 +1,21 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});try{
-for(const [width,height] of [[1440,900],[390,844]]){
+for(const [width,height] of [[1440,900],[854,808],[390,844]]){
  const context=await browser.newContext({viewport:{width,height},hasTouch:width<500});const page=await context.newPage();const errors=[];page.on('pageerror',err=>errors.push(err.message));await page.goto('http://127.0.0.1:8765/');
  await page.getByRole('button',{name:'Open Team brainstorming'}).click();
+ for(const label of ['Collaborate','Tools']){
+  const summary=page.locator('.board-menu summary').filter({hasText:label});
+  await summary.click();
+  const panel=summary.locator('..').locator('.board-menu-panel');
+  await panel.waitFor({state:'visible'});
+  await page.waitForFunction(()=>{const p=document.querySelector('.board-menu[open] .board-menu-panel');return p&&p.style.left!==''&&p.style.maxHeight!=='none'});
+  const r=await panel.boundingBox();
+  assert.ok(r.x>=0&&r.x+r.width<=width+1&&r.y>=0&&r.y+r.height<=height+1,label+' menu outside viewport '+width+' '+JSON.stringify(r));
+  await page.keyboard.press('Escape');
+  assert.equal(await panel.isVisible(),false);
+ }
+
  await page.locator('.column[data-section=Ideas]').getByRole('button',{name:'Edit',exact:true}).click();
  await page.getByRole('textbox',{name:'Column name'}).fill('Discussion');
  await page.getByRole('button',{name:'Save',exact:true}).click();
