@@ -107,3 +107,8 @@ Organisation governance exports now offer CSV and XLSX. Use the selected format 
 
 ### v0.6.4 — Sidebar icon rail
 Collapsed navigation keeps personal and organisation workspaces, organisation management, board filters, roadmap and AI studio accessible subject to their existing permissions. The same buttons retain labels for screen readers and use titles for tooltips. On small screens the collapsed rail becomes a horizontally scrollable icon row.
+
+### v0.6.5 — Visual template gallery
+The template dialog shows a horizontally scrollable, keyboard-selectable gallery of eight visual layout previews. Columns show the real section names and counts; Whiteboard, Mind Map and Map previews illustrate their corresponding workspaces. Example preview content is not inserted into new boards.
+
+Dashboard board tiles display up to two recent published posts, prioritising pinned posts, using the existing visibility rules and breakout scope. Empty or publication-restricted previews show a neutral empty state.
