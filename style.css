@@ -473,3 +473,30 @@ dialog:has(#layout-gallery) form{grid-template-columns:minmax(0,1fr)}
 .rich-editor-shell #rich-editor{border:none;border-radius:0;min-width:0;min-height:130px;padding:12px;outline:none;background:var(--surface);overflow-wrap:anywhere}
 .rich-editor-shell #rich-editor:focus{outline:none}
 @media (pointer:coarse){.rich-toolbar .rich-tool{width:38px;height:38px}}
+
+/* Keep modal scrollbars inside the rounded outer shell. */
+#modal{padding:8px;overflow:hidden;max-height:90dvh;max-width:calc(100vw - 24px)}
+#modal .modal-scroll{padding:16px;min-width:0;max-height:calc(90dvh - 18px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--muted) transparent}
+#modal .modal-scroll::-webkit-scrollbar{width:7px;height:7px}
+#modal .modal-scroll::-webkit-scrollbar-track{background:transparent}
+#modal .modal-scroll::-webkit-scrollbar-thumb{background:var(--muted);border-radius:999px}
+#modal .modal-scroll::-webkit-scrollbar-button{display:none}
+#modal #form{grid-template-columns:minmax(0,1fr);min-width:0}
+@media(max-width:480px){#modal .modal-scroll{padding:9px 8px}}
+
+/* Compact font controls and inline actions, never native browser prompts. */
+.rich-toolbar .rich-select{font-size:.82em;height:34px;padding:3px 5px;min-width:0;border-radius:5px;max-width:88px;flex:none;background:var(--surface);color:var(--ink)}
+.rich-toolbar .rich-fontName{width:82px}
+.rich-toolbar .rich-fontSize{width:60px}
+.rich-toolbar .rich-alignment{width:68px}
+.rich-colour-mark{font-weight:750;font-size:17px;line-height:1;border-bottom:3px solid #3566a8;padding:0 2px}
+.rich-highlight-mark{display:grid;place-items:center;background:#ffe787;color:#283044;border-radius:3px;width:23px;height:23px}
+.rich-panel{display:grid;gap:8px;min-width:0;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface)}
+.rich-panel[hidden],.rich-panel-error[hidden]{display:none}
+.rich-panel p{margin:0;color:var(--muted)}
+.rich-panel input,.rich-panel select{min-width:0;max-width:100%}
+.rich-panel-error{color:#b42337;font-weight:600}
+.rich-colour-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.rich-colour-row label{display:flex;align-items:center;gap:8px}
+.rich-colour-row input[type=color]{width:44px;height:32px;padding:3px}
+@media(pointer:coarse){.rich-toolbar .rich-select{height:38px}}

@@ -39,7 +39,8 @@ for(const [width,height] of [[1440,900],[854,808],[390,844]]){
  await page.getByRole('textbox',{name:'Title',exact:true}).fill('Rich entry');
  await page.getByRole('textbox',{name:'Your ideas'}).fill('Rich content');
  const editor=page.getByRole('textbox',{name:'Your ideas'}),toolbar=page.getByRole('group',{name:'Text formatting'});
- assert.equal(await toolbar.getByRole('button').count(),10);
+ assert.equal(await toolbar.getByRole('button').count(),12);
+ assert.equal(await toolbar.getByRole('combobox').count(),3);
  const shell=page.locator('.rich-editor-shell');
  assert.equal(await shell.locator('#rich-editor').count(),1);
  const box=await shell.boundingBox(),bar=await toolbar.boundingBox(),field=await editor.boundingBox();
@@ -48,13 +49,36 @@ for(const [width,height] of [[1440,900],[854,808],[390,844]]){
  await toolbar.getByRole('button',{name:'Bold',exact:true}).click();
  assert.equal(await editor.locator('strong,b').textContent(),'Rich content');
  assert.equal(await toolbar.getByRole('button',{name:'Bold',exact:true}).getAttribute('aria-pressed'),'true');
+ const selectText=()=>editor.evaluate(el=>{el.focus();const s=getSelection(),r=document.createRange();r.selectNodeContents(el);s.removeAllRanges();s.addRange(r)});
+ await selectText();await toolbar.getByRole('combobox',{name:'Font type'}).selectOption('Georgia');
+ await selectText();await toolbar.getByRole('combobox',{name:'Font size'}).selectOption('5');
+ await selectText();await toolbar.getByRole('button',{name:'Text colour'}).click();
+ await page.locator('#rich-colour-picker').fill('#123456');await page.locator('#rich-panel').getByRole('button',{name:'Apply',exact:true}).click();
+ await selectText();await toolbar.getByRole('button',{name:'Text highlighting'}).click();
+ await page.locator('#rich-colour-picker').fill('#ffeb3b');await page.locator('#rich-panel').getByRole('button',{name:'Apply',exact:true}).click();
+ await selectText();await toolbar.getByRole('combobox',{name:'Text alignment'}).selectOption('center');
+ const savedHTML=await page.locator('[name=body_html]').inputValue();
+ assert.match(savedHTML,/font-family:\s*Georgia/i);assert.match(savedHTML,/font-size:\s*24px/i);assert.match(savedHTML,/color:\s*rgb\(18, 52, 86\)/i);assert.match(savedHTML,/background-color:/i);assert.match(savedHTML,/text-align:\s*center/i);
+ await selectText();await toolbar.getByRole('button',{name:'Link',exact:true}).click();
+ await page.locator('#rich-link-url').fill('https://example.com/');
+ await page.getByRole('button',{name:'Insert link'}).click();
+ assert.equal(await editor.locator('a').getAttribute('href'),'https://example.com/');
+ await toolbar.getByRole('button',{name:'Save block',exact:true}).click();
+ await page.locator('#rich-block-name').fill('QA block');
+ await page.locator('#rich-panel').getByRole('button',{name:'Save block',exact:true}).click();
+ await editor.fill('');await toolbar.getByRole('button',{name:'Use block',exact:true}).click();
+ await page.locator('#rich-panel').getByRole('button',{name:'Insert block',exact:true}).click();
+ assert.match(await editor.innerText(),/Rich content/);
+ const dialogBounds=await page.locator('#modal').boundingBox(),scrollBounds=await page.locator('.modal-scroll').boundingBox();
+ assert.ok(scrollBounds.x>dialogBounds.x&&scrollBounds.y>dialogBounds.y&&scrollBounds.x+scrollBounds.width<dialogBounds.x+dialogBounds.width&&scrollBounds.y+scrollBounds.height<dialogBounds.y+dialogBounds.height);
+
 
  await page.getByRole('textbox',{name:'Tags (comma separated)'}).fill('science, inquiry');
  await page.getByRole('textbox',{name:'Equation (LaTeX, optional)'}).fill('x^2');
  await page.getByRole('button',{name:'Publish',exact:true}).click();
  await page.getByRole('heading',{name:'Rich entry'}).waitFor();
  assert.equal(await page.locator('.post').filter({has:page.getByRole('heading',{name:'Rich entry'})}).locator('math').count(),1);
- assert.equal(await page.locator('.post').filter({has:page.getByRole('heading',{name:'Rich entry'})}).locator('.rich-body strong,.rich-body b').textContent(),'Rich content');
+ assert.match(await page.locator('.post').filter({has:page.getByRole('heading',{name:'Rich entry'})}).locator('.rich-body').innerText(),/Rich content/);
  assert.deepEqual(errors,[]);await context.close();
 }
 console.log('PASS Phase 7 desktop and mobile authoring flows');

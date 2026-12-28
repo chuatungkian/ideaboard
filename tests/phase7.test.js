@@ -20,3 +20,15 @@ test('board menus fit left, right and bottom viewport edges',async()=>{
  const narrow=menuPlacement({left:5,top:100,bottom:140},{width:500,height:1000},{left:0,top:0,width:320,height:400});
  assert.equal(narrow.width,296);assert.ok(narrow.top+narrow.maxHeight<=388);
 });
+
+test('rich formatting restricts font, sizes and colours to safe values',async()=>{
+ const {safeRichColor,safeRichFont,safeRichSize}=await import('../phase7.js');
+ assert.equal(safeRichColor('#123456'),'#123456');
+ assert.equal(safeRichColor('rgb(18, 52, 86)'),'rgb(18,52,86)');
+ assert.equal(safeRichColor('rgb(999,0,0)'),'');
+ assert.equal(safeRichColor('url(https://example.com/)'),'');
+ assert.equal(safeRichFont('"Times New Roman"'),'Times New Roman');
+ assert.equal(safeRichFont('Arial;position:fixed'),'');
+ assert.equal(safeRichSize('5'),'24px');
+ assert.equal(safeRichSize('9999px'),'');
+});

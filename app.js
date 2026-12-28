@@ -1,15 +1,15 @@
 import {createVault} from './ai-vault.js?v=0.6.3';
-import {attachments,appearanceStyle,validColor,tags,sanitizeHTML,plainHTML,linkCard,contentExtras,importRows,menuPlacement} from './phase7.js?v=0.7.6';
-import {parseCsv,parseXlsx} from './org-backup.js?v=0.7.6';
-import {icon} from './icons.js?v=0.7.6';
-import {mountOrganisation} from './org-ui.js?v=0.7.6';
+import {attachments,appearanceStyle,validColor,tags,sanitizeHTML,plainHTML,linkCard,contentExtras,importRows,menuPlacement,richFonts,richSizes} from './phase7.js?v=0.7.7';
+import {parseCsv,parseXlsx} from './org-backup.js?v=0.7.7';
+import {icon} from './icons.js?v=0.7.7';
+import {mountOrganisation} from './org-ui.js?v=0.7.7';
 import {orgRole,staff,tenantBoardRole,inWorkspace,aiPermitted} from './org-model.js?v=0.6.3';
-import {mountAI} from './ai-ui.js?v=0.7.6';
-import {mountVisual,isVisualLayout} from './visual.js?v=0.7.6';
-import {mountGeography} from './geo.js?v=0.7.6';
+import {mountAI} from './ai-ui.js?v=0.7.7';
+import {mountVisual,isVisualLayout} from './visual.js?v=0.7.7';
+import {mountGeography} from './geo.js?v=0.7.7';
 import {coordinates} from './visual-model.js?v=0.6.3';
-import {templates,rich,roleFor,scopedSections,filteredPosts,boardPreviewPosts,xlsx,qrSvg} from './features.js?v=0.7.6';
-import {layouts,colors,id,now,board,post,escapeHtml as e,safeUrl,visiblePosts,csv,randomDisplayName,withoutBoard} from './model.js?v=0.7.6';
+import {templates,rich,roleFor,scopedSections,filteredPosts,boardPreviewPosts,xlsx,qrSvg} from './features.js?v=0.7.7';
+import {layouts,colors,id,now,board,post,escapeHtml as e,safeUrl,visiblePosts,csv,randomDisplayName,withoutBoard} from './model.js?v=0.7.7';
 import * as db from './backend.js?v=0.6.3';
 import {themes,labels,boardColors,fontSizes,initialTheme,storeTheme,applyTheme,colorVars} from './theme.js?v=0.6.3';
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal');
@@ -249,7 +249,7 @@ function templateGallery(){
  gallery.addEventListener('change',ev=>{if(ev.target.matches('input[name="template"]'))ev.target.closest('.template-card').scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})});
  refresh();
 }
-function dialog(title,form,submit,fn){closeAI();modal.innerHTML='<div class="modalhead"><h2>'+e(title)+'</h2>'+button('✕','close','','small ghost')+'</div><form id="form">'+form+(submit?'<button class="primary" type="submit">'+e(submit)+'</button>':'')+'</form>';if(!modal.open)modal.showModal();hydrateMedia(modal);$('#form').onsubmit=async ev=>{ev.preventDefault();try{await fn(new FormData(ev.target));modal.close();render()}catch(err){toast(err.message)}}}
+function dialog(title,form,submit,fn){closeAI();modal.innerHTML='<div class="modal-scroll"><div class="modalhead"><h2>'+e(title)+'</h2>'+button('✕','close','','small ghost')+'</div><form id="form">'+form+(submit?'<button class="primary" type="submit">'+e(submit)+'</button>':'')+'</form></div>';if(!modal.open)modal.showModal();hydrateMedia(modal);$('#form').onsubmit=async ev=>{ev.preventDefault();try{await fn(new FormData(ev.target));modal.close();render()}catch(err){toast(err.message)}}}
 const mediaObservers=new WeakMap();
 function attachmentPreview(p){
  const type=String(p.media_type||'').toLowerCase(),name=p.media_name||'Attachment';
@@ -309,11 +309,16 @@ const richFormats=[
  ['insertUnorderedList','Bullets','list-bullets'],['insertOrderedList','Numbers','list-numbers'],['formatBlock','Heading','heading'],['createLink','Link','link']
 ];
 const richToggleCommands=new Set(['bold','italic','underline','strikeThrough','insertUnorderedList','insertOrderedList']);
+const alignCommands={left:'justifyLeft',center:'justifyCenter',right:'justifyRight',justify:'justifyFull'};
 function richEditor(p){
  const format=([cmd,label,glyph])=>button(icon(glyph),'format','type="button" data-command="'+cmd+'" aria-label="'+label+'" title="'+label+'" '+(richToggleCommands.has(cmd)?'aria-pressed="false"':''),'rich-tool');
  const group=items=>'<div class="rich-toolbar-group">'+items.map(format).join('')+'</div>';
- const block=(label,act,glyph)=>button(icon(glyph),act,'type="button" aria-label="'+label+'" title="'+label+'"','rich-tool');
- return '<div class="rich-field"><label id="rich-label">Your ideas</label><div class="rich-editor-shell"><div class="rich-toolbar" role="group" aria-label="Text formatting">'+group(richFormats.slice(0,4))+group(richFormats.slice(4,7))+group(richFormats.slice(7))+'<div class="rich-toolbar-group">'+block('Save block','save-block','bookmark')+block('Use block','use-block','layers')+'</div></div><div id="rich-editor" contenteditable="true" role="textbox" aria-labelledby="rich-label" aria-multiline="true">'+(p.body_html?sanitizeHTML(p.body_html):rich(p.body))+'</div></div></div><input type="hidden" name="body" value="'+e(p.body)+'"><input type="hidden" name="body_html" value="'+e(p.body_html||'')+'">';
+ const block=(label,act,glyph)=>button(glyph,act,'type="button" aria-label="'+label+'" title="'+label+'"','rich-tool');
+ const menu=(kind,label,placeholder,opts)=>'<select class="rich-select rich-'+kind+'" data-rich-format="'+kind+'" aria-label="'+label+'" title="'+label+'"><option value="">'+placeholder+'</option>'+opts.map(([v,t])=>'<option value="'+e(v)+'">'+e(t)+'</option>').join('')+'</select>';
+ const fontControls='<div class="rich-toolbar-group">'+menu('fontName','Font type','Font',richFonts.map(f=>[f,f]))+menu('fontSize','Font size','Size',richSizes.map((v,i)=>[String(i+1),v]))+'</div>';
+ const colourControls='<div class="rich-toolbar-group">'+block('Text colour','rich-colour','<span class="rich-colour-mark" aria-hidden="true">A</span>')+block('Text highlighting','rich-highlight','<span class="rich-highlight-mark" aria-hidden="true">'+icon('pen')+'</span>')+'</div>';
+ const alignment='<div class="rich-toolbar-group">'+menu('alignment','Text alignment','Align',[['left','Left'],['center','Centre'],['right','Right'],['justify','Justify']])+'</div>';
+ return '<div class="rich-field"><label id="rich-label">Your ideas</label><div class="rich-editor-shell"><div class="rich-toolbar" role="group" aria-label="Text formatting">'+fontControls+group(richFormats.slice(0,4))+colourControls+alignment+group(richFormats.slice(4,7))+group(richFormats.slice(7))+'<div class="rich-toolbar-group">'+block('Save block','save-block',icon('bookmark'))+block('Use block','use-block',icon('layers'))+'</div></div><div id="rich-panel" class="rich-panel" hidden></div><div id="rich-editor" contenteditable="true" role="textbox" aria-labelledby="rich-label" aria-multiline="true">'+(p.body_html?sanitizeHTML(p.body_html):rich(p.body))+'</div></div></div><input type="hidden" name="body" value="'+e(p.body)+'"><input type="hidden" name="body_html" value="'+e(p.body_html||'')+'">';
 }
 function syncRich(){const node=$('#rich-editor');if(!node)return;const html=sanitizeHTML(node.innerHTML);$('#form [name=body_html]').value=html;$('#form [name=body]').value=node.innerText||plainHTML(html)}
 function rememberRichSelection(){
@@ -324,18 +329,65 @@ function rememberRichSelection(){
   try{ctl.setAttribute('aria-pressed',String(document.queryCommandState(ctl.dataset.command)))}catch{}
  }
 }
-function formatRich(cmd){
- const node=$('#rich-editor');if(!node||!richFormats.some(([key])=>key===cmd))return;
- rememberRichSelection();let value=null;
- if(cmd==='createLink'){value=safeUrl(prompt('Link URL (https)')||'');if(!value)return}
- if(cmd==='formatBlock')value='h2';
- const range=node.richRange;node.focus();
- const selection=document.getSelection();if(range&&node.contains(range.commonAncestorContainer)){selection.removeAllRanges();selection.addRange(range)}
+function restoreRichSelection(){
+ const node=$('#rich-editor');if(!node)return null;
+ const range=node.richRange;node.focus();const selection=document.getSelection();
+ if(range&&node.contains(range.commonAncestorContainer)){selection.removeAllRanges();selection.addRange(range)}
  else if(!selection.rangeCount||!node.contains(selection.getRangeAt(0).commonAncestorContainer)){const end=document.createRange();end.selectNodeContents(node);end.collapse(false);selection.removeAllRanges();selection.addRange(end)}
- document.execCommand(cmd,false,value);syncRich();node.dispatchEvent(new Event('input',{bubbles:true}));rememberRichSelection();
+ return node;
+}
+function richChanged(node){syncRich();node.dispatchEvent(new Event('input',{bubbles:true}));rememberRichSelection()}
+function formatRich(cmd,value=null){
+ const node=$('#rich-editor');if(!node)return;
+ rememberRichSelection();
+ if(cmd==='createLink'){openRichPanel('link');return}
+ if(cmd==='formatBlock')value='h2';
+ const valid=richFormats.some(([key])=>key===cmd)||cmd==='fontName'&&richFonts.includes(value)||cmd==='fontSize'&&/^[1-7]$/.test(value)||['foreColor','hiliteColor'].includes(cmd)&&(validColor(value)||value==='transparent')||Object.values(alignCommands).includes(cmd);
+ if(!valid)return;
+ restoreRichSelection();
+ // Legacy font elements are converted to safe span styles on save.
+ if(cmd==='hiliteColor'){document.execCommand('styleWithCSS',false,true);document.execCommand('hiliteColor',false,value);document.execCommand('styleWithCSS',false,false)}
+ else document.execCommand(cmd,false,value);
+ richChanged(node);
+}
+const blockKey=()=> 'ib-blocks:'+uid()+':'+(workspace||'personal');
+function readRichBlocks(){try{const list=JSON.parse(localStorage.getItem(blockKey())||'[]');return Array.isArray(list)?list.filter(x=>typeof x?.name==='string'&&typeof x.html==='string').slice(-20):[]}catch{return []}}
+function openRichPanel(kind){
+ const node=$('#rich-editor'),panel=$('#rich-panel');if(!node||!panel)return;rememberRichSelection();panel.dataset.kind=kind;
+ const apply=(label)=>button(label,'rich-apply','type="button"','primary small');
+ const cancel=button('Cancel','rich-cancel','type="button"','small');
+ let body='';
+ if(kind==='link'){const selected=node.richRange?.toString()||'';body='<label>Link URL<input id="rich-link-url" type="url" placeholder="https://example.com"></label><label>Link text<input id="rich-link-text" value="'+e(selected)+'" placeholder="Optional display text"></label><div class="actions">'+apply('Insert link')+cancel+'</div>'}
+ if(kind==='colour'||kind==='highlight')body='<div class="rich-colour-row"><label>'+(kind==='colour'?'Text colour':'Highlight colour')+'<input id="rich-colour-picker" type="color" value="'+(kind==='colour'?'#24446a':'#fff59d')+'"></label>'+apply('Apply')+(kind==='highlight'?button('Remove highlight','rich-unhighlight','type="button"','small'):'')+cancel+'</div>';
+ if(kind==='save'){syncRich();body='<label>Block name<input id="rich-block-name" maxlength="80" placeholder="Name this content block"></label><small class="muted">Save the editor’s content on this device for reuse.</small><div class="actions">'+apply('Save block')+cancel+'</div>'}
+ if(kind==='use'){const blocks=readRichBlocks();body=blocks.length?'<label>Saved content block<select id="rich-block-pick">'+blocks.map((x,i)=>'<option value="'+i+'">'+e(x.name)+'</option>').join('')+'</select></label><div class="actions">'+apply('Insert block')+cancel+'</div>':'<p>No saved blocks yet. Write some content and select Save block to create one.</p><div class="actions">'+cancel+'</div>'}
+ panel.innerHTML=body+'<small class="rich-panel-error" role="status" hidden></small>';panel.hidden=false;panel.querySelector('input,select,button')?.focus();
+}
+function closeRichPanel(restore=true){const panel=$('#rich-panel');if(!panel)return;panel.hidden=true;panel.innerHTML='';delete panel.dataset.kind;if(restore)restoreRichSelection()}
+function applyRichPanel(){
+ const panel=$('#rich-panel'),node=$('#rich-editor');if(!panel||!node)return;const kind=panel.dataset.kind,error=panel.querySelector('.rich-panel-error');
+ try{
+  if(kind==='link'){
+   const href=safeUrl($('#rich-link-url').value.trim());if(!href)throw Error('Enter a valid HTTP or HTTPS URL.');
+   const original=node.richRange?.toString()||'',label=$('#rich-link-text').value.trim()||original||href;
+   closeRichPanel();
+   if(original&&label===original)document.execCommand('createLink',false,href);
+   else document.execCommand('insertHTML',false,'<a href="'+e(href)+'" target="_blank" rel="noopener noreferrer">'+e(label)+'</a>');
+   richChanged(node);
+  }else if(kind==='colour'||kind==='highlight'){
+   const value=$('#rich-colour-picker').value;closeRichPanel();formatRich(kind==='colour'?'foreColor':'hiliteColor',value);
+  }else if(kind==='save'){
+   const name=$('#rich-block-name').value.trim();if(!name)throw Error('Enter a block name.');
+   syncRich();const html=$('#form [name=body_html]').value;if(!plainHTML(html).trim())throw Error('Write some content before saving a block.');
+   const blocks=readRichBlocks();blocks.push({name:name.slice(0,80),html});localStorage.setItem(blockKey(),JSON.stringify(blocks.slice(-20)));closeRichPanel();toast('Block saved on this device');
+  }else if(kind==='use'){
+   const block=readRichBlocks()[Number($('#rich-block-pick')?.value)];if(!block)throw Error('No saved block selected.');
+   closeRichPanel();document.execCommand('insertHTML',false,sanitizeHTML(block.html));richChanged(node);toast('Block inserted');
+  }
+ }catch(err){if(error?.isConnected){error.hidden=false;error.textContent=err.message}else toast(err.message)}
 }
 function drawingEditor(p){return '<details class="drawing-tools"><summary>Draw, crop or annotate an image</summary><p>Choose an image, set crop bounds in percent, then draw on the canvas.</p><input id="draw-image" type="file" accept="image/*" aria-label="Image to crop"><div class="crop-inputs">'+[['x',0],['y',0],['w',100],['h',100]].map(([n,v])=>'<label>'+n.toUpperCase()+' (%)<input type="number" min="0" max="100" id="crop-'+n+'" value="'+v+'"></label>').join('')+'</div><button type="button" id="crop-apply">Apply crop</button><canvas id="draw-canvas" width="640" height="360" aria-label="Drawing canvas"></canvas><div class="actions"><label>Pen colour<input id="draw-color" type="color" value="#24446a"></label><button type="button" id="draw-clear">Clear</button><button type="button" id="draw-save">Save drawing</button></div><input id="post-drawing-data" type="hidden" value="'+e(p.presentation?.drawing||'')+'"><small id="drawing-status" role="status">'+(p.presentation?.drawing?'Drawing saved':'')+'</small></details>'}
-function bindEditor(){const node=$('#rich-editor');if(!node)return;node.addEventListener('input',syncRich);$('.rich-toolbar').addEventListener('mousedown',ev=>{if(ev.target.closest('[data-command]')){rememberRichSelection();ev.preventDefault()}});node.addEventListener('paste',ev=>{ev.preventDefault();document.execCommand('insertText',false,ev.clipboardData.getData('text/plain'));syncRich()});syncRich();
+function bindEditor(){const node=$('#rich-editor');if(!node)return;node.addEventListener('input',syncRich);$('.rich-toolbar').addEventListener('mousedown',ev=>{rememberRichSelection();if(ev.target.closest('[data-command]'))ev.preventDefault()});$('.rich-toolbar').addEventListener('change',ev=>{const command=ev.target.dataset.richFormat,value=ev.target.value;if(!command||!value)return;formatRich(command==='alignment'?alignCommands[value]:command,command==='alignment'?null:value);ev.target.value=''});node.addEventListener('paste',ev=>{ev.preventDefault();document.execCommand('insertText',false,ev.clipboardData.getData('text/plain'));syncRich()});syncRich();
  const canvas=$('#draw-canvas'),ctx=canvas.getContext('2d');let image=null,down=false;const clear=()=>{ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height)};clear();
  const data=$('#post-drawing-data');if(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(data.value)){const im=new Image();im.onload=()=>ctx.drawImage(im,0,0,640,360);im.src=data.value}
  $('#draw-image').onchange=()=>{let f=$('#draw-image').files[0];if(!f||f.size>20*1024*1024){toast('Choose an image under 20 MB');return}const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{image=im;URL.revokeObjectURL(url);$('#crop-apply').click()};im.onerror=()=>{URL.revokeObjectURL(url);toast('Cannot open image')};im.src=url};
@@ -411,8 +463,13 @@ case 'fullscreen':if(document.fullscreenElement)await document.exitFullscreen();
 case 'shortcuts':dialog('Keyboard shortcuts','<p>N — New post</p><p>Ctrl / Cmd + Z — Undo reversible edit</p><p>Ctrl / Cmd + Shift + Z — Redo</p><p>Esc — Close dialog or exit fullscreen</p><p>Shortcuts are disabled while typing.</p>',null);return;
 case 'import-posts':if(!admin(b)||!writer(b))throw Error('Board administrator access required');importDialog(b);return;
 case 'youtube':if(!/^[\w-]{11}$/.test(el.dataset.video))return;dialog('YouTube video','<iframe class="document-preview" src="https://www.youtube-nocookie.com/embed/'+e(el.dataset.video)+'" title="YouTube video" allow="fullscreen; encrypted-media; picture-in-picture" referrerpolicy="no-referrer" allowfullscreen></iframe>',null);return;
-case 'save-block':{const name=prompt('Name this reusable content block');if(!name)return;syncRich();const key='ib-blocks:'+uid()+':'+(workspace||'personal'),blocks=JSON.parse(localStorage.getItem(key)||'[]');blocks.push({name:name.slice(0,80),html:$('#form [name=body_html]').value});localStorage.setItem(key,JSON.stringify(blocks.slice(-20)));toast('Block saved on this device');return}
-case 'use-block':{const blocks=JSON.parse(localStorage.getItem('ib-blocks:'+uid()+':'+(workspace||'personal'))||'[]');if(!blocks.length)throw Error('No saved blocks');const n=Number(prompt(blocks.map((x,i)=>(i+1)+'. '+x.name).join('\n')+'\nSelect a block number'));if(blocks[n-1]){$('#rich-editor').insertAdjacentHTML('beforeend',sanitizeHTML(blocks[n-1].html));syncRich();$('#rich-editor').dispatchEvent(new Event('input',{bubbles:true}))}return}
+case 'save-block':openRichPanel('save');return;
+case 'use-block':openRichPanel('use');return;
+case 'rich-colour':openRichPanel('colour');return;
+case 'rich-highlight':openRichPanel('highlight');return;
+case 'rich-cancel':closeRichPanel();return;
+case 'rich-unhighlight':closeRichPanel();formatRich('hiliteColor','transparent');return;
+case 'rich-apply':applyRichPanel();return;
 case 'nav-menu':navOpen=navOpen===el.dataset.menu?null:el.dataset.menu;syncNavMenus();return;
 case 'sidebar-toggle':sidebarCollapsed=!sidebarCollapsed;localStorage.setItem('ib-sidebar-collapsed',String(sidebarCollapsed));syncSidebar();return;
 case 'workspace':selected.clear();quickSection=null;workspace=el.dataset.id||null;active=null;query='';filter='All boards';filters={};slide=-1;history.replaceState(null,'',location.pathname);break;
@@ -479,7 +536,7 @@ case 'ai-studio':openAI(b);return;
 case 'close':closeAI();resetRecording();modal.close();return;
 }render()}
 document.addEventListener('click',ev=>{for(const menu of (document.querySelectorAll?.('.board-menu[open]')||[]))if(!menu.contains(ev.target)||ev.target.closest('[data-act]'))menu.open=false;let el=ev.target.closest('[data-act]');if(navOpen&&(!ev.target.closest('.nav-menu')||(el&&!['nav-menu','mode'].includes(el.dataset.act))))closeNavMenu();if(!el)return;ev.preventDefault();action(el.dataset.act,el).catch(err=>toast(err.message))});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.querySelector?.('.board-menu[open]')){const menu=document.querySelector('.board-menu[open]');menu.open=false;menu.querySelector('summary')?.focus();ev.preventDefault();return}if(ev.key==='Escape'&&navOpen){ev.preventDefault();closeNavMenu(true);return}if(ev.key==='Enter'&&ev.target.matches('[data-act]:not(button)'))ev.target.click()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.closest?.('#rich-panel input')){ev.preventDefault();applyRichPanel();return}if(ev.key==='Escape'&&ev.target.closest?.('#rich-panel')){ev.preventDefault();closeRichPanel();return}if(ev.key==='Escape'&&document.querySelector?.('.board-menu[open]')){const menu=document.querySelector('.board-menu[open]');menu.open=false;menu.querySelector('summary')?.focus();ev.preventDefault();return}if(ev.key==='Escape'&&navOpen){ev.preventDefault();closeNavMenu(true);return}if(ev.key==='Enter'&&ev.target.matches('[data-act]:not(button)'))ev.target.click()});
 document.addEventListener('selectionchange',rememberRichSelection);
 document.addEventListener('input',ev=>{if(ev.target.id==='search'){query=ev.target.value;let pos=ev.target.selectionStart;render();$('#search').focus();$('#search').setSelectionRange(pos,pos)}});
 document.addEventListener('change',ev=>{const picked=ev.target.dataset?.selectPost;if(picked){if(ev.target.checked)selected.add(picked);else selected.delete(picked);render();return}if(ev.target.id==='font-size'){changeAppearance({fontSize:Number(ev.target.value)});return}if(ev.target.id==='scheme-select'){changeAppearance({scheme:ev.target.value});return}});

@@ -137,3 +137,5 @@ Rich text is sanitized with an HTML allowlist on rendering; text remains availab
 **v0.7.5:** Restored the original orange sun as the dot of the enlarged lowercase i and retained the white outline sun inside the orange tile. Explicit equal grid tracks keep orange, green, red and blue tiles square regardless of the sun icon's intrinsic size.
 
 **v0.7.6:** Rich-text formatting now appears in a compact, horizontally scrollable icon toolbar within the same bordered editor field. All formatting and content-block actions remain available, with accessible labels and active-state indication; the selection is retained when using formatting controls.
+
+**v0.7.7:** The rich editor adds font family, font size, text colour, highlight colour/removal and alignment with responsive compact controls. Allowed formatting styles persist through the sanitized HTML representation. Link insertion and reusable block save/insert use inline panels instead of native prompts; saved blocks are browser-local and workspace/account-scoped. Modal scrolling is inset within the rounded dialog shell.

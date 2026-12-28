@@ -1,16 +1,47 @@
-import {escapeHtml as e,safeUrl} from './model.js?v=0.7.6';
+import {escapeHtml as e,safeUrl} from './model.js?v=0.7.7';
 export const attachments=p=>Array.isArray(p.attachments)&&p.attachments.length?p.attachments:p.media_path?[{media_path:p.media_path,media_name:p.media_name,media_type:p.media_type}]:[];
 export const validColor=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'';
 export function appearanceStyle(p){const a=p.presentation||{};return validColor(a.gradient)?'background-image:linear-gradient(135deg,'+(validColor(p.color)||'#dce5f2')+','+a.gradient+');':''}
 export function tags(v){return String(v||'').split(',').map(s=>s.trim().slice(0,45)).filter(Boolean).filter((s,i,a)=>a.indexOf(s)===i).slice(0,10)}
-const allowed=new Set(['P','DIV','BR','B','STRONG','I','EM','U','S','STRIKE','UL','OL','LI','H2','H3','BLOCKQUOTE','PRE','CODE','A']);
+export const richFonts=['Inter','Arial','Verdana','Georgia','Times New Roman','Trebuchet MS','Courier New','monospace','sans-serif','serif'];
+export const richSizes=['10px','13px','16px','18px','24px','32px','48px'];
+export function safeRichColor(value){
+ const v=String(value||'').trim().toLowerCase();
+ if(/^#[0-9a-f]{3,4}$|^#[0-9a-f]{6}$|^#[0-9a-f]{8}$/.test(v))return v;
+ if(v==='transparent')return v;
+ const m=v.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*(0(?:\.\d+)?|1(?:\.0+)?))?\s*\)$/);
+ if(m&&m.slice(1,4).every(x=>Number(x)<=255))return m[4]!==undefined?'rgba('+m.slice(1,4).join(',')+','+m[4]+')':'rgb('+m.slice(1,4).join(',')+')';
+ return '';
+}
+export function safeRichFont(value){const v=String(value||'').trim().replace(/^['"]|['"]$/g,'').toLowerCase();return richFonts.find(f=>f.toLowerCase()===v)||''}
+export function safeRichSize(value){
+ const v=String(value||'').trim().toLowerCase(),legacy=['xx-small','x-small','small','medium','large','x-large','xx-large','xxx-large'];
+ if(/^[1-7]$/.test(v))return richSizes[Number(v)-1];
+ const map={'xx-small':'10px','x-small':'10px','small':'13px','medium':'16px','large':'18px','x-large':'24px','xx-large':'32px','xxx-large':'48px'};
+ if(legacy.includes(v))return map[v];
+ return richSizes.includes(v)?v:'';
+}
+const allowed=new Set(['P','DIV','BR','B','STRONG','I','EM','U','S','STRIKE','UL','OL','LI','H2','H3','BLOCKQUOTE','PRE','CODE','A','SPAN','FONT']);
+function copyRichStyle(node,target){
+ const st=node.style||{},font=safeRichFont(st.fontFamily||node.getAttribute('face')),size=safeRichSize(st.fontSize||node.getAttribute('size')),color=safeRichColor(st.color||node.getAttribute('color')),bg=safeRichColor(st.backgroundColor);
+ if(font)target.style.fontFamily=font;
+ if(size)target.style.fontSize=size;
+ if(color)target.style.color=color;
+ if(bg)target.style.backgroundColor=bg;
+ const align=(st.textAlign||node.getAttribute('align')||'').toLowerCase();
+ if(['left','center','right','justify'].includes(align)&&['DIV','P','H2','H3','LI','BLOCKQUOTE'].includes(node.tagName))target.style.textAlign=align;
+ if(['bold','700'].includes(st.fontWeight))target.style.fontWeight='bold';
+ if(st.fontStyle==='italic')target.style.fontStyle='italic';
+ const deco=String(st.textDecorationLine||st.textDecoration||'').split(/\s+/).filter(v=>['underline','line-through'].includes(v));
+ if(deco.length)target.style.textDecoration=deco.join(' ');
+}
 export function sanitizeHTML(html){
  const source=document.createElement('template'),output=document.createElement('div');source.innerHTML=String(html||'').slice(0,100000);
  function visit(node,parent){
   if(node.nodeType===3){parent.append(document.createTextNode(node.textContent));return}
   if(node.nodeType!==1||['SCRIPT','STYLE','IFRAME','OBJECT','SVG','MATH','TEMPLATE','NOSCRIPT'].includes(node.tagName))return;
-  const target=allowed.has(node.tagName)?document.createElement(node.tagName.toLowerCase()):parent;
-  if(target!==parent){if(node.tagName==='A'){const href=safeUrl(node.getAttribute('href'));if(href){target.href=href;target.target='_blank';target.rel='noopener noreferrer'}}parent.append(target)}
+  const target=allowed.has(node.tagName)?document.createElement(node.tagName==='FONT'?'span':node.tagName.toLowerCase()):parent;
+  if(target!==parent){if(node.tagName==='A'){const href=safeUrl(node.getAttribute('href'));if(href){target.href=href;target.target='_blank';target.rel='noopener noreferrer'}}copyRichStyle(node,target);parent.append(target)}
   for(const child of node.childNodes)visit(child,target);
  }
  for(const node of source.content.childNodes)visit(node,output);
