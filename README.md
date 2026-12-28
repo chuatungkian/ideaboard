@@ -100,3 +100,5 @@ The header combines the ideaBoard wordmark, signed-in workspace switching, a con
 
 ### v0.6.3 — Blank boards and sharing
 New boards start without columns or custom fields; templates still populate intentionally. Administrators can remove sections while retaining all posts and visual objects in the unsectioned canvas, except sections with scoped members or active invitations. Custom field removal hides the definition and retains historical answers. Apply migration 010 before deploying; new board invitation codes use eight unambiguous uppercase alphanumeric characters; legacy 32-character codes remain valid. Organisation invitation codes are unchanged.
+
+Uploaded image and video posts show lazy-loaded inline media using short-lived, access-controlled storage URLs. The original attachment open/download action remains available if a browser cannot preview a format.
