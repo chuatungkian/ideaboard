@@ -1,10 +1,10 @@
 {
   "name": "ideaboard",
-  "version": "0.7.11",
+  "version": "0.7.12",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "check": "node --check app.js && node --check backend.js && node --check model.js && node --check theme.js && node --check features.js && node --check visual-model.js && node --check visual.js && node --check geo.js && node --check ai-core.js && node --check ai-vault.js && node --check ai-ui.js && node --check org-model.js && node --check org-ui.js && node --check org-backup.js && node --check icons.js && node --check phase7.js"
+    "check": "node --check app.js && node --check backend.js && node --check model.js && node --check theme.js && node --check features.js && node --check visual-model.js && node --check visual.js && node --check geo.js && node --check ai-core.js && node --check ai-vault.js && node --check ai-ui.js && node --check org-model.js && node --check org-ui.js && node --check org-backup.js && node --check icons.js && node --check phase7.js && node --check tests/browser-smoke.cjs && node --check tests/phase7-browser-smoke.cjs && node --check tests/org-browser-smoke.cjs && node --check tests/ai-browser-smoke.cjs"
   }
 }

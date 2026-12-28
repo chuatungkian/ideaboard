@@ -1,17 +1,17 @@
 import {createVault} from './ai-vault.js?v=0.6.3';
-import {attachments,appearanceStyle,validColor,tags,sanitizeHTML,plainHTML,linkCard,contentExtras,importRows,menuPlacement,richFonts,richSizes} from './phase7.js?v=0.7.11';
-import {parseCsv,parseXlsx} from './org-backup.js?v=0.7.11';
-import {icon} from './icons.js?v=0.7.11';
-import {mountOrganisation} from './org-ui.js?v=0.7.11';
+import {attachments,appearanceStyle,validColor,tags,sanitizeHTML,plainHTML,linkCard,contentExtras,importRows,menuPlacement,richFonts,richSizes} from './phase7.js?v=0.7.12';
+import {parseCsv,parseXlsx} from './org-backup.js?v=0.7.12';
+import {icon} from './icons.js?v=0.7.12';
+import {mountOrganisation} from './org-ui.js?v=0.7.12';
 import {orgRole,staff,tenantBoardRole,inWorkspace,aiPermitted} from './org-model.js?v=0.6.3';
-import {mountAI} from './ai-ui.js?v=0.7.11';
-import {mountVisual,isVisualLayout} from './visual.js?v=0.7.11';
-import {mountGeography} from './geo.js?v=0.7.11';
-import {coordinates} from './visual-model.js?v=0.7.11';
-import {templates,rich,roleFor,scopedSections,filteredPosts,boardPreviewPosts,xlsx,qrSvg} from './features.js?v=0.7.11';
-import {layouts,colors,id,now,board,post,escapeHtml as e,safeUrl,visiblePosts,csv,randomDisplayName,withoutBoard} from './model.js?v=0.7.11';
+import {mountAI} from './ai-ui.js?v=0.7.12';
+import {mountVisual,isVisualLayout} from './visual.js?v=0.7.12';
+import {mountGeography} from './geo.js?v=0.7.12';
+import {coordinates} from './visual-model.js?v=0.7.12';
+import {templates,rich,roleFor,scopedSections,filteredPosts,boardPreviewPosts,xlsx,qrSvg} from './features.js?v=0.7.12';
+import {layouts,colors,id,now,board,post,escapeHtml as e,safeUrl,visiblePosts,csv,randomDisplayName,withoutBoard} from './model.js?v=0.7.12';
 import * as db from './backend.js?v=0.6.3';
-import {themes,labels,boardColors,fontSizes,initialTheme,storeTheme,applyTheme,colorVars} from './theme.js?v=0.7.11';
+import {themes,labels,boardColors,fontSizes,initialTheme,storeTheme,applyTheme,colorVars} from './theme.js?v=0.7.12';
 let linkPeek=null,peekAnchor=null,peekPinned=false,peekTimer=null;
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal');
 let appearance=initialTheme(localStorage,matchMedia('(prefers-color-scheme: dark)').matches);
@@ -139,7 +139,7 @@ function visualContext(b){
  };
 }
 
-function render(){hideLinkPeek();visualCleanup?.();visualCleanup=null;let b=current();app.innerHTML=head()+(b?boardView(b):dashboard());syncAppearance();syncSidebar();syncNavMenus();hydrateMedia(app);if(b&&b.layout==='Freeform')bindDrag(b);if(b&&b.layout==='Columns')bindColumns(b);if(b&&slide<0&&isVisualLayout(b.layout))visualCleanup=mountVisual($('#visual-surface'),b,visualRows(b),visualContext(b));if(b&&slide<0&&b.layout==='Map')visualCleanup=mountGeography($('#geo-surface'),b,postsFor(b),{canWrite:writer(b),add:coords=>editPost(b,null,sections(b)[0],coords),view:pid=>action('view',{dataset:{id:pid}}),error:toast})}
+function render(){hideLinkPeek();visualCleanup?.();visualCleanup=null;let b=current();app.innerHTML=b?'<div class="board-chrome">'+head()+boardNavigation(b)+'</div>'+boardView(b):head()+dashboard();syncAppearance();syncSidebar();syncNavMenus();hydrateMedia(app);if(b&&b.layout==='Freeform')bindDrag(b);if(b&&b.layout==='Columns')bindColumns(b);if(b&&slide<0&&isVisualLayout(b.layout))visualCleanup=mountVisual($('#visual-surface'),b,visualRows(b),visualContext(b));if(b&&slide<0&&b.layout==='Map')visualCleanup=mountGeography($('#geo-surface'),b,postsFor(b),{canWrite:writer(b),add:coords=>editPost(b,null,sections(b)[0],coords),view:pid=>action('view',{dataset:{id:pid}}),error:toast})}
 function sidebarLink(label,glyph,act,extra='',active=false,monogram=false){
  return button('<span class="sidebar-icon'+(monogram?' sidebar-monogram':'')+'" aria-hidden="true">'+(monogram?e(glyph):icon(glyph))+'</span><span class="sidebar-link-label">'+e(label)+'</span>',act,'type="button" aria-label="'+e(label)+'" title="'+e(label)+'" '+(active?'aria-current="true" ':'')+extra,'sidebar-link'+(active?' active':''));
 }
@@ -190,6 +190,7 @@ function toggleBoardToolbar(){
 }
 function quickForm(b,section){return quickSection===section?'<form class="quick-post" data-quick="'+e(section)+'"><input name="title" placeholder="Title" aria-label="Quick post title"><textarea name="body" placeholder="Your idea…" aria-label="Quick post body" required></textarea><div class="actions"><button class="primary" type="submit">Post</button>'+button('Full editor','add','data-section="'+e(section)+'" type="button"')+button('Cancel','quick-cancel','type="button"')+'</div></form>':button('+ Quick post','quick-add','data-section="'+e(section)+'"','cardadd')}
 function columnPref(b,name){try{return JSON.parse(localStorage.getItem('ib-column:'+uid()+':'+b.id+':'+name)||'{}')}catch{return {}}}
+function boardNavigation(b){return '<nav class="board-navigation actions" aria-label="Board navigation">'+button('← Boards','home','','small ghost')+'<span class="muted">'+e(b.layout)+(b.frozen?' · Frozen':'')+'</span></nav>'}
 function boardView(b){let ps=postsFor(b);let can=writer(b), isOwner=owner(b);let content='';
 if(slide>=0){let p=ps[slide];content='<div class="slides">'+(p?card(p,b):'<div class="empty">No posts</div>')+'</div><div class="actions" style="justify-content:center">'+button('← Previous','prev',''+(slide<=0?'disabled':''))+e((ps.length?slide+1:0)+' / '+ps.length)+button('Next →','next',slide>=ps.length-1?'disabled':'')+button('Exit slideshow','present')+'</div>'}
 else if(b.layout==='Columns'){const named=sections(b), orphan=p=>!named.includes(p.section), group=(name,list)=>'<section class="column '+(columnPref(b,name).collapsed?'column-collapsed':'')+'" style="--column-width:'+Math.min(600,Math.max(220,Number(columnPref(b,name).width)||300))+'px" data-section="'+e(name)+'"><div class="column-heading"><h2>'+e(name||'Unsectioned')+' <span class="muted">'+list.length+'</span></h2>'+button(columnPref(b,name).collapsed?'Expand':'Collapse','column-collapse','data-section="'+e(name)+'"','small ghost')+(name&&admin(b)&&!b.frozen?button('Edit','column-edit','data-section="'+e(name)+'"','small ghost'):'')+(name&&admin(b)&&!b.frozen?button('×','section-delete','data-section="'+e(name)+'" aria-label="Delete column '+e(name)+'" title="Delete column"','small ghost'):'')+'</div><div class="cards">'+list.map(p=>card(p,b)).join('')+'</div>'+(can?'<div class="column-compose">'+button('+ Add post','add','data-section="'+e(name)+'"','cardadd')+(b.submissions_only?'':quickForm(b,name))+'</div>':'')+'</section>';content='<div class="columns">'+named.map(n=>group(n,ps.filter(p=>p.section===n))).join('')+(ps.some(orphan)?group('',ps.filter(orphan)):'')+(admin(b)&&!b.frozen?button('+ Add column','section','','section-add'):'')+'</div>'+(!named.length&&!ps.length?'<div class="empty">No columns or posts yet.</div>':'')}
@@ -198,7 +199,7 @@ else if(b.layout==='Freeform'){content='<div class="freeform">'+ps.map(p=>card(p
 else if(isVisualLayout(b.layout)){content='<div id="visual-surface" class="visual-workspace"></div><details class="visual-posts"><summary>Board posts ('+ps.length+')</summary><div class="cards">'+ps.map(p=>card(p,b)).join('')+'</div></details>'}
 else if(b.layout==='Map'){content='<div id="geo-surface" class="geo-workspace"></div><div class="cards geo-cards">'+ps.map(p=>card(p,b)+(p.location?'<a href="https://www.openstreetmap.org/search?query='+encodeURIComponent(p.location)+'" target="_blank" rel="noopener noreferrer">View named location ↗</a>':'')).join('')+'</div>'}
 else{content='<div class="'+b.layout.toLowerCase()+'"><div class="cards">'+ps.map(p=>card(p,b)).join('')+'</div></div>'}
-return '<div class="boardhead"><div class="actions">'+button('← Boards','home','','small ghost')+'<span class="muted">'+e(b.layout)+(b.frozen?' · Frozen':'')+'</span></div><h1>'+e(b.title)+'</h1><p>'+e(b.description)+'</p>'+boardToolbar(b,can)+'</div><div class="boardcontent" style="'+colorVars(b.color)+appearanceStyle(b)+'">'+(b.presentation?.cover&&safeUrl(b.presentation.cover)?'<img class="board-cover" alt="Board cover" referrerpolicy="no-referrer" src="'+e(safeUrl(b.presentation.cover))+'">':'')+content+(can&&b.layout!=='Columns'&&!b.submissions_only?quickForm(b,contentSections(b)[0]||''):'')+(ps.length||b.layout==='Columns'||isVisualLayout(b.layout)||b.layout==='Map'?'':'<div class="empty">No posts yet.</div>')+'</div>'}
+return '<div class="boardhead"><h1>'+e(b.title)+'</h1><p>'+e(b.description)+'</p>'+boardToolbar(b,can)+'</div><div class="boardcontent" style="'+colorVars(b.color)+appearanceStyle(b)+'">'+(b.presentation?.cover&&safeUrl(b.presentation.cover)?'<img class="board-cover" alt="Board cover" referrerpolicy="no-referrer" src="'+e(safeUrl(b.presentation.cover))+'">':'')+content+(can&&b.layout!=='Columns'&&!b.submissions_only?quickForm(b,contentSections(b)[0]||''):'')+(ps.length||b.layout==='Columns'||isVisualLayout(b.layout)||b.layout==='Map'?'':'<div class="empty">No posts yet.</div>')+'</div>'}
 
 const templateLayout=title=>({'Visual brainstorm':'Whiteboard','Concept map':'Mind Map','Geography exploration':'Map'})[title]||'Columns';
 function templatePreview(title,layout){
@@ -564,7 +565,7 @@ case 'manage':if(!admin(target))throw Error('Administrator access required');dia
 case 'board-delete':confirmBoardDeletion(target);return;
 case 'random-name':{const input=$('#form [name="author"]');if(input){input.value=nextDisplayName(input.value);input.dispatchEvent(new Event('input',{bubbles:true}));input.focus()}return;}
 case 'manageedit':modal.close();editBoard(target);return;
-case 'duplicate':modal.close();let sourceVisual=visualRows(target);let copy={...target,id:id(),title:target.title+' (copy)',created_at:now(),favorite:false,archived:false};await mutate('boards','POST',copy);for(let x of data.posts.filter(x=>x.board_id===target.id&&x.status==='approved')){await mutate('posts','POST',{...x,id:id(),board_id:copy.id,user_id:uid(),media_path:'',media_name:'',media_type:'',attachments:[]})}const remap=new Map();for(const o of sourceVisual.filter(o=>o.kind!=='connector')){const newId=id();remap.set(o.id,newId);await mutate('visual_objects','POST',{...visualPayload(o),id:newId,board_id:copy.id})}for(const o of sourceVisual.filter(o=>o.kind==='connector'&&remap.has(o.payload.from)&&remap.has(o.payload.to)))await mutate('visual_objects','POST',{...visualPayload(o),id:id(),board_id:copy.id,payload:{from:remap.get(o.payload.from),to:remap.get(o.payload.to)}});return;
+case 'duplicate':modal.close();let sourceVisual=visualRows(target);let copy={...target,id:id(),title:target.title+' (copy)',created_at:now(),favorite:false,archived:false};await mutate('boards','POST',copy);for(let x of data.posts.filter(x=>x.board_id===target.id&&x.status==='approved')){await mutate('posts','POST',{...x,id:id(),board_id:copy.id,user_id:uid(),media_path:'',media_name:'',media_type:'',attachments:[]})}const remap=new Map();for(const o of sourceVisual.filter(o=>o.kind!=='connector')){const newId=id();remap.set(o.id,newId);await mutate('visual_objects','POST',{...visualPayload(o),id:newId,board_id:copy.id})}for(const o of sourceVisual.filter(o=>o.kind==='connector'&&remap.has(o.payload.from)&&remap.has(o.payload.to)))await mutate('visual_objects','POST',{...visualPayload(o),id:id(),board_id:copy.id,payload:{...o.payload,from:remap.get(o.payload.from),to:remap.get(o.payload.to)}});return;
 case 'archive':modal.close();await mutate('boards','PATCH',{id:target.id,archived:!target.archived});return;
 case 'add':editPost(b,null,el.dataset.section);return;
 case 'sections-manage':if(!admin(b)||b.frozen)throw Error('Board admin access required on an unfrozen board');dialog('Manage sections','<p>Changes to sections are saved separately from board settings. Removing a section preserves its posts and canvas objects.</p>'+b.sections.map(n=>'<div class="field-editor-row"><strong>'+e(n)+'</strong>'+button('Delete','section-delete','type="button" data-section="'+e(n)+'" aria-label="Delete column '+e(n)+'"')+'</div>').join('')+button('+ Add '+(b.layout==='Columns'?'column':'section'),'section','type="button"'),null,()=>{});return;

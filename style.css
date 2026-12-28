@@ -588,3 +588,15 @@ dialog:has(#layout-gallery) form{grid-template-columns:minmax(0,1fr)}
 .visual-note-more{display:grid;gap:3px;max-width:116px}
 .visual-note-more button{padding:5px;font-size:.75rem;white-space:nowrap}
 @media print{.visual-note-inline,.visual-note-rail{display:none!important}}
+
+/* Keep the compact back-to-boards row with the global header while content scrolls. */
+.board-chrome{position:sticky;top:0;z-index:50;background:var(--surface)}
+.board-chrome>.compact-header{position:relative;top:auto;z-index:2}
+.board-navigation{display:flex;align-items:center;gap:.6rem;padding:5px 30px;border-bottom:1px solid var(--border);background:var(--surface);min-width:0}
+.board-navigation .muted{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board-navigation button{flex:none}
+@media(max-width:700px){.board-navigation{padding:4px 12px}}
+@media print{.board-chrome{display:none!important}}
+.visual-line-options{display:grid;gap:5px;min-width:130px;max-width:154px;padding:2px}
+.visual-line-option{display:grid;gap:2px;margin:0;font-size:.75rem;font-weight:600;color:var(--ink)}
+.visual-line-option select{width:100%;min-width:0;padding:4px 5px;font-size:.8rem;height:auto;min-height:29px;background:var(--surface)}

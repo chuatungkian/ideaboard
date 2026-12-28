@@ -1,5 +1,5 @@
-import {decorateButton,icon} from './icons.js?v=0.7.11';
-import {clamp,color,drawing,visibleObjects,mindLayout,bounds,nextZ,objectData,noteContent,notePatch,noteToolsPosition} from './visual-model.js?v=0.7.11';
+import {decorateButton,icon} from './icons.js?v=0.7.12';
+import {clamp,color,drawing,visibleObjects,mindLayout,bounds,nextZ,objectData,noteContent,notePatch,noteToolsPosition,lineStyle,linePatch} from './visual-model.js?v=0.7.12';
 const NS='http://www.w3.org/2000/svg',views=new Map();
 function node(tag,attrs={},text){const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(text!==undefined)el.textContent=text;return el}
 function control(label,handler,opts={}){const b=document.createElement('button');b.type='button';b.textContent=label;decorateButton(b,label,opts.icon);b.disabled=!!opts.disabled;if(opts.active)b.setAttribute('aria-pressed','true');b.addEventListener('click',handler);return b}
@@ -26,6 +26,7 @@ function wrappedText(group,object,fill){
  appendText(group,lines,max,x,object.y+size+10,size,fill,400,'visual-object-text');
 }
 function pathFor(o){return (Array.isArray(o.payload?.points)?o.payload.points:[]).filter(p=>Array.isArray(p)&&p.length===2&&Number.isFinite(Number(p[0]))&&Number.isFinite(Number(p[1]))).map((p,i)=>(i?'L':'M')+(o.x+clamp(Number(p[0]),0,1)*o.w)+' '+(o.y+clamp(Number(p[1]),0,1)*o.h)).join(' ')}
+const isLine=o=>['connector','stroke','arrow'].includes(o?.kind);
 function edgePoint(a,b){const ax=a.x+a.w/2,ay=a.y+a.h/2,dx=b.x+b.w/2-ax,dy=b.y+b.h/2-ay,t=1/Math.max(Math.abs(dx)/(a.w/2),Math.abs(dy)/(a.h/2),1);return {x:ax+dx*t,y:ay+dy*t}}
 export function isVisualLayout(layout){return layout==='Whiteboard'||layout==='Mind Map'}
 export function mountVisual(root,board,objects,ctx){
@@ -47,11 +48,12 @@ export function mountVisual(root,board,objects,ctx){
  const selection=()=>{const o=chosen();if(o&&!available().some(v=>v.id===o.id))state.selected=null;return chosen()};
  const screen=()=>{const r=svg.getBoundingClientRect();return {width:Math.max(r.width,1),height:Math.max(r.height,1),left:r.left,top:r.top}};
  const world=ev=>{const r=screen();return {x:state.x+(ev.clientX-r.left)/state.scale,y:state.y+(ev.clientY-r.top)/state.scale}};
+ const connectorPoints=o=>{const a=available().find(v=>v.id===o.payload?.from),b=available().find(v=>v.id===o.payload?.to);return a&&b?[edgePoint(a,b),edgePoint(b,a)]:null};
  const centre=()=>{const r=screen();return {x:state.x+r.width/state.scale/2,y:state.y+r.height/state.scale/2}};
  function fit(){const r=screen(),b=bounds(available());state.scale=clamp(Math.min(r.width/(b.w+100),r.height/(b.h+100)),.15,3);state.x=b.x+b.w/2-r.width/state.scale/2;state.y=b.y+b.h/2-r.height/state.scale/2;scene()}
  function zoom(factor,at=centre()){const r=screen(),old=state.scale,s=clamp(old*factor,.15,4);state.x=at.x-(at.x-state.x)*old/s;state.y=at.y-(at.y-state.y)*old/s;state.scale=s;scene();zoomLabel.textContent=Math.round(s*100)+'%'}
  const toolList=[['select','Select / pan'],['note','Note'],['text','Text'],['rectangle','Rectangle'],['ellipse','Ellipse'],['arrow','Arrow'],['stroke','Pen'],['node','Mind node'],['connector','Connect']];
- function setTool(t){state.editNote=null;state.tool=t;state.source=null;updateModes();syncFill();scene();inspectorUI()}
+ function setTool(t){state.editNote=null;state.linePanel=null;state.tool=t;state.source=null;updateModes();syncFill();scene();inspectorUI()}
  function updateModes(){modes.replaceChildren();for(const [value,label] of toolList){modes.append(control(label,()=>setTool(value),{active:state.tool===value,disabled:value!=='select'&&!ctx.canWrite}))}}
  updateModes();
  const section=el('select','visual-select');section.setAttribute('aria-label','Visual workspace section');for(const name of ctx.sections){const opt=el('option','',name||'Canvas');opt.value=name;section.append(opt)}section.value=state.section;section.onchange=()=>{state.section=section.value;state.selected=null;state.editNote=null;state.source=null;state.collapsed.clear();fit();inspectorUI()};
@@ -62,14 +64,16 @@ export function mountVisual(root,board,objects,ctx){
  controls.append(control('Add at centre',()=>safe(async()=>{const pos=centre(),kind=['note','text','rectangle','ellipse','node'].includes(state.tool)?state.tool:mind?'node':'note';const o=objectData(kind,{x:pos.x-90,y:pos.y-50},state.section,state.fill,layerObjects());await add(o);}),{disabled:!ctx.canWrite}));
  function scene(){
    if(disposed)return;const r=screen(),vw=r.width/state.scale,vh=r.height/state.scale;svg.setAttribute('viewBox',[state.x,state.y,vw,vh].join(' '));svg.replaceChildren();
-   const defs=node('defs'),pattern=node('pattern',{id:'ib-grid',width:32,height:32,patternUnits:'userSpaceOnUse'});pattern.append(node('circle',{cx:1,cy:1,r:1.1,fill:'currentColor',opacity:.15}));defs.append(pattern);const marker=node('marker',{id:'ib-arrow',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'});marker.append(node('path',{d:'M0 0 L10 5 L0 10 z',fill:'context-stroke'}));defs.append(marker);svg.append(defs,node('rect',{x:state.x,y:state.y,width:vw,height:vh,fill:'url(#ib-grid)','pointer-events':'none'}));
+   const defs=node('defs'),pattern=node('pattern',{id:'ib-grid',width:32,height:32,patternUnits:'userSpaceOnUse'});pattern.append(node('circle',{cx:1,cy:1,r:1.1,fill:'currentColor',opacity:.15}));defs.append(pattern);for(const [name,path] of [['triangle','M0 0 L10 5 L0 10 z'],['open','M0 0 L10 5 L0 10'],['diamond','M0 5 L5 0 L10 5 L5 10 Z']]){
+     const marker=node('marker',{id:'ib-arrow-'+name,viewBox:'-1 -1 12 12',refX:10,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'});marker.append(node('path',{d:path,fill:name==='open'?'none':'context-stroke',stroke:name==='open'?'context-stroke':'none','stroke-width':1.3,'stroke-linecap':'round','stroke-linejoin':'round'}));defs.append(marker)
+   }svg.append(defs,node('rect',{x:state.x,y:state.y,width:vw,height:vh,fill:'url(#ib-grid)','pointer-events':'none'}));
    const shown=available().map(o=>preview&&preview.id===o.id?{...o,...preview}:o),map=new Map(shown.map(o=>[o.id,o]));
    const ordered=[...shown].sort((a,b)=>Number(a.kind!=='connector')-Number(b.kind!=='connector')||(a.z||0)-(b.z||0));
    for(const o of ordered){
-     const g=node('g',{'data-object':o.id,tabindex:'0',role:'button','aria-label':o.kind+(o.kind==='note'?' '+(noteContent(o).title||'Untitled note'):o.body?' '+o.body:'')});const fill=color(o.color),fg=contrast(fill);
-     if(o.kind==='connector'){const a=map.get(o.payload?.from),b=map.get(o.payload?.to);if(!a||!b)continue;const p=edgePoint(a,b),q=edgePoint(b,a);g.append(node('line',{x1:p.x,y1:p.y,x2:q.x,y2:q.y,stroke:'transparent','stroke-width':18}));if(state.selected===o.id)g.append(node('line',{x1:p.x,y1:p.y,x2:q.x,y2:q.y,stroke:'#a85c79','stroke-width':9,opacity:.45,'stroke-dasharray':'5 3','pointer-events':'none'}));g.append(node('line',{class:'visual-connector-line',x1:p.x,y1:p.y,x2:q.x,y2:q.y,stroke:fill,'stroke-width':3,'marker-end':'url(#ib-arrow)','pointer-events':'none'}))}
-     else if(o.kind==='stroke'||o.kind==='arrow'){const d=pathFor(o);if(!d)continue;g.append(node('path',{d,fill:'none',stroke:'transparent','stroke-width':16}),node('path',{d,fill:'none',stroke:fill,'stroke-width':3.5,'stroke-linecap':'round','stroke-linejoin':'round',...(o.kind==='arrow'?{'marker-end':'url(#ib-arrow)'}:{}),'pointer-events':'none'}))}
-     else {if(o.kind==='ellipse')g.append(node('ellipse',{cx:o.x+o.w/2,cy:o.y+o.h/2,rx:o.w/2,ry:o.h/2,fill,stroke:'#8390a0','stroke-width':1}));else if(o.kind!=='text')g.append(node('rect',{x:o.x,y:o.y,width:o.w,height:o.h,rx:o.kind==='node'?18:8,fill,stroke:'#8390a0','stroke-width':1}));else g.append(node('rect',{x:o.x,y:o.y,width:o.w,height:o.h,fill:'transparent'}));wrappedText(g,o,o.kind==='text'?'currentColor':fg)}
+     const g=node('g',{'data-object':o.id,tabindex:'0',role:'button','aria-label':o.kind+(o.kind==='note'?' '+(noteContent(o).title||'Untitled note'):o.body?' '+o.body:'')});const fill=color(o.color),fg=contrast(fill),line=lineStyle(o),lineAttrs={'stroke-width':line.thickness,'stroke-linecap':'round','stroke-linejoin':'round',...(line.style==='dashed'?{'stroke-dasharray':line.thickness*4+' '+line.thickness*2.5}:line.style==='dotted'?{'stroke-dasharray':'.1 '+line.thickness*2.5}:{}),...(['start','both'].includes(line.arrowheads)?{'marker-start':'url(#ib-arrow-'+line.arrowShape+')'}:{}),...(['end','both'].includes(line.arrowheads)?{'marker-end':'url(#ib-arrow-'+line.arrowShape+')'}:{})};
+     if(o.kind==='connector'){const a=map.get(o.payload?.from),b=map.get(o.payload?.to);if(!a||!b)continue;const p=edgePoint(a,b),q=edgePoint(b,a);g.append(node('line',{x1:p.x,y1:p.y,x2:q.x,y2:q.y,stroke:'transparent','stroke-width':Math.max(18,line.thickness+10)}));if(state.selected===o.id)g.append(node('line',{x1:p.x,y1:p.y,x2:q.x,y2:q.y,stroke:'#a85c79','stroke-width':line.thickness+6,opacity:.45,'stroke-dasharray':'5 3','pointer-events':'none'}));g.append(node('line',{class:'visual-connector-line',x1:p.x,y1:p.y,x2:q.x,y2:q.y,stroke:fill,...lineAttrs,'pointer-events':'none'}))}
+     else if(o.kind==='stroke'||o.kind==='arrow'){const d=pathFor(o);if(!d)continue;g.append(node('path',{d,fill:'none',stroke:'transparent','stroke-width':Math.max(16,line.thickness+10)}),node('path',{d,fill:'none',stroke:fill,...lineAttrs,'pointer-events':'none'}))}
+     else {if(o.kind==='ellipse')g.append(node('ellipse',{cx:o.x+o.w/2,cy:o.y+o.h/2,rx:o.w/2,ry:o.h/2,fill,stroke:'#8390a0','stroke-width':1}));else if(o.kind!=='text')g.append(node('rect',{x:o.x,y:o.y,width:o.w,height:o.h,rx:o.kind==='node'?18:8,fill,stroke:'#8390a0','stroke-width':1}));else g.append(node('rect',{x:o.x,y:o.y,width:o.w,height:o.h,fill:'transparent'}));wrappedText(g,o,o.kind==='text'?(o.payload?.textColor===true||o.color!=='#dce5f2'?fill:'currentColor'):fg)}
      if(o.id===state.selected&&o.kind!=='connector'){g.append(node('rect',{x:o.x-3/state.scale,y:o.y-3/state.scale,width:o.w+6/state.scale,height:o.h+6/state.scale,fill:'none',stroke:'#a85c79','stroke-width':2/state.scale,'stroke-dasharray':'6 3','pointer-events':'none'}));if(editable(o))g.append(node('rect',{x:o.x+o.w-6/state.scale,y:o.y+o.h-6/state.scale,width:12/state.scale,height:12/state.scale,rx:2,fill:'#a85c79','data-handle':'resize'}))}
      if(state.source===o.id)g.append(node('circle',{cx:o.x+o.w/2,cy:o.y+o.h/2,r:7/state.scale,fill:'#a85c79','pointer-events':'none'}));svg.append(g);
    }
@@ -80,20 +84,22 @@ export function mountVisual(root,board,objects,ctx){
    const b=el('button','visual-note-action');b.type='button';b.setAttribute('aria-label',label);b.title=label;b.innerHTML=icon(glyph);b.onclick=handler;return b;
  }
  function positionNoteUI(){
-   const o=chosen();if(!o||o.kind!=='note'||!editable(o)){noteRail.hidden=noteEditor.hidden=true;return}
-   const r=screen(),p=preview?.id===o.id?{...o,...preview}:o,rect={x:(p.x-state.x)*state.scale,y:(p.y-state.y)*state.scale,width:p.w*state.scale,height:p.h*state.scale};
+   const o=chosen();if(!o||!editable(o)){noteRail.hidden=noteEditor.hidden=true;return}
+   const r=screen(),p=preview?.id===o.id?{...o,...preview}:o;
+   let rect={x:(p.x-state.x)*state.scale,y:(p.y-state.y)*state.scale,width:p.w*state.scale,height:p.h*state.scale};
+   if(o.kind==='connector'){const points=connectorPoints(o);if(!points){noteRail.hidden=noteEditor.hidden=true;return}const [a,b]=points;const x=(a.x+b.x)/2,y=(a.y+b.y)/2;rect={x:clamp((x-state.x)*state.scale,0,r.width-1),y:clamp((y-state.y)*state.scale,0,r.height-1),width:1,height:1};}
    const visible=rect.x+rect.width>0&&rect.y+rect.height>0&&rect.x<r.width&&rect.y<r.height;
    noteRail.hidden=!visible;if(!visible){noteEditor.hidden=true;return}
-   if(state.editNote===o.id){
+   if(state.editNote===o.id&&!isLine(o)){
      noteEditor.hidden=false;
      const width=Math.min(r.width,Math.max(118,rect.width)),height=Math.min(r.height,Math.max(86,rect.height));
      Object.assign(noteEditor.style,{left:clamp(rect.x,0,Math.max(0,r.width-width))+'px',top:clamp(rect.y,0,Math.max(0,r.height-height))+'px',width:width+'px',height:height+'px'});noteEditor.style.setProperty('--note-title-size',Math.max(14,Math.min(42,18*state.scale))+'px');noteEditor.style.setProperty('--note-body-size',Math.max(12,Math.min(34,14*state.scale))+'px');
    }else noteEditor.hidden=true;
-   const anchor=state.editNote===o.id?{x:noteEditor.offsetLeft,y:noteEditor.offsetTop,width:noteEditor.offsetWidth,height:noteEditor.offsetHeight}:rect;const bar=noteToolsPosition(anchor,{width:noteRail.offsetWidth,height:noteRail.offsetHeight},r);
+   const anchor=state.editNote===o.id&&!isLine(o)?{x:noteEditor.offsetLeft,y:noteEditor.offsetTop,width:noteEditor.offsetWidth,height:noteEditor.offsetHeight}:rect;const bar=noteToolsPosition(anchor,{width:noteRail.offsetWidth,height:noteRail.offsetHeight},r);
    Object.assign(noteRail.style,{left:bar.x+'px',top:bar.y+'px'});
  }
  function showNoteEditor(o,focus=true){
-   if(!editable(o)||o.kind!=='note')return;
+   if(!editable(o)||isLine(o))return;
    state.editNote=o.id;state.selected=o.id;
    // Keep very small or partially off-canvas notes comfortably editable.
    const r=screen(),w=o.w*state.scale,h=o.h*state.scale,x=(o.x-state.x)*state.scale,y=(o.y-state.y)*state.scale;
@@ -101,7 +107,7 @@ export function mountVisual(root,board,objects,ctx){
      const target=Math.min(4,Math.max(state.scale,120/o.w,86/o.h),Math.max(.15,Math.min((r.width-48)/o.w,(r.height-20)/o.h)));
      state.scale=clamp(target,.15,4);state.x=o.x+o.w/2-r.width/state.scale/2;state.y=o.y+o.h/2-r.height/state.scale/2;zoomLabel.textContent=Math.round(state.scale*100)+'%';
    }
-   scene();inspectorUI();if(focus)noteEditor.querySelector('input')?.focus({preventScroll:true});
+   scene();inspectorUI();if(focus)noteEditor.querySelector('input,textarea')?.focus({preventScroll:true});
  }
  function noteUI(o){
    const editing=state.editNote===o.id;
@@ -133,37 +139,64 @@ export function mountVisual(root,board,objects,ctx){
    }
    positionNoteUI();
  }
- function inspectorUI(){
-   inspector.replaceChildren();const o=selection();inspector.hidden=!!(o?.kind==='note'&&editable(o));noteRail.hidden=noteEditor.hidden=true;
-   if(!ctx.canWrite){inspector.append(el('p','visual-help','View only. Canvas writing is restricted by board permissions, moderation, freeze or the deadline.'));return}
-   if(!o){inspector.append(el('p','visual-help',state.tool==='connector'?'Select two objects in the same section to connect them.':state.tool==='stroke'||state.tool==='arrow'?'Drag on the canvas to draw.':'Select a note to edit its title and body, or choose a tool and click the canvas. Drag blank space to pan.'));return}
-   if(o.kind==='note'&&editable(o)){noteUI(o);return}
-   const bar=el('div','visual-selection-bar'),label=el('span','visual-selection',o.kind+' selected');inspector.append(bar);bar.append(label);
-   if(o.kind==='node')bar.append(control(state.collapsed.has(o.id)?'Expand branch':'Collapse branch',()=>{if(state.collapsed.has(o.id))state.collapsed.delete(o.id);else state.collapsed.add(o.id);scene();inspectorUI()}));
-   if(!editable(o)){bar.append(el('span','visual-help','This object belongs to another collaborator.'));return}
-   if(!['connector','arrow','stroke'].includes(o.kind)){
-    const text=el('textarea','visual-text');text.value=state.textDraft?.id===o.id?state.textDraft.value:o.body||'';text.oninput=()=>{state.textDraft={id:o.id,value:text.value}};text.maxLength=4000;text.setAttribute('aria-label','Selected object text');inspector.append(text,control('Apply text',()=>safe(async()=>{await ctx.update(o,{body:text.value});state.textDraft=null})))
+ function objectUI(o){
+   noteRail.replaceChildren();noteEditor.replaceChildren();const editing=state.editNote===o.id&&!isLine(o),label=o.kind==='node'?'mind node':o.kind;
+   if(isLine(o)){
+     const optionsOpen=state.linePanel===o.id;
+     const toggle=noteButton(o.kind==='connector'?'Connector style':'Line style','settings',()=>{state.linePanel=optionsOpen?null:o.id;objectUI(o)});toggle.setAttribute('aria-expanded',String(optionsOpen));noteRail.append(toggle);
+     const c=el('input','visual-note-colour');c.type='color';c.value=color(o.color);c.setAttribute('aria-label',o.kind==='connector'?'Connector colour':'Selected object colour');c.title='Line colour';c.onchange=()=>safe(()=>ctx.update(o,{color:c.value}));noteRail.append(c);
+     if(optionsOpen){
+       const panel=el('div','visual-line-options'),prefs=lineStyle(o);
+       const select=(name,key,values)=>{const l=el('label','visual-line-option',name),s=el('select');s.setAttribute('aria-label',name);for(const [value,text] of values){const option=el('option','',text);option.value=String(value);s.append(option)}s.value=String(prefs[key]);s.onchange=()=>safe(()=>ctx.update(o,linePatch(o,{[key]:key==='thickness'?Number(s.value):s.value})));l.append(s);panel.append(l)};
+       select('Line thickness','thickness',[1,2,3,3.5,4,5,6,8,10,12].map(n=>[n,n+' px']));
+       select('Line style','style',[['solid','Solid'],['dashed','Dashed'],['dotted','Dotted']]);
+       select('Arrowheads','arrowheads',[['none','None'],['start','Start'],['end','End'],['both','Both ends']]);
+       select('Arrowhead shape','arrowShape',[['triangle','Filled triangle'],['open','Open arrow'],['diamond','Diamond']]);
+       noteRail.append(panel);
+     }
+   }else{
+     const draft=drafts.get(o.id)||{body:o.body||''},body=el('textarea','visual-note-body-input'),bg=draft.color||color(o.color);
+     noteEditor.style.backgroundColor=o.kind==='text'?'var(--surface)':bg;noteEditor.style.color=o.kind==='text'?(o.payload?.textColor||o.color!=='#dce5f2'?bg:'var(--ink)'):contrast(bg);
+     body.value=draft.body;body.maxLength=4000;body.placeholder='Enter text…';body.setAttribute('aria-label','Selected object text');noteEditor.append(body);
+     const persist=()=>drafts.set(o.id,{...draft,body:body.value});body.oninput=persist;
+     const save=()=>safe(async()=>{state.editNote=null;const patch={body:body.value,...(draft.color?{color:draft.color,...(o.kind==='text'?{payload:{...o.payload,textColor:true}}:{})}:{})};try{await ctx.update(o,patch);drafts.delete(o.id)}catch(err){state.editNote=o.id;throw err}});
+     const cancel=()=>{ctx.busy(false);drafts.delete(o.id);state.editNote=null;scene();inspectorUI()};
+     noteEditor.onfocusin=()=>ctx.busy(true);noteEditor.onfocusout=ev=>{if(!noteEditor.contains(ev.relatedTarget))ctx.busy(false)};noteEditor.onkeydown=ev=>{if(ev.key==='Escape'){ev.preventDefault();cancel()}else if((ev.ctrlKey||ev.metaKey)&&ev.key==='Enter'){ev.preventDefault();save()}};
+     if(editing)noteRail.append(noteButton('Apply text','check',save),noteButton('Cancel edit','close',cancel));else noteRail.append(noteButton('Edit '+label,'edit',()=>showNoteEditor(o)));
+     const c=el('input','visual-note-colour');c.type='color';c.value=bg;c.setAttribute('aria-label','Selected object colour');c.title='Object colour';c.onchange=()=>{if(editing){draft.color=c.value;persist();noteEditor.style.backgroundColor=o.kind==='text'?'var(--surface)':c.value;noteEditor.style.color=o.kind==='text'?c.value:contrast(c.value)}else safe(()=>ctx.update(o,{color:c.value,...(o.kind==='text'?{payload:{...o.payload,textColor:true}}:{})}))};noteRail.append(c);
+     if(o.kind==='node'&&!editing){
+       noteRail.append(noteButton('Add child','plus',()=>safe(async()=>{const child={...objectData('node',{x:o.x+o.w+70,y:o.y},o.section,state.fill,layerObjects()),body:'New idea'};const childId=await add(child);await add({kind:'connector',section:o.section,x:o.x,y:o.y,w:1,h:1,z:0,color:state.connectorColor||'#8390a0',body:'',payload:{from:o.id,to:childId}},false);state.selected=childId})),noteButton(state.collapsed.has(o.id)?'Expand branch':'Collapse branch','mind',()=>{if(state.collapsed.has(o.id))state.collapsed.delete(o.id);else state.collapsed.add(o.id);scene();inspectorUI()}))
+     }
    }
-   const c=el('input');c.type='color';c.value=color(o.color);const colourName=o.kind==='connector'?'Connector colour':'Selected object colour';c.setAttribute('aria-label',colourName);c.title=colourName;const colorLabel=el('label','visual-colour-label',o.kind==='connector'?'Connector colour':'Colour');colorLabel.append(c);c.onchange=()=>safe(()=>ctx.update(o,{color:c.value}));bar.append(colorLabel);
-   if(o.kind!=='connector'){bar.append(control('Front',()=>safe(()=>ctx.update(o,{z:nextZ(layerObjects())}))),control('Back',()=>safe(()=>ctx.update(o,{z:Math.max(-1000000,Math.min(0,...layerObjects().map(v=>v.z||0))-1)}))),control('Duplicate',()=>safe(async()=>{const {kind,x,y,w,h,section,color,body,payload}=o;await add({kind,x:x+30,y:y+30,w,h,section,color,body,payload,z:nextZ(layerObjects())})})))}
-   if(o.kind==='node')bar.append(control('Add child',()=>safe(async()=>{const child={...objectData('node',{x:o.x+o.w+70,y:o.y},o.section,state.fill,layerObjects()),body:'New idea'};const childId=await add(child);await add({kind:'connector',section:o.section,x:o.x,y:o.y,w:1,h:1,z:0,color:state.connectorColor||'#8390a0',body:'',payload:{from:o.id,to:childId}},false);state.selected=childId})));
-   const remove=control(o.kind==='note'?'Delete note':o.kind==='connector'?'Delete connector':'Delete',()=>safe(async()=>{await ctx.remove(o);drafts.delete(o.id);state.selected=null}),{icon:'trash'});remove.classList.add('visual-delete');bar.append(remove);
+   const remove=noteButton(o.kind==='connector'?'Delete connector':'Delete '+label,'trash',()=>safe(async()=>{state.editNote=null;state.linePanel=null;await ctx.remove(o);drafts.delete(o.id);state.selected=null}));remove.classList.add('visual-note-delete');noteRail.append(remove);
+   if(o.kind!=='connector'&&!editing){
+     const menu=el('div','visual-note-more');menu.hidden=true;const more=noteButton('More object actions','more',()=>{menu.hidden=!menu.hidden;more.setAttribute('aria-expanded',String(!menu.hidden));positionNoteUI()});more.setAttribute('aria-expanded','false');
+     menu.append(control('Front',()=>safe(()=>ctx.update(o,{z:nextZ(layerObjects())}))),control('Back',()=>safe(()=>ctx.update(o,{z:Math.max(-1000000,Math.min(0,...layerObjects().map(v=>v.z||0))-1)}))),control('Duplicate',()=>safe(async()=>{const {kind,x,y,w,h,section,color,body,payload}=o;await add({kind,x:x+30,y:y+30,w,h,section,color,body,payload,z:nextZ(layerObjects())})})));noteRail.append(more,menu)
+   }
+   positionNoteUI();
  }
- function choose(id){state.editNote=null;state.selected=id;scene();inspectorUI()}
+ function inspectorUI(){
+   inspector.replaceChildren();const o=selection();inspector.hidden=!!(o&&editable(o));noteRail.hidden=noteEditor.hidden=true;
+   if(!ctx.canWrite){inspector.append(el('p','visual-help','View only. Canvas writing is restricted by board permissions, moderation, freeze or the deadline.'));return}
+   if(!o){inspector.append(el('p','visual-help',state.tool==='connector'?'Select two objects in the same section to connect them.':state.tool==='stroke'||state.tool==='arrow'?'Drag on the canvas to draw.':'Select an object to edit it, or choose a tool and click the canvas. Drag blank space to pan.'));return}
+   if(!editable(o)){inspector.append(el('span','visual-help','This object belongs to another collaborator.'));return}
+   if(o.kind==='note')noteUI(o);else objectUI(o);
+ }
+ function choose(id){state.editNote=null;state.linePanel=null;state.selected=id;scene();inspectorUI()}
  function connectTo(o){if(!o||['connector','stroke','arrow'].includes(o.kind))return;if(!state.source){state.source=o.id;scene();inspectorUI();return}const from=state.source;state.source=null;if(from===o.id){scene();return}safe(async()=>{await add({kind:'connector',section:o.section,x:o.x,y:o.y,w:1,h:1,z:0,color:state.connectorColor||'#8390a0',body:'',payload:{from,to:o.id}})})}
  svg.addEventListener('pointerdown',ev=>{
    if(working||ev.button!==0)return;svg.focus();const target=ev.target.closest?.('[data-object]'),o=target?available().find(v=>v.id===target.dataset.object):null,point=world(ev);if(ctx.canWrite&&state.tool==='connector'&&o?.kind!=='connector'){connectTo(o);return}
    if(ctx.canWrite&&['stroke','arrow'].includes(state.tool)){gesture={type:'draw',points:[point],start:point,pointer:ev.pointerId};}
    else if(ctx.canWrite&&['note','text','rectangle','ellipse','node'].includes(state.tool)&&!o){safe(async()=>{await add(objectData(state.tool,point,state.section,state.fill,layerObjects()))});return}
-   else if(o){const editClick=o.kind==='note'&&editable(o)&&lastNoteClick?.id===o.id&&Date.now()-lastNoteClick.at<400&&Math.hypot(ev.clientX-lastNoteClick.x,ev.clientY-lastNoteClick.y)<12;lastNoteClick=o.kind==='note'?{id:o.id,at:Date.now(),x:ev.clientX,y:ev.clientY}:null;if(state.selected!==o.id)state.editNote=null;state.selected=o.id;scene();if(editClick){lastNoteClick=null;ev.preventDefault();showNoteEditor(o);return}if(editable(o)&&o.kind!=='connector'){gesture={type:ev.target.getAttribute('data-handle')==='resize'?'resize':'move',object:o,start:point,pointer:ev.pointerId};}else {inspectorUI();return}}
-   else {state.selected=null;state.editNote=null;gesture={type:'pan',cx:ev.clientX,cy:ev.clientY,x:state.x,y:state.y,pointer:ev.pointerId};scene()}
+   else if(o){const editClick=o.kind==='note'&&editable(o)&&lastNoteClick?.id===o.id&&Date.now()-lastNoteClick.at<400&&Math.hypot(ev.clientX-lastNoteClick.x,ev.clientY-lastNoteClick.y)<12;lastNoteClick=o.kind==='note'?{id:o.id,at:Date.now(),x:ev.clientX,y:ev.clientY}:null;if(state.selected!==o.id){state.editNote=null;state.linePanel=null;}state.selected=o.id;scene();if(editClick){lastNoteClick=null;ev.preventDefault();showNoteEditor(o);return}if(editable(o)&&o.kind!=='connector'){gesture={type:ev.target.getAttribute('data-handle')==='resize'?'resize':'move',object:o,start:point,pointer:ev.pointerId};}else {inspectorUI();return}}
+   else {state.selected=null;state.editNote=null;state.linePanel=null;gesture={type:'pan',cx:ev.clientX,cy:ev.clientY,x:state.x,y:state.y,pointer:ev.pointerId};scene()}
    ev.preventDefault();ctx.busy(true);try{svg.setPointerCapture(ev.pointerId)}catch{}
  });
  svg.addEventListener('pointermove',ev=>{if(!gesture||gesture.pointer!==ev.pointerId)return;const p=world(ev);if(gesture.type==='pan'){state.x=gesture.x-(ev.clientX-gesture.cx)/state.scale;state.y=gesture.y-(ev.clientY-gesture.cy)/state.scale;scene();return}if(gesture.type==='draw'){if(state.tool==='arrow')gesture.points=[gesture.start,p];else if(gesture.points.length<2000&&Math.hypot(p.x-gesture.points.at(-1).x,p.y-gesture.points.at(-1).y)>1)gesture.points.push(p);scene();return}const o=gesture.object,dx=p.x-gesture.start.x,dy=p.y-gesture.start.y;preview=gesture.type==='resize'?{id:o.id,w:clamp(o.w+dx,12,100000),h:clamp(o.h+dy,12,100000)}:{id:o.id,x:clamp(o.x+dx,-1000000,1000000),y:clamp(o.y+dy,-1000000,1000000)};scene()});
  function finish(ev,cancel=false){if(!gesture||gesture.pointer!==ev.pointerId)return;const g=gesture,changes=preview;gesture=null;preview=null;ctx.busy(false);try{svg.releasePointerCapture(ev.pointerId)}catch{}if(cancel){scene();inspectorUI();return}if(g.type==='draw'&&g.points.length>1)safe(async()=>{const d=drawing(g.points);await add({...d,kind:state.tool,section:state.section,z:nextZ(layerObjects()),color:state.fill,body:''})});else if(changes)safe(()=>{const {id,...patch}=changes;return ctx.update(g.object,patch)});else {scene();inspectorUI()}}
  svg.addEventListener('pointerup',ev=>finish(ev));svg.addEventListener('pointercancel',ev=>finish(ev,true));
  svg.addEventListener('wheel',ev=>{ev.preventDefault();zoom(ev.deltaY<0?1.15:1/1.15,world(ev))},{passive:false});
- svg.addEventListener('keydown',ev=>{const id=ev.target.closest?.('[data-object]')?.dataset.object;if(id&&ev.key==='Enter'){choose(id);ev.preventDefault();if(editable(chosen())&&chosen().kind==='note')showNoteEditor(chosen())}else if((ev.key==='Delete'||ev.key==='Backspace')&&editable(chosen())){ev.preventDefault();safe(async()=>{const o=chosen();await ctx.remove(o);drafts.delete(o.id);state.selected=null})}else if(ev.key==='+'||ev.key==='=')zoom(1.25);else if(ev.key==='-')zoom(1/1.25);else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(ev.key)){ev.preventDefault();state.x+=ev.key==='ArrowLeft'?-60:ev.key==='ArrowRight'?60:0;state.y+=ev.key==='ArrowUp'?-60:ev.key==='ArrowDown'?60:0;scene()}});
+ svg.addEventListener('keydown',ev=>{const id=ev.target.closest?.('[data-object]')?.dataset.object;if(id&&ev.key==='Enter'){choose(id);ev.preventDefault();if(editable(chosen())&&!isLine(chosen()))showNoteEditor(chosen())}else if((ev.key==='Delete'||ev.key==='Backspace')&&editable(chosen())){ev.preventDefault();safe(async()=>{const o=chosen();await ctx.remove(o);drafts.delete(o.id);state.selected=null})}else if(ev.key==='+'||ev.key==='=')zoom(1.25);else if(ev.key==='-')zoom(1/1.25);else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(ev.key)){ev.preventDefault();state.x+=ev.key==='ArrowLeft'?-60:ev.key==='ArrowRight'?60:0;state.y+=ev.key==='ArrowUp'?-60:ev.key==='ArrowDown'?60:0;scene()}});
  scene();inspectorUI();if(state.editNote===chosen()?.id&&editable(chosen()))showNoteEditor(chosen(),false);const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(scene):null;observer?.observe(svg);
  return ()=>{disposed=true;observer?.disconnect();if(gesture||state.editNote)ctx.busy(false)};
 }

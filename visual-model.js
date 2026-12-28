@@ -33,3 +33,17 @@ export function noteToolsPosition(rect,toolbar,viewport,gap=7){
  const y=right<=maxX||left>=0?clamp(rect.y,0,maxY):clamp(rect.y-toolbar.height-gap>=0?rect.y-toolbar.height-gap:rect.y+rect.height+gap,0,maxY);
  return {x,y};
 }
+
+// Connector presentation lives alongside endpoint IDs in the existing JSON payload.
+export function lineStyle(object){
+ const p=object?.payload||{},kind=object?.kind;
+ const thickness=Number(p.thickness);
+ return {thickness:Number.isFinite(thickness)&&thickness>=1&&thickness<=12?thickness:kind==='connector'?3:3.5,
+  style:['solid','dashed','dotted'].includes(p.style)?p.style:'solid',
+  arrowheads:['none','start','end','both'].includes(p.arrowheads)?p.arrowheads:kind==='stroke'?'none':'end',
+  arrowShape:['triangle','open','diamond'].includes(p.arrowShape)?p.arrowShape:'triangle'};
+}
+export function linePatch(object,patch){
+ const next=lineStyle({...object,payload:{...lineStyle(object),...patch}});
+ return {payload:{...(object?.payload||{}),...next}};
+}

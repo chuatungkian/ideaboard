@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {coordinates,project,unproject,visibleTiles,markerPosition,drawing,visibleObjects,mindLayout,bounds,objectData,noteContent,notePatch,noteToolsPosition} from '../visual-model.js';
+import {coordinates,project,unproject,visibleTiles,markerPosition,drawing,visibleObjects,mindLayout,bounds,objectData,noteContent,notePatch,noteToolsPosition,lineStyle,linePatch} from '../visual-model.js';
 test('valid coordinates and blank pair',()=>{assert.deepEqual(coordinates('1.35','103.82'),{lat:1.35,lng:103.82});assert.deepEqual(coordinates('',''),{lat:null,lng:null});for(const pair of [[0,181],[90,0],['',0],[NaN,0]])assert.throws(()=>coordinates(...pair))});
 test('Mercator round trip',()=>{for(const [lat,lng] of [[1.35,103.82],[-33.9,151.2],[0,0],[80,-179]]){const p=project(lat,lng,9),q=unproject(p.x,p.y,9);assert.ok(Math.abs(q.lat-lat)<1e-8);assert.ok(Math.abs(q.lng-lng)<1e-8)}});
 test('wrapped map tiles and markers',()=>{const v=visibleTiles({lat:0,lng:179.9},3,800,500);assert.ok(v.tiles.every(t=>t.x>=0&&t.x<8));assert.ok(v.tiles.some(t=>t.x===0));assert.ok(markerPosition({lat:0,lng:-179.9},v,3,800,500));assert.equal(markerPosition({lat:null,lng:null},v,3,800,500),null)});
@@ -31,4 +31,13 @@ test('note context controls sit beside the note and stay within a narrow canvas'
  assert.equal(left.x,163);assert.equal(left.y,140);
  const tight=noteToolsPosition({x:5,y:5,width:310,height:280},toolbar,viewport);
  assert.ok(tight.x>=0&&tight.x+toolbar.width<=viewport.width&&tight.y>=0&&tight.y+toolbar.height<=viewport.height);
+});
+
+test('legacy connectors and custom line settings preserve endpoint IDs and validate options',()=>{
+ const connector={kind:'connector',payload:{from:'a',to:'b'}};
+ assert.deepEqual(lineStyle(connector),{thickness:3,style:'solid',arrowheads:'end',arrowShape:'triangle'});
+ const patch=linePatch(connector,{thickness:8,style:'dashed',arrowheads:'both',arrowShape:'open'});
+ assert.deepEqual(patch.payload,{from:'a',to:'b',thickness:8,style:'dashed',arrowheads:'both',arrowShape:'open'});
+ assert.deepEqual(lineStyle({kind:'connector',payload:{thickness:200,style:'url(bad)',arrowheads:'invalid',arrowShape:'invalid'}}),lineStyle(connector));
+ assert.equal(lineStyle({kind:'stroke'}).arrowheads,'none');
 });
