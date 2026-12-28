@@ -652,3 +652,27 @@ dialog:has(#layout-gallery) form{grid-template-columns:minmax(0,1fr)}
 .transfer-state{font-size:.8rem;color:var(--muted)}
 .transfer-select-all{display:flex!important;align-items:center;gap:.6rem}
 #transfer-progress{overflow-wrap:anywhere}
+
+/* Phase 8 collaboration, classroom controls and presentation. */
+.p8-ribbon{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .65rem;font-size:.79rem;color:var(--muted);margin-top:.45rem}
+.p8-ribbon button{font-size:.78rem;padding:.25rem .5rem;min-height:28px}
+.p8-session{border-radius:.5rem;padding:.25rem .5rem;background:var(--tint);color:var(--ink);font-weight:600}
+.p8-card-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem;margin:.35rem 0}
+.p8-summary{font-size:.76rem;color:var(--muted);overflow-wrap:anywhere}
+.p8-reply{margin-left:1rem;padding-left:.5rem;border-left:2px solid var(--border)}
+.p8-poll{display:grid;gap:.5rem;margin:.5rem 0}
+.p8-poll>div{display:grid;grid-template-columns:1fr auto;gap:.25rem;font-size:.8rem}
+.p8-poll progress{width:100%;height:.65rem;grid-column:1/-1;accent-color:var(--accent)}
+.p8-cursor{position:fixed;z-index:20;pointer-events:none;background:#294a76;color:white;padding:.2rem .4rem;border-radius:.4rem;max-width:10rem;font-size:.7rem;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.p8-actions,.p8-present-controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.p8-present-controls label{margin:0!important;min-width:9rem}
+.p8-present-area{position:relative;overflow:hidden;border-radius:1rem;min-height:15rem;background:var(--raised);border:1px solid var(--border);margin:.7rem 0}
+#p8-present-stage{padding:1.3rem;min-height:15rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.1rem}
+#p8-present-stage>h2{font-size:1.7rem;margin-bottom:1rem}
+.p8-slide-post{padding:.7rem;border-bottom:1px solid var(--border)}
+#p8-annotation{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;touch-action:none}
+#p8-annotation.drawing,#p8-annotation.laser{pointer-events:auto}
+#p8-laser{position:absolute;width:14px;height:14px;border-radius:50%;background:#f43b3b;box-shadow:0 0 12px #f43b3b;pointer-events:none;transform:translate(-50%,-50%)}
+.p8-wordcloud{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;justify-content:center;padding:.8rem;color:var(--accent);font-weight:700}
+@media(max-width:600px){.p8-present-controls button{font-size:.8rem;padding:.4rem .5rem}.p8-ribbon{gap:.25rem .35rem}.p8-ribbon button{min-height:30px}#p8-present-stage{font-size:.95rem;padding:.8rem}}
+@media print{body.p8-print #app,body.p8-print #modal .modalhead,body.p8-print #modal .p8-present-controls,body.p8-print #modal [name=notes]{display:none!important}body.p8-print #modal{position:static!important;width:100%!important;max-width:none!important;max-height:none!important;box-shadow:none!important;border:0!important}body.p8-print #modal .modal-scroll{overflow:visible!important}}

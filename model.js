@@ -23,6 +23,6 @@ export function withoutBoard(data,boardId){
  const postIds=new Set((data.posts||[]).filter(p=>p.board_id===boardId).map(p=>p.id));
  const result={...data,boards:(data.boards||[]).filter(b=>b.id!==boardId)};
  for(const t of ['posts','board_members','board_invites','board_audit','visual_objects','org_board_versions'])if(Array.isArray(data[t]))result[t]=data[t].filter(r=>r.board_id!==boardId);
- for(const t of ['comments','reactions','poll_votes','teacher_feedback'])if(Array.isArray(data[t]))result[t]=data[t].filter(r=>!postIds.has(r.post_id));
+ for(const t of ['comments','reactions','poll_votes','teacher_feedback','post_interactions'])if(Array.isArray(data[t]))result[t]=data[t].filter(r=>!postIds.has(r.post_id));
  return result;
 }

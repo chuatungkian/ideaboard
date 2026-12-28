@@ -1,4 +1,4 @@
-# IdeaBoard v0.7.16
+# IdeaBoard v0.8.0
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -10,7 +10,7 @@ npm run check
 Open http://localhost:8000. The demo uses local storage; it never uploads demo data. Cloud data is separate from local data.
 
 ## Hosted Supabase
-The project is provisioned in Singapore (ap-southeast-1); config.js contains only its public project URL and browser-safe publishable key. Migrations 001–013 are applied to the hosted project.
+The project is provisioned in Singapore (ap-southeast-1); config.js contains only its public project URL and browser-safe publishable key. Migrations 001–015 are applied to the hosted project.
 
 Production configuration: email/password and mandatory email confirmation are enabled; anonymous sign-in is enabled. The site URL and exact redirect allowlist entry are https://chuatungkian.github.io/ideaboard/. GitHub Pages uses main / (root). HTML, CSS and JavaScript module URLs include the release version so new deployments do not reuse older cached assets.
 
@@ -19,7 +19,7 @@ Before wider rollout:
 2. Keep confirmation enabled and configure a production SMTP provider if registration volume exceeds the built-in mail service limits.
 3. Test real email confirmation, guest authentication, two browser sessions, Realtime delivery, storage uploads, and recording permissions on target devices. Use a secure HTTPS origin for microphone/camera. Do not use real student information before security and privacy review.
 
-To move to another Supabase project, execute migrations 001–013 in order on a clean project, update config.js with the project URL and publishable key, and configure Auth as above. Never place the service-role key in the frontend.
+To move to another Supabase project, execute migrations 001–015 in order on a clean project, update config.js with the project URL and publishable key, and configure Auth as above. Never place the service-role key in the frontend.
 
 ## Collaboration and classroom tools
 - Live Realtime subscriptions with five-second REST fallback. Notifications are in-app new-post notices and recent activity, not email/push.
@@ -161,3 +161,11 @@ The classroom browser suite checks custom fields, draft restoration, scheduled p
 
 ### v0.7.16
 Preserve keyboard focus on canvas objects across SVG redraws (including responsive resizes); regression coverage checks keyboard editing after undo/redo.
+
+## Phase 8A–D and 8F (v0.8.0)
+- Live presence, pseudonymous participant indicators, typing/editing activity, board/section-scoped whiteboard cursor positions, presenter viewport following, and optimistic post version conflict checks. Presence is heartbeat/poll based (roughly three seconds), not character-by-character CRDT editing. Presence never transmits editor text or a hidden post identifier.
+- Classroom control centre: start/pause/resume/end/reset, synchronised deadline, reveal control with existing blind/moderation/breakout restrictions, multi-stage labels, random participant/post selection, owner-controlled random group assignment, participation counts and private rubric scores.
+- Post interactions: emoji, up/down rank, stars, bookmarks, follow, anonymous single/multiple-choice polling, result bars, one-level threaded replies and follow/mention in-app notices. Legacy likes and single-choice polls remain available. Private vote identities remain inaccessible to other participants; aggregates are access-scoped.
+- Live presentation: post/section/word-cloud views, device-local notes, opt-in presenter follow, laser/annotation overlay, print current view, text-only PowerPoint export (up to 100 posts + title slide).
+- Installable PWA caches only static assets. Explicitly opt in to offline access for private personal boards. Cached content is readable on this browser; sign-out clears it (asks before discarding unsynced edits). New and edited text posts queue for reconnect, with optimistic conflict detection. Organisation/shared boards, cloud file changes, other mutations and API keys do not enter the offline cache queue. Files retry temporary failures with the same object path; byte-range/resumable upload is not implemented. Mobile file/hardware support and installed app share targets depend on the browser. Notifications require permission and work while the app is running, not background server push. Select/pan mode supports two-touch pinch.
+Apply 014 and 015 before serving v0.8.0; 015 preserves threaded replies and interaction preferences during local-to-cloud transfer. Tests use synthetic accounts and mock external providers.

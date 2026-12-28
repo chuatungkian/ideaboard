@@ -12,6 +12,6 @@ export function transferPayload(snapshot,boardId){
  if(!board)throw Error('Local board not found');
  const posts=list(snapshot,'posts').filter(p=>p.board_id===boardId),ids=new Set(posts.map(p=>p.id));
  const result={board,posts,visual_objects:list(snapshot,'visual_objects').filter(o=>o.board_id===boardId)};
- for(const key of ['comments','reactions','poll_votes','teacher_feedback'])result[key]=list(snapshot,key).filter(p=>ids.has(p.post_id));
+ for(const key of ['comments','reactions','poll_votes','teacher_feedback','post_interactions'])result[key]=list(snapshot,key).filter(p=>ids.has(p.post_id));
  return result;
 }
