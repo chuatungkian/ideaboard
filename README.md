@@ -139,3 +139,5 @@ Rich text is sanitized with an HTML allowlist on rendering; text remains availab
 **v0.7.6:** Rich-text formatting now appears in a compact, horizontally scrollable icon toolbar within the same bordered editor field. All formatting and content-block actions remain available, with accessible labels and active-state indication; the selection is retained when using formatting controls.
 
 **v0.7.7:** The rich editor adds font family, font size, text colour, highlight colour/removal and alignment with responsive compact controls. Allowed formatting styles persist through the sanitized HTML representation. Link insertion and reusable block save/insert use inline panels instead of native prompts; saved blocks are browser-local and workspace/account-scoped. Modal scrolling is inset within the rounded dialog shell.
+
+**v0.7.8:** Inline hyperlinks are visibly blue and underlined in the rich-text editor and published cards. Link colours are contrast-checked against card backgrounds in light and dark modes, and keyboard focus/hover states are visible.

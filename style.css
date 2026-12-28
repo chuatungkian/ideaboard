@@ -500,3 +500,22 @@ dialog:has(#layout-gallery) form{grid-template-columns:minmax(0,1fr)}
 .rich-colour-row label{display:flex;align-items:center;gap:8px}
 .rich-colour-row input[type=color]{width:44px;height:32px;padding:3px}
 @media(pointer:coarse){.rich-toolbar .rich-select{height:38px}}
+
+/* Hyperlinks must look like links, regardless of a card's custom colour or theme. */
+:root{--editor-link:#0645ad}
+[data-mode="dark"]{--editor-link:#9bd1ff}
+.post{--post-link:var(--custom-link,#0645ad)}
+[data-mode="dark"] .post{--post-link:var(--custom-dark-link,#9bd1ff)}
+.post .rich-body a[href],.post .rich-body a[href]:visited,#rich-editor a[href],#rich-editor a[href]:visited{
+ color:var(--post-link,var(--editor-link))!important;
+ text-decoration:underline!important;
+ text-decoration-color:currentColor!important;
+ text-decoration-thickness:.09em;
+ text-underline-offset:.16em;
+ overflow-wrap:anywhere;
+}
+.post .rich-body a[href] *,#rich-editor a[href] *{color:inherit!important}
+.post .rich-body a[href]{cursor:pointer}
+.post .rich-body a[href]:hover,.post .rich-body a[href]:focus-visible{ text-decoration-thickness:.15em}
+.post .rich-body a[href]:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:2px}
+@media print{.post .rich-body a[href]{color:#000!important}}

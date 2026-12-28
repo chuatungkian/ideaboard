@@ -79,6 +79,12 @@ for(const [width,height] of [[1440,900],[854,808],[390,844]]){
  await page.getByRole('heading',{name:'Rich entry'}).waitFor();
  assert.equal(await page.locator('.post').filter({has:page.getByRole('heading',{name:'Rich entry'})}).locator('math').count(),1);
  assert.match(await page.locator('.post').filter({has:page.getByRole('heading',{name:'Rich entry'})}).locator('.rich-body').innerText(),/Rich content/);
+ const postLink=page.locator('.post').filter({has:page.getByRole('heading',{name:'Rich entry'})}).locator('.rich-body a[href]');
+ await postLink.waitFor();
+ const linkStyle=await postLink.evaluate(el=>({color:getComputedStyle(el).color,body:getComputedStyle(el.closest('.rich-body')).color,decoration:getComputedStyle(el).textDecorationLine}));
+ assert.equal(linkStyle.color,'rgb(6, 69, 173)');assert.notEqual(linkStyle.color,linkStyle.body);assert.match(linkStyle.decoration,/underline/);
+ assert.equal(await postLink.getAttribute('href'),'https://example.com/');
+
  assert.deepEqual(errors,[]);await context.close();
 }
 console.log('PASS Phase 7 desktop and mobile authoring flows');

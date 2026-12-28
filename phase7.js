@@ -1,4 +1,4 @@
-import {escapeHtml as e,safeUrl} from './model.js?v=0.7.7';
+import {escapeHtml as e,safeUrl} from './model.js?v=0.7.8';
 export const attachments=p=>Array.isArray(p.attachments)&&p.attachments.length?p.attachments:p.media_path?[{media_path:p.media_path,media_name:p.media_name,media_type:p.media_type}]:[];
 export const validColor=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'';
 export function appearanceStyle(p){const a=p.presentation||{};return validColor(a.gradient)?'background-image:linear-gradient(135deg,'+(validColor(p.color)||'#dce5f2')+','+a.gradient+');':''}

@@ -1,17 +1,17 @@
 import {createVault} from './ai-vault.js?v=0.6.3';
-import {attachments,appearanceStyle,validColor,tags,sanitizeHTML,plainHTML,linkCard,contentExtras,importRows,menuPlacement,richFonts,richSizes} from './phase7.js?v=0.7.7';
-import {parseCsv,parseXlsx} from './org-backup.js?v=0.7.7';
-import {icon} from './icons.js?v=0.7.7';
-import {mountOrganisation} from './org-ui.js?v=0.7.7';
+import {attachments,appearanceStyle,validColor,tags,sanitizeHTML,plainHTML,linkCard,contentExtras,importRows,menuPlacement,richFonts,richSizes} from './phase7.js?v=0.7.8';
+import {parseCsv,parseXlsx} from './org-backup.js?v=0.7.8';
+import {icon} from './icons.js?v=0.7.8';
+import {mountOrganisation} from './org-ui.js?v=0.7.8';
 import {orgRole,staff,tenantBoardRole,inWorkspace,aiPermitted} from './org-model.js?v=0.6.3';
-import {mountAI} from './ai-ui.js?v=0.7.7';
-import {mountVisual,isVisualLayout} from './visual.js?v=0.7.7';
-import {mountGeography} from './geo.js?v=0.7.7';
+import {mountAI} from './ai-ui.js?v=0.7.8';
+import {mountVisual,isVisualLayout} from './visual.js?v=0.7.8';
+import {mountGeography} from './geo.js?v=0.7.8';
 import {coordinates} from './visual-model.js?v=0.6.3';
-import {templates,rich,roleFor,scopedSections,filteredPosts,boardPreviewPosts,xlsx,qrSvg} from './features.js?v=0.7.7';
-import {layouts,colors,id,now,board,post,escapeHtml as e,safeUrl,visiblePosts,csv,randomDisplayName,withoutBoard} from './model.js?v=0.7.7';
+import {templates,rich,roleFor,scopedSections,filteredPosts,boardPreviewPosts,xlsx,qrSvg} from './features.js?v=0.7.8';
+import {layouts,colors,id,now,board,post,escapeHtml as e,safeUrl,visiblePosts,csv,randomDisplayName,withoutBoard} from './model.js?v=0.7.8';
 import * as db from './backend.js?v=0.6.3';
-import {themes,labels,boardColors,fontSizes,initialTheme,storeTheme,applyTheme,colorVars} from './theme.js?v=0.6.3';
+import {themes,labels,boardColors,fontSizes,initialTheme,storeTheme,applyTheme,colorVars} from './theme.js?v=0.7.8';
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal');
 let appearance=initialTheme(localStorage,matchMedia('(prefers-color-scheme: dark)').matches);
 function syncAppearance(){applyTheme(document.documentElement,appearance);const toggle=$('#mode-toggle');if(toggle){toggle.innerHTML=icon(appearance.dark?'sun':'moon');toggle.setAttribute('aria-pressed',String(appearance.dark));toggle.setAttribute('aria-label',appearance.dark?'Switch to light mode':'Switch to dark mode');toggle.title=toggle.getAttribute('aria-label')}const scheme=$('#scheme-select');if(scheme)scheme.value=appearance.scheme;const size=$('#font-size');if(size)size.value=String(appearance.fontSize);document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.documentElement).getPropertyValue('--page').trim()}
