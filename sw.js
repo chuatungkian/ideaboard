@@ -1,5 +1,5 @@
-const CACHE='ideaboard-shell-0.9.1';
-const FILES=['./','index.html','app.js','phase9-crdt.js','phase9-infra.js','phase9-learning.js','phase9-visual.js','style.css','backend.js','config.js','phase8.js','phase8-model.js','phase8-export.js','local-transfer.js','model.js','features.js','theme.js','phase7.js','visual-model.js','visual.js','geo.js','icons.js','org-model.js','org-ui.js','org-backup.js','ai-core.js','ai-ui.js','ai-vault.js','manifest.webmanifest','icon-192.png','icon-512.png','fonts/Inter-Regular.woff2','fonts/Inter-Bold.woff2'];
+const CACHE='ideaboard-shell-0.9.2';
+const FILES=['./','index.html','app.js','phase9-crdt.js','phase9h-sync.js','phase9-infra.js','phase9-learning.js','phase9-visual.js','style.css','backend.js','config.js','phase8.js','phase8-model.js','phase8-export.js','local-transfer.js','model.js','features.js','theme.js','phase7.js','visual-model.js','visual.js','geo.js','icons.js','org-model.js','org-ui.js','org-backup.js','ai-core.js','ai-ui.js','ai-vault.js','manifest.webmanifest','icon-192.png','icon-512.png','fonts/Inter-Regular.woff2','fonts/Inter-Bold.woff2'];
 const allowed=new Set(FILES.map(x=>new URL(x,self.registration.scope).pathname));
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('ideaboard-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

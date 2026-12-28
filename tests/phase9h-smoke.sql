@@ -1,0 +1,20 @@
+do $$ declare a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); bid uuid:=gen_random_uuid(); did uuid:=gen_random_uuid(); opid uuid:=gen_random_uuid(); r jsonb; k jsonb; h jsonb; ops jsonb; begin begin
+insert into auth.users(id,email,aud,role) values(a,a||'@example.invalid','authenticated','authenticated'),(b,b||'@example.invalid','authenticated','authenticated');
+perform set_config('request.jwt.claim.sub',a::text,true); perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'is_anonymous',false)::text,true); set local role authenticated;
+insert into public.boards(id,title,layout,color,sections) values(bid,'QA 9H','Columns','#ffffff','["A"]');
+r:=public.phase9h_sync(null,'{}'); if not (r->>'board_visible')::boolean then raise exception 'full sync failed';end if;
+r:=public.phase9h_sync(bid,'{}'); if jsonb_array_length(r->'tables'->'boards'->'upserts')<>1 then raise exception 'scope failed';end if;
+k:=jsonb_build_object('boards',jsonb_build_object(bid::text,r->'tables'->'boards'->'upserts'->0->>'hash'));
+r:=public.phase9h_sync(bid,k);if r->'tables' ? 'boards' then raise exception 'unchanged row returned';end if;
+update public.boards set title='QA changed' where id=bid;
+r:=public.phase9h_sync(bid,k);if r->'tables'->'boards'->'upserts'->0->'row'->>'title'<>'QA changed' then raise exception 'delta failed';end if;
+h:=public.phase9h_heartbeat(bid,'A','QA','{}','',true); if (h->>'count')::int<>1 then raise exception 'presence failed';end if;
+h:=public.phase9h_heartbeat(bid,'A','QA','{}',h->>'token',false); if h ? 'peers' then raise exception 'heartbeat unchanged failed';end if;
+insert into public.shared_documents(id,board_id,section,title) values(did,bid,'A','Shared');
+ops:=jsonb_build_array(jsonb_build_object('id',opid,'operations',jsonb_build_array(jsonb_build_object('type','i','id',opid||':0','after','','clock',1,'char','A'))));
+r:=public.phase9h_text(did,0,ops);if jsonb_array_length(r->'rows')<>1 then raise exception 'text write failed';end if;
+r:=public.phase9h_text(did,(r->>'cursor')::bigint,ops);if jsonb_array_length(r->'rows')<>0 or jsonb_array_length(r->'accepted')<>1 then raise exception 'text retry failed';end if;
+reset role;perform set_config('request.jwt.claim.sub',b::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',b,'is_anonymous',false)::text,true);set local role authenticated;
+r:=public.phase9h_sync(bid,k);if (r->>'board_visible')::boolean or r->'tables'->'boards'->'removed'->>0<>bid::text then raise exception 'isolation failure';end if;
+begin perform public.phase9h_text(did,0,'[]');raise exception 'document leak';exception when insufficient_privilege then null;end;
+reset role;raise exception using errcode='IB001',message='rollback';exception when sqlstate 'IB001' then perform set_config('ideaboard.phase9h_qa','PASS: full + scoped delta, unchanged row suppression, changed rows, heartbeat token, text cursor + idempotent retry, access revocation, outsider isolation; fixtures rolled back',false);end;end$$;select current_setting('ideaboard.phase9h_qa',true) result;

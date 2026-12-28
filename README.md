@@ -1,4 +1,4 @@
-# IdeaBoard v0.8.0
+# ideasBoard v0.9.2
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -12,7 +12,7 @@ Open http://localhost:8000. The demo uses local storage; it never uploads demo d
 ## Hosted Supabase
 The project is provisioned in Singapore (ap-southeast-1); config.js contains only its public project URL and browser-safe publishable key. Migrations 001–015 are applied to the hosted project.
 
-Production configuration: email/password and mandatory email confirmation are enabled; anonymous sign-in is enabled. The site URL and exact redirect allowlist entry are https://chuatungkian.github.io/ideaboard/. GitHub Pages uses main / (root). HTML, CSS and JavaScript module URLs include the release version so new deployments do not reuse older cached assets.
+Production configuration: email/password and mandatory email confirmation are enabled; anonymous sign-in is enabled. The current Pages URL is https://chuatungkian.github.io/ideasboard/. Verify this exact URL is in the Supabase Auth redirect allowlist and set it as the Site URL after a repository rename. GitHub Pages uses main / (root). HTML, CSS and JavaScript module URLs include the release version so new deployments do not reuse older cached assets.
 
 Before wider rollout:
 1. Guests authenticate into an isolated account and join private boards using an invitation. Review anonymous-user retention and enable CAPTCHA/rate-limit protection before broad public use.
@@ -92,11 +92,11 @@ Migrations 008 and 009 must be applied before serving v0.6.0. Run `npm test`, `n
 
 ### v0.6.1 — Interface refinements
 
-The application wordmark is now styled **ideaBoard**, with an oversized lowercase i and a sun accent. The dashboard heading reads “Your ideas visible”. The sidebar can be collapsed from the header on desktop and mobile and remembers its state in this browser. Spacing has been standardised across dashboard actions, tiles, board cards, toolbars, post controls and the organisation and AI panels. This release makes no database or AI vault format changes.
+The application wordmark is now styled **ideasBoard**, with an oversized lowercase i and a sun accent. The dashboard heading reads “Your ideas visible”. The sidebar can be collapsed from the header on desktop and mobile and remembers its state in this browser. Spacing has been standardised across dashboard actions, tiles, board cards, toolbars, post controls and the organisation and AI panels. This release makes no database or AI vault format changes.
 
 ### v0.6.2 — Compact institutional navigation
 
-The header combines the ideaBoard wordmark, signed-in workspace switching, a connection indicator, Join menu, appearance settings, notifications and account menu. Colour scheme, dark mode and font sizing are available in Appearance settings. Join board and Join organisation share one menu. The sidebar arrow is now within the navigation itself; desktop collapse leaves a slim 48px rail and mobile collapse hides the horizontal navigation items. The setting persists in the browser. No backend or AI vault changes are required.
+The header combines the ideasBoard wordmark, signed-in workspace switching, a connection indicator, Join menu, appearance settings, notifications and account menu. Colour scheme, dark mode and font sizing are available in Appearance settings. Join board and Join organisation share one menu. The sidebar arrow is now within the navigation itself; desktop collapse leaves a slim 48px rail and mobile collapse hides the horizontal navigation items. The setting persists in the browser. No backend or AI vault changes are required.
 
 ### v0.6.3 — Blank boards and sharing
 New boards start without columns or custom fields; templates still populate intentionally. Administrators can remove sections while retaining all posts and visual objects in the unsectioned canvas, except sections with scoped members or active invitations. Custom field removal hides the definition and retains historical answers. Apply migration 010 before deploying; new board invitation codes use eight unambiguous uppercase alphanumeric characters; legacy 32-character codes remain valid. Organisation invitation codes are unchanged.
@@ -176,3 +176,11 @@ Apply 014 and 015 before serving v0.8.0; 015 preserves threaded replies and inte
 - Whiteboard Canvas tools: minimap, grid snapping, layers (show/hide, lock/unlock as an editing convenience), multi-selection, group/ungroup and grouped movement, alignment, flowchart/frame/table/image-URL stencils, simple closed-shape recognition, curved/elbow connectors, atomic cloud batch modifications, bounded private object version history (50 snapshots per object), SVG/PNG export and print-to-PDF. External images are excluded from SVG/PNG exports; PDF uses browser print. Existing object undo/redo is per object, including group batch changes.
 - Remaining engineering work: background server push, production capacity/load testing at 40/100/500 simultaneous connections, persistent offline CRDT recovery, general rich-text coediting, true viewport virtualization, cross-device physical tests, full-media export, reusable component catalog, page-wide history, native PDF and document embedding, and integration of learning/shared-text records into backup and transfer formats.
 - SQL migrations 016, 017, 018. Run tests/phase9-smoke.sql and tests/shared-text-smoke.sql against an authorised test project (synthetic fixtures roll back).
+
+## Phase 9H — scalability (0.9.2)
+
+Migration 019 consolidates workspace reads and adds board-scoped row deltas, a combined presence heartbeat, batched interactions and commit-ordered incremental shared text. All exposed RPCs respect existing row-level policies. The app adapts polling to board activity, limits Realtime subscriptions to small boards, backs off errors, and exposes session-local connection diagnostics. Existing BYOK storage and backup formats remain unchanged.
+
+Run `node tests/phase9h-load.mjs` for the deterministic 100-user request-count simulation (not a live capacity benchmark). It models one board over 60 seconds, excludes Auth and storage, and assumes one page per legacy workspace table; shared-document writes are conservatively counted separately from polling. Live capacity depends on database compute, row count, actual latency, quotas and authentication limits.
+
+The application is rebranded ideasBoard. Browser storage keys, backup format IDs and the Supabase media bucket retain their original identifiers for compatibility.

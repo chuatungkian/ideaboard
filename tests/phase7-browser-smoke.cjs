@@ -36,7 +36,7 @@ for(const [width,height] of [[1440,900],[854,808],[390,844]]){
  await page.waitForFunction(()=>document.querySelector('.grid .post h3')?.textContent==='Reorder test');
  await page.getByRole('button',{name:'Undo edit'}).click();
  await page.waitForFunction(()=>document.querySelector('.grid .post h3')?.textContent==='A moment of discovery');
- await page.getByRole('button',{name:'ideaBoard home'}).click();
+ await page.getByRole('button',{name:'ideasBoard home'}).click();
  await page.getByRole('button',{name:'Select boards',exact:true}).click();
  await page.getByRole('checkbox',{name:'Select board Renamed reflection board',exact:true}).check();
  await page.getByRole('checkbox',{name:'Select board Project roadmap',exact:true}).check();
