@@ -1,0 +1,3 @@
+export function tableColumns(board,posts){return Array.isArray(board.presentation?.table_columns)?board.presentation.table_columns:posts.some(p=>!p.presentation?.table_cells)?[{id:'body',title:'Response',field:'body'},{id:'section',title:'Section',field:'section'},{id:'author',title:'Author',field:'author'}]:[]}
+export function cellText(row,col){return String(row.presentation?.table_cells?.[col.id]??(col.field?row[col.field]:'')??'')}
+export function cellPatch(row,col,value){return col.field==='body'?{body:value,body_html:''}:{presentation:{...row.presentation,table_cells:{...row.presentation?.table_cells,[col.id]:value}}}}

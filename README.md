@@ -201,3 +201,6 @@ Recent boards shows the last 30 viewed boards per account and workspace on this 
 ### Phase 10.2 — About and getting started
 
 The information button next to the appearance gear opens a responsive, accessible popup with creator contact information, a platform overview, core features, quick-start steps and local/cloud privacy guidance. Available without signing in and inside any board.
+
+### v0.10.3: board interaction refinements
+English country atlas uses simplified public-domain Natural Earth 1:50m administrative country outlines and representative label coordinates ([terms](https://www.naturalearthdata.com/about/terms-of-use/)). Country lookup works offline; manual coordinates and an optional OpenStreetMap street layer (local-language labels) remain available. Table rows are posts; column definitions and custom cell text use existing board/post presentation JSON, with legacy post content preserved. Live document tiles link to existing access-controlled shared documents. Writable boards have a floating add-post button.

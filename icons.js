@@ -1,5 +1,6 @@
 // Compact geometric line icons, painted in currentColor for every theme.
 const shapes={
+ 'file-text':'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',
  'circle-alert':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5m0 4h.01" stroke-width="2.2"/>',
  maximize:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',
  minimize:'<path d="M3 8h5V3m13 5h-5V3M8 21v-5H3m13 5v-5h5"/>',
