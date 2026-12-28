@@ -150,3 +150,62 @@ dialog:has(#org-root){width:min(850px,calc(100vw - 24px))}
 .org-metrics strong{font-size:1.6rem}.org-content{white-space:pre-wrap;overflow-wrap:anywhere}
 .org-board[hidden]{display:none}.org-detail summary, #org-root summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
 @media(max-width:650px){.org-switch,.org-line{align-items:stretch;flex-direction:column}.org-switch label{min-width:0}.org-tabs button,.org-buttons button{padding:8px 10px}.org-metrics{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}}
+
+/* ideaBoard identity and spacing: shared control rhythm, independent of workspace colour scheme. */
+:root{--control-gap:8px;--card-gap:18px}
+.header-start{display:flex;align-items:center;gap:12px;flex-shrink:0;max-width:100%}
+button.brand{display:inline-flex;align-items:center;gap:10px;background:transparent;border:0;padding:3px 0;color:var(--ink);font-weight:800;line-height:1.2;cursor:pointer}
+button.brand:hover{background:transparent}
+.brand .mark{flex:none;width:1.48em;height:1.48em;gap:.12em;transform:rotate(-8deg)}
+.brand .mark i{border-radius:.21em}
+.brand .mark i:nth-child(1){background:#ff8a28}
+.brand .mark i:nth-child(2){background:#22bb75}
+.brand .mark i:nth-child(3){background:#f04454}
+.brand .mark i:nth-child(4){background:#2388e8}
+.wordmark{display:inline-flex;align-items:baseline;line-height:1.1;white-space:nowrap;letter-spacing:-.045em}
+.brand-i{display:inline-block;position:relative;font-size:1.38em;line-height:.9;width:.27em;color:transparent;letter-spacing:0;flex:none;margin-right:.01em}
+.brand-i::before{content:'';position:absolute;background:var(--ink);width:.15em;height:.59em;bottom:.01em;left:50%;transform:translateX(-50%);border-radius:.035em}
+.brand-i::after{content:'';position:absolute;top:-.075em;left:50%;transform:translateX(-50%);width:.44em;height:.44em;border-radius:50%;background:radial-gradient(circle,#ffab22 0 36%,transparent 39%),repeating-conic-gradient(from 0deg,#ff8a28 0 13deg,transparent 13deg 45deg)}
+.sidebar-toggle{padding:8px;display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:9px}
+.sidebar-glyph{position:relative;display:block;width:19px;height:15px;border:1.7px solid currentColor;border-radius:3px}
+.sidebar-glyph::after{content:'';position:absolute;left:5px;top:0;bottom:0;border-left:1.7px solid currentColor}
+.sidebar-toggle[aria-expanded=false] .sidebar-glyph::before{content:'';position:absolute;left:1px;top:1px;bottom:1px;width:3px;background:currentColor;border-radius:1px;opacity:.65}
+.shell.sidebar-collapsed{grid-template-columns:minmax(0,1fr)}
+#workspace-sidebar[hidden]{display:none!important}
+#workspace-sidebar{min-width:0}
+#workspace-sidebar button{overflow-wrap:anywhere}
+.hero-actions,.tile-actions{display:flex;align-items:center;flex-wrap:wrap;gap:var(--control-gap)}
+.hero-actions{gap:10px}
+.hero>div:first-child{min-width:0}
+.hero .art{flex-shrink:1;min-width:160px}
+.hero{container-type:inline-size}
+@container (max-width:420px){.hero .art{display:none}}
+.tiles{gap:var(--card-gap)}
+.cards,.rows .cards,.timeline .cards{gap:16px}
+.wall .cards{column-gap:16px}
+.tilebottom,.sectionhead,.postmeta{gap:var(--control-gap);flex-wrap:wrap}
+.tilebody h3,.tilebody p{overflow-wrap:anywhere}
+.tile-actions{justify-content:flex-end;gap:6px}
+.actions,.toolbar,.appearance-controls,.formatbar,.poll,.postfooter,.swatches,.org-switch,.org-buttons,.org-tabs,.ai-nav,.visual-modes,.visual-controls,.visual-inspector,.geo-controls,.geo-list{gap:var(--control-gap)}
+.toolbar{row-gap:10px}
+.post>button{margin:4px 8px 4px 0}
+.post>button:last-child{margin-inline-end:0}
+.postfooter{margin-top:14px}
+.invite,.org-form,.org-detail,.org-editor{gap:10px}
+.ai-metrics,.org-metrics{gap:12px}
+.ai-stack details>label,.ai-stack details>button{margin-top:8px}
+.org-detail>summary+*{margin-top:6px}
+.org-detail>button{margin-top:2px}
+@media(max-width:700px){
+ .header-start{gap:8px}
+ button.brand{gap:7px}
+ .sidebar-toggle{height:32px;width:32px;padding:6px}
+ #workspace-sidebar{gap:8px}
+ #workspace-sidebar button{flex:none;margin:0}
+ .hero-actions button{max-width:100%;white-space:normal}
+ .hero-actions{gap:10px}
+ .tiles,.cards{gap:14px}
+ .appearance-controls{gap:6px}
+}
+@media(max-width:420px){.header-start{max-width:100%;flex-wrap:wrap}.actions,.toolbar{gap:8px}}
+@media print{.sidebar-toggle{display:none!important}}

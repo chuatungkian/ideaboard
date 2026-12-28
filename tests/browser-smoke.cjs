@@ -3,10 +3,40 @@ const assert=require('node:assert/strict');
 (async()=>{
  const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true,args:['--no-sandbox']});
  try {
- for (const [name,width,height,touch] of [['desktop',1440,900,false],['tablet',768,1024,true],['mobile',390,844,true]]) {
+ for (const [name,width,height,touch] of [['desktop',1440,900,false],['tablet',768,1024,true],['annotation',854,808,false],['mobile',390,844,true]]) {
  const context=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,deviceScaleFactor:1});
  const page=await context.newPage(); page.setDefaultTimeout(10000); const errors=[]; page.on('pageerror',e=>errors.push(e.message)); await page.route('https://tile.openstreetmap.org/**',r=>r.abort());
  await page.goto('http://127.0.0.1:8765/');
+ await page.getByRole('heading',{name:'Your ideas visible',exact:true}).waitFor();
+ assert.equal(await page.locator('.wordmark').innerText(),'ideaBoard');
+ assert.equal(await page.locator('.brand .mark i').count(),4);
+ const before=await page.locator('main').boundingBox();
+ const collapse=page.getByRole('button',{name:'Collapse sidebar',exact:true});
+ await collapse.click();
+ assert.equal(await page.locator('#workspace-sidebar').isVisible(),false);
+ assert.equal(await page.getByRole('button',{name:'Expand sidebar',exact:true}).getAttribute('aria-expanded'),'false');
+ const after=await page.locator('main').boundingBox();
+ if(width>700)assert.ok(after.width>before.width+180,'collapsed dashboard should reclaim sidebar width');
+ else assert.ok(after.y<before.y,'collapsed mobile dashboard should reclaim navigation height');
+ await page.reload();
+ await page.getByRole('button',{name:'Expand sidebar',exact:true}).waitFor();
+ assert.equal(await page.locator('#workspace-sidebar').isVisible(),false);
+ await page.getByRole('button',{name:'Expand sidebar',exact:true}).click();
+ assert.equal(await page.locator('#workspace-sidebar').isVisible(),true);
+ await page.getByRole('button',{name:'Collapse sidebar',exact:true}).waitFor();
+ const heroGap=await page.locator('.hero-actions').evaluate(el=>parseFloat(getComputedStyle(el).gap));
+ assert.ok(heroGap>=8,'hero actions must have spacing');
+ const buttons=await page.locator('.hero-actions button').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom}}));
+ assert.ok(buttons[1].left-buttons[0].right>=8||buttons[1].top-buttons[0].bottom>=8,'hero buttons must not touch');
+ assert.ok(await page.locator('.tiles').evaluate(el=>parseFloat(getComputedStyle(el).gap))>=12,'board tile gap');
+ for(const scale of ['50%','100%','150%']){
+  await page.getByRole('combobox',{name:'Font size'}).selectOption({label:scale});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),name+' dashboard '+scale+' horizontal overflow');
+ }
+ await page.getByRole('combobox',{name:'Font size'}).selectOption({label:'100%'});
+ await page.getByRole('button',{name:'Collapse sidebar',exact:true}).click();
+ await page.getByRole('button',{name:'Expand sidebar',exact:true}).click();
+ console.log('PASS',name,'brand, independent action/tile gaps, sidebar collapse and persisted preference, dashboard scaling');
  await page.getByRole('button',{name:'+ Create board'}).click();
  await page.getByRole('textbox',{name:'Board title'}).fill('Device QA '+name);
  await page.getByRole('combobox',{name:'Layout',exact:true}).selectOption('Whiteboard');

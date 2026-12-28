@@ -89,3 +89,7 @@ The roster import is a list of names, not automatic identity provisioning or ema
 BYOK remains browser-only: administrator keys reside in encrypted IndexedDB, no central key or provider relay; organisation permission is checked in addition to board AI opt-in before a provider request. AI usage is not collected.
 
 Migrations 008 and 009 must be applied before serving v0.6.0. Run `npm test`, `npm run check`, and `tests/organisation-smoke.sql` via the Supabase SQL editor (rollback-only synthetic identities/tenants). Browser checks include desktop/mobile mocked organisation REST flows; actual tenant isolation is tested independently at the database level.
+
+### v0.6.1 — Interface refinements
+
+The application wordmark is now styled **ideaBoard**, with an oversized lowercase i and a sun accent. The dashboard heading reads “Your ideas visible”. The sidebar can be collapsed from the header on desktop and mobile and remembers its state in this browser. Spacing has been standardised across dashboard actions, tiles, board cards, toolbars, post controls and the organisation and AI panels. This release makes no database or AI vault format changes.
