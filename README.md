@@ -1,4 +1,4 @@
-# ideasBoard v0.10.1
+# ideasBoard v0.10.2
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -197,3 +197,7 @@ Migration 020 corrects the SQL whole-row alias collision with the x coordinate i
 ### Phase 10.1 — Recently viewed and mobile navigation
 
 Recent boards shows the last 30 viewed boards per account and workspace on this device, excluding archived or inaccessible boards. Only IDs are stored locally. At 700px and below, dashboard navigation is a horizontally scrollable bottom dock; the collapse control preserves icon-only access to every destination. Desktop and board navigation are unchanged.
+
+### Phase 10.2 — About and getting started
+
+The information button next to the appearance gear opens a responsive, accessible popup with creator contact information, a platform overview, core features, quick-start steps and local/cloud privacy guidance. Available without signing in and inside any board.
