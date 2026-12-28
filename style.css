@@ -640,3 +640,15 @@ dialog:has(#layout-gallery) form{grid-template-columns:minmax(0,1fr)}
 .quick-name-row .name-regenerate{flex:none;align-self:end}
 .local-board-notice{padding:10px 12px;background:var(--tint);border:1px solid var(--border);border-radius:9px;color:var(--ink);font-size:.86em}
 .local-board-notice p{margin:4px 0 0;line-height:1.4}
+
+/* Local-to-cloud board transfer */
+.local-transfer-banner{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:1rem 0;padding:1rem;border:1px solid var(--border);border-radius:1rem;background:var(--surface)}
+.local-transfer-banner p{margin:.25rem 0 0}
+.transfer-board-list{display:grid;gap:.5rem;max-height:40vh;overflow:auto;padding:.25rem}
+.transfer-board-row{display:grid!important;grid-template-columns:auto 1.25rem minmax(0,1fr) auto;align-items:center;gap:.6rem;padding:.75rem;border:1px solid var(--border);border-radius:.7rem;margin:0!important}
+.transfer-board-row input,.transfer-select-all input{width:auto!important;margin:0!important}
+.transfer-board-row strong,.transfer-board-row small{display:block;overflow-wrap:anywhere}
+.transfer-board-swatch{width:1.25rem;height:1.25rem;border-radius:.3rem;background:var(--custom-color,#dce5f2)}
+.transfer-state{font-size:.8rem;color:var(--muted)}
+.transfer-select-all{display:flex!important;align-items:center;gap:.6rem}
+#transfer-progress{overflow-wrap:anywhere}
