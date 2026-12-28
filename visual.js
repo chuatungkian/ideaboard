@@ -1,4 +1,4 @@
-import {clamp,color,drawing,visibleObjects,mindLayout,bounds,nextZ,objectData} from './visual-model.js?v=0.6.0';
+import {clamp,color,drawing,visibleObjects,mindLayout,bounds,nextZ,objectData} from './visual-model.js?v=0.6.3';
 const NS='http://www.w3.org/2000/svg',views=new Map();
 function node(tag,attrs={},text){const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(text!==undefined)el.textContent=text;return el}
 function control(label,handler,opts={}){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=!!opts.disabled;if(opts.active)b.setAttribute('aria-pressed','true');b.addEventListener('click',handler);return b}
@@ -12,7 +12,7 @@ export function mountVisual(root,board,objects,ctx){
  if(!root)return;
  const mind=board.layout==='Mind Map',key=board.id;
  const state=views.get(key)||{x:0,y:0,scale:1,tool:'select',fill:'#dce5f2',selected:null,section:ctx.sections[0],collapsed:new Set(),source:null};
- views.set(key,state);if(!ctx.sections.includes(state.section))state.section=ctx.sections[0];if(!state.section)return;
+ views.set(key,state);if(!ctx.sections.includes(state.section))state.section=ctx.sections[0];if(state.section===undefined)return;
  const layerObjects=()=>objects.filter(o=>o.section===state.section);
  const available=()=>visibleObjects(layerObjects(),state.collapsed);
  const chosen=()=>layerObjects().find(o=>o.id===state.selected);
@@ -33,7 +33,7 @@ export function mountVisual(root,board,objects,ctx){
  function setTool(t){state.tool=t;state.source=null;updateModes();scene();inspectorUI()}
  function updateModes(){modes.replaceChildren();for(const [value,label] of toolList){modes.append(control(label,()=>setTool(value),{active:state.tool===value,disabled:value!=='select'&&!ctx.canWrite}))}}
  updateModes();
- const section=el('select','visual-select');section.setAttribute('aria-label','Visual workspace section');for(const name of ctx.sections){const opt=el('option','',name);opt.value=name;section.append(opt)}section.value=state.section;section.onchange=()=>{state.section=section.value;state.selected=null;state.source=null;state.collapsed.clear();fit();inspectorUI()};
+ const section=el('select','visual-select');section.setAttribute('aria-label','Visual workspace section');for(const name of ctx.sections){const opt=el('option','',name||'Canvas');opt.value=name;section.append(opt)}section.value=state.section;section.onchange=()=>{state.section=section.value;state.selected=null;state.source=null;state.collapsed.clear();fit();inspectorUI()};
  const fill=el('input');fill.type='color';fill.value=state.fill;fill.setAttribute('aria-label','New object colour');fill.oninput=()=>state.fill=fill.value;
  const zoomLabel=el('span','visual-zoom',Math.round(state.scale*100)+'%');
  controls.append(section,fill,control('−',()=>zoom(1/1.25)),zoomLabel,control('+',()=>zoom(1.25)),control('Fit',()=>{fit();zoomLabel.textContent=Math.round(state.scale*100)+'%'}),control('Undo',()=>safe(()=>ctx.undo()),{disabled:!ctx.canUndo||!ctx.canWrite}),control('Redo',()=>safe(()=>ctx.redo()),{disabled:!ctx.canRedo||!ctx.canWrite}));

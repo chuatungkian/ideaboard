@@ -1,5 +1,5 @@
-import {escapeHtml as e,board} from './model.js?v=0.6.0';
-import {orgRows,orgRole,membership,staff,manager,orgMetrics,portableOrg,rosterNames,restorePatch} from './org-model.js?v=0.6.0';
+import {escapeHtml as e,board} from './model.js?v=0.6.3';
+import {orgRows,orgRole,membership,staff,manager,orgMetrics,portableOrg,rosterNames,restorePatch} from './org-model.js?v=0.6.3';
 const btn=(label,action,extra='')=>'<button type="button" data-org="'+action+'" '+extra+'>'+e(label)+'</button>';
 const field=(name,label,value='',type='text')=>'<label>'+e(label)+'<input name="'+name+'" type="'+type+'" value="'+e(value)+'"></label>';
 const area=(name,label,value='')=>'<label>'+e(label)+'<textarea name="'+name+'" rows="3">'+e(value)+'</textarea></label>';

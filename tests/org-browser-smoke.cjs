@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
  try{
  for(const viewport of [{width:1360,height:900},{width:390,height:844}]){
  const uid='11111111-1111-4111-8111-111111111111',oid='22222222-2222-4222-8222-222222222222',bid='33333333-3333-4333-8333-333333333333',personal='44444444-4444-4444-8444-444444444444';
- const rows={organisations:[{id:oid,name:'QA School',allow_guests:false,allow_ai:false,retention_days:365,archived:false}],org_members:[{organisation_id:oid,user_id:uid,role:'owner',display_name:'QA Owner',suspended:false}],boards:[{id:bid,organisation_id:oid,owner_id:uid,title:'Institutional board',layout:'Columns',sections:['Ideas'],visibility:'private',color:'#dce5f2',created_at:'2026-01-01',archived:false},{id:personal,owner_id:uid,title:'Personal board',layout:'Columns',sections:['Ideas'],visibility:'private',color:'#dce5f2',created_at:'2026-01-01',archived:false}],org_units:[],org_folders:[],org_resources:[],org_invites:[],org_unit_members:[],org_roster:[],org_audit:[],org_board_versions:[]};
+ const rows={organisations:[{id:oid,name:'QA School',allow_guests:false,allow_ai:false,retention_days:365,archived:false}],org_members:[{organisation_id:oid,user_id:uid,role:'owner',display_name:'QA Owner',suspended:false}],boards:[{id:bid,organisation_id:oid,owner_id:uid,title:'Institutional board',layout:'Columns',sections:['Ideas'],visibility:'private',color:'#dce5f2',created_at:'2026-01-01',archived:false},{id:personal,owner_id:uid,title:'Personal board',layout:'Columns',sections:['Ideas'],visibility:'private',color:'#dce5f2',created_at:'2026-01-01',archived:false}],org_units:[],org_folders:[],org_resources:[],org_invites:[],org_unit_members:[],org_roster:[],org_audit:[],org_board_versions:[],board_invites:[{id:'55555555-5555-4555-8555-555555555555',board_id:bid,code:'X7M4N2K9',role:'writer',section_name:null}]};
  const ctx=await browser.newContext({viewport});await ctx.addInitScript(({uid})=>sessionStorage.setItem('ib-session',JSON.stringify({access_token:'mock-test-token',expires_at:Math.floor(Date.now()/1000)+7200,user:{id:uid,is_anonymous:false}})),{uid});
  await ctx.route('**/rest/v1/**',async route=>{const req=route.request(),url=new URL(req.url()),table=url.pathname.split('/').at(-1),body=req.postDataJSON();let result=rows[table]||[];if(req.method()==='POST'){const newRow={id:crypto.randomUUID(),...body};rows[table]||=[];rows[table].push(newRow);result=[newRow]}else if(req.method()==='PATCH'){const id=url.searchParams.get('id')?.slice(3);result=result.filter(x=>x.id===id);for(const r of result)Object.assign(r,body)}await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(result)})});
  const page=await ctx.newPage(),errors=[];page.setDefaultTimeout(12000);const settled=()=>page.waitForFunction(()=>document.querySelector('#org-root')?.getAttribute('aria-busy')!=='true');page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:8765/');
@@ -18,6 +18,14 @@ const assert=require('node:assert/strict');
  await page.getByText('Institutional board',{exact:true}).waitFor();
  assert.equal(await page.getByText('Personal board',{exact:true}).count(),0);
  await page.getByRole('button',{name:'Switch workspace: QA School'}).waitFor();
+ await page.getByText('Institutional board',{exact:true}).click();
+ await page.getByRole('button',{name:'Share',exact:true}).click();
+ await page.getByText('X7M4N2K9',{exact:true}).waitFor();
+ assert.equal(await page.locator('.invite-code-block').count(),1);
+ assert.equal(await page.locator('.invite-qr-block .join-qr').count(),1);
+ assert.ok(await page.locator('.invite-qr-block').evaluate(el=>{const r=el.getBoundingClientRect(),q=el.querySelector('svg').getBoundingClientRect();return Math.abs((r.left+r.right-q.left-q.right)/2)<3}));
+ await page.getByRole('button',{name:'✕'}).click();
+ await page.getByRole('button',{name:'← Boards',exact:true}).click();
  await page.getByRole('button',{name:'Notifications',exact:true}).click();
  await page.getByRole('heading',{name:'Recent activity'}).waitFor();
  await page.getByRole('button',{name:'✕'}).click();

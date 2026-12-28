@@ -1,4 +1,4 @@
-import {clamp,color,project,unproject,visibleTiles,markerPosition,coordinates} from './visual-model.js?v=0.6.0';
+import {clamp,color,project,unproject,visibleTiles,markerPosition,coordinates} from './visual-model.js?v=0.6.3';
 const views=new Map();
 const TILE_TEMPLATE='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const tileURL=t=>TILE_TEMPLATE.replace('{z}',t.z).replace('{x}',t.x).replace('{y}',t.y);

@@ -283,3 +283,7 @@ button.brand:hover{background:transparent}
 }
 @media(max-width:360px){.compact-header{gap:6px}.header-actions{gap:4px}}
 @media print{.compact-header,.sidebar-toggle{display:none!important}}
+
+.column-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.5rem}.column-heading h2{margin:0;min-width:0;overflow-wrap:anywhere}.column-heading button{flex:0 0 auto}.section-add{align-self:flex-start;white-space:nowrap}.field-editor{border:1px solid var(--border);border-radius:.75rem;padding:.75rem;display:grid;gap:.7rem;min-width:0}.field-editor-row{display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem}.field-editor-row input,.field-editor-row strong{flex:1;min-width:0}.field-editor-row button{flex-shrink:0}
+
+.share-invite{padding:1rem;gap:.85rem;text-align:center;border-color:var(--border)}.invite-meta{text-transform:capitalize}.invite-code-block,.invite-qr-block{display:grid;justify-items:center;gap:.55rem;padding:.85rem;border-radius:.65rem;background:var(--surface);border:1px solid var(--border)}.invite-code-block{background:var(--tint)}.invite-code-block h3,.invite-qr-block h3{font-size:.95rem;margin:0}.invite-code{font-size:1.45rem;letter-spacing:.12em;overflow-wrap:anywhere;max-width:100%;font-variant-numeric:tabular-nums}.invite-qr-block .join-qr{margin-inline:auto;width:min(12rem,100%)}.invite-code-block button,.invite-qr-block button{width:100%}

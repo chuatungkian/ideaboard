@@ -9,7 +9,7 @@ begin
  perform set_config('request.jwt.claim.sub',a::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'is_anonymous',false)::text,true);set local role authenticated;
  oa=public.create_organisation('QA Tenant A');
  insert into public.org_units(organisation_id,name,kind) values(oa,'QA class','class') returning id into unit_a;
- insert into public.boards(id,title,layout,color,visibility,organisation_id,unit_id) values(ba,'QA institutional A','Columns','#ffffff','write',oa,unit_a);
+ insert into public.boards(id,title,layout,color,visibility,organisation_id,unit_id,sections) values(ba,'QA institutional A','Columns','#ffffff','write',oa,unit_a,'["Ideas"]');
  insert into public.boards(id,title,layout,color,visibility) values(bp,'QA personal','Columns','#ffffff','write');
  insert into public.posts(id,board_id,section,title,color) values(pp,ba,'Ideas','QA tenant post','#ffffff');
  insert into public.visual_objects(id,board_id,section,kind) values(vo,ba,'Ideas','note');

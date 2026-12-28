@@ -19,7 +19,7 @@ Before wider rollout:
 2. Keep confirmation enabled and configure a production SMTP provider if registration volume exceeds the built-in mail service limits.
 3. Test real email confirmation, guest authentication, two browser sessions, Realtime delivery, storage uploads, and recording permissions on target devices. Use a secure HTTPS origin for microphone/camera. Do not use real student information before security and privacy review.
 
-To move to another Supabase project, execute migrations 001–006 in order on a clean project, update config.js with the project URL and publishable key, and configure Auth as above. Never place the service-role key in the frontend.
+To move to another Supabase project, execute migrations 001–010 in order on a clean project, update config.js with the project URL and publishable key, and configure Auth as above. Never place the service-role key in the frontend.
 
 ## Collaboration and classroom tools
 - Live Realtime subscriptions with five-second REST fallback. Notifications are in-app new-post notices and recent activity, not email/push.
@@ -97,3 +97,6 @@ The application wordmark is now styled **ideaBoard**, with an oversized lowercas
 ### v0.6.2 — Compact institutional navigation
 
 The header combines the ideaBoard wordmark, signed-in workspace switching, a connection indicator, Join menu, appearance settings, notifications and account menu. Colour scheme, dark mode and font sizing are available in Appearance settings. Join board and Join organisation share one menu. The sidebar arrow is now within the navigation itself; desktop collapse leaves a slim 48px rail and mobile collapse hides the horizontal navigation items. The setting persists in the browser. No backend or AI vault changes are required.
+
+### v0.6.3 — Blank boards and sharing
+New boards start without columns or custom fields; templates still populate intentionally. Administrators can remove sections while retaining all posts and visual objects in the unsectioned canvas, except sections with scoped members or active invitations. Custom field removal hides the definition and retains historical answers. Apply migration 010 before deploying; new board invitation codes use eight unambiguous uppercase alphanumeric characters; legacy 32-character codes remain valid. Organisation invitation codes are unchanged.

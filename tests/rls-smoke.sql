@@ -10,7 +10,7 @@ BEGIN
   (c,'ideaboard-qa-'||c||'@example.invalid','authenticated','authenticated');
   perform set_config('request.jwt.claim.sub',a::text,true);
   set local role authenticated;
-  insert into public.boards(id,title,layout,color,visibility) values (private_board,'QA private','Grid','#ffffff','private'),(shared_board,'QA shared','Grid','#ffffff','write');
+  insert into public.boards(id,title,layout,color,visibility,sections) values (private_board,'QA private','Grid','#ffffff','private','["Ideas"]'),(shared_board,'QA shared','Grid','#ffffff','write','["Ideas"]');
   update public.boards set moderation=true where id=shared_board;
   reset role;
   perform set_config('request.jwt.claim.sub',b::text,true);
