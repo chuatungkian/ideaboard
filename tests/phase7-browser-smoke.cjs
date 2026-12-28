@@ -1,0 +1,37 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+(async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});try{
+for(const [width,height] of [[1440,900],[390,844]]){
+ const context=await browser.newContext({viewport:{width,height},hasTouch:width<500});const page=await context.newPage();const errors=[];page.on('pageerror',err=>errors.push(err.message));await page.goto('http://127.0.0.1:8765/');
+ await page.getByRole('button',{name:'Open Team brainstorming'}).click();
+ await page.locator('.column[data-section=Ideas]').getByRole('button',{name:'Edit',exact:true}).click();
+ await page.getByRole('textbox',{name:'Column name'}).fill('Discussion');
+ await page.getByRole('button',{name:'Save',exact:true}).click();
+ await page.locator('.column[data-section=Discussion]').waitFor();
+ await page.locator('.column[data-section=Discussion]').getByRole('button',{name:'Collapse',exact:true}).click();
+ assert.equal(await page.locator('.column[data-section=Discussion] .cards').isVisible(),false);
+ await page.locator('.column[data-section=Discussion]').getByRole('button',{name:'Expand',exact:true}).click();
+ await page.locator('.column[data-section=Discussion]').getByRole('button',{name:'+ Quick post',exact:true}).click();
+ await page.getByRole('textbox',{name:'Quick post title'}).fill('Quick entry');
+ await page.getByRole('textbox',{name:'Quick post body'}).fill('New idea');
+ await page.getByRole('button',{name:'Post',exact:true}).click();
+ await page.getByRole('heading',{name:'Quick entry'}).waitFor();
+ await page.getByRole('checkbox',{name:'Select Quick entry'}).check();
+ await page.getByRole('button',{name:'Selected (1)'}).click();
+ await page.getByRole('combobox',{name:'Action'}).selectOption('Archive');
+ await page.getByRole('button',{name:'Apply',exact:true}).click();
+ assert.equal(await page.getByRole('heading',{name:'Quick entry'}).count(),0);
+ await page.getByRole('button',{name:'Undo edit'}).click();
+ await page.getByRole('heading',{name:'Quick entry'}).waitFor();
+ await page.getByRole('button',{name:'+ New post'}).click();
+ await page.getByRole('textbox',{name:'Title',exact:true}).fill('Rich entry');
+ await page.getByRole('textbox',{name:'Your ideas'}).fill('Rich content');
+ await page.getByRole('textbox',{name:'Tags (comma separated)'}).fill('science, inquiry');
+ await page.getByRole('textbox',{name:'Equation (LaTeX, optional)'}).fill('x^2');
+ await page.getByRole('button',{name:'Publish',exact:true}).click();
+ await page.getByRole('heading',{name:'Rich entry'}).waitFor();
+ assert.equal(await page.locator('.post').filter({has:page.getByRole('heading',{name:'Rich entry'})}).locator('math').count(),1);
+ assert.deepEqual(errors,[]);await context.close();
+}
+console.log('PASS Phase 7 desktop and mobile authoring flows');
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -19,7 +19,7 @@ Before wider rollout:
 2. Keep confirmation enabled and configure a production SMTP provider if registration volume exceeds the built-in mail service limits.
 3. Test real email confirmation, guest authentication, two browser sessions, Realtime delivery, storage uploads, and recording permissions on target devices. Use a secure HTTPS origin for microphone/camera. Do not use real student information before security and privacy review.
 
-To move to another Supabase project, execute migrations 001–010 in order on a clean project, update config.js with the project URL and publishable key, and configure Auth as above. Never place the service-role key in the frontend.
+To move to another Supabase project, execute migrations 001–011 in order on a clean project, update config.js with the project URL and publishable key, and configure Auth as above. Never place the service-role key in the frontend.
 
 ## Collaboration and classroom tools
 - Live Realtime subscriptions with five-second REST fallback. Notifications are in-app new-post notices and recent activity, not email/push.
@@ -117,3 +117,11 @@ Dashboard board tiles display up to two recent published posts, prioritising pin
 Board owners and organisation administrators can permanently delete a board from its dashboard management menu or settings after explicit confirmation. Existing Supabase RLS and foreign-key cascades remove board records; uploaded file objects may remain in private storage but cannot be accessed via the removed board. Local mode mirrors the record cascade. New posts default to randomized lowercase space–fruit names; regenerate or edit them freely. Resumed drafts and existing posts retain their chosen name.
 
 Navigation, action controls and canvas tools use a consistent scalable line-icon family with accessible labels and current-theme colours.
+
+### v0.7.0 — Phase 7A + 7D: board productivity and rich content
+
+Apply migration `011_phase7_content.sql` after 010. Existing posts and legacy attachments are retained. Board Tools and Collaborate menus reduce toolbar clutter; layout and settings remain directly accessible. Board settings support an optional HTTPS cover image and a two-colour gradient. Post cards support size, border, colour, tags, equations and code. Column settings rename and reorder sections; width and collapse are preferences local to each account/device. Scoped members and active joining codes must be reassigned before renaming. Select editable posts for move, colour, archive, restore or permanent deletion. Undo/redo covers reversible supported edits, not deletions, creation, attachment changes, or atomic renames; conflicting remote changes are checked before replay. Quick posting uses board permissions and moderation. Touch drag uses the handle on editable column posts.
+
+Rich text is sanitized with an HTML allowlist on rendering; text remains available for search and export. New posts support up to ten private attachments (20 MB each), with the original single attachment retained as a legacy fallback. PDF preview depends on native browser support; other documents download. URL cards show the destination hostname/path without fetching external metadata; YouTube playback requires an explicit click. Basic LaTeX notation renders as MathML (not a full TeX engine); code highlighting is lightweight. Crop and drawing tools save an inline PNG with a size limit. Local reusable text blocks are scoped to the account and workspace. CSV/XLSX post import uses the first worksheet, previews up to ten rows, accepts a maximum of 250 posts, and retains normal write permissions. Audio transcription is available to AI-enabled board administrators using their existing OpenAI BYOK vault, an explicitly selected audio transcription model and explicit consent. No audio or API key is sent to Supabase by transcription; provider billing and browser connectivity apply. Existing provider selections for other AI features are unchanged.
+
+`npm run check`, `npm test`, `tests/phase7-smoke.sql` (rollback-only database fixtures), and `tests/phase7-browser-smoke.cjs` cover syntax, feature logic, data isolation, and desktop/mobile interaction.

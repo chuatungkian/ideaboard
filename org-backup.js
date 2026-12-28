@@ -49,9 +49,9 @@ async function unzipEntry(bytes,name){
 }
 function xml(s){if(!s||/<!DOCTYPE/i.test(s))throw Error('Invalid Excel XML');const doc=new DOMParser().parseFromString(s,'application/xml');if(doc.querySelector('parsererror'))throw Error('Invalid Excel XML');return doc}
 const descendants=(node,name)=>Array.from(node.getElementsByTagNameNS('*',name));
-export async function parseXlsx(bytes){
+export async function parseXlsx(bytes,columns=header.length){
  const sheet=xml(await unzipEntry(bytes,'xl/worksheets/sheet1.xml')),shared=await unzipEntry(bytes,'xl/sharedStrings.xml'),strings=shared?descendants(xml(shared),'si').map(si=>descendants(si,'t').map(t=>t.textContent).join('')):[];
- return descendants(sheet,'row').map(row=>{const cells=[];for(const c of descendants(row,'c')){const ref=c.getAttribute('r')?.match(/^[A-Z]+/)?.[0];if(!ref)continue;let col=0;for(const ch of ref)col=col*26+ch.charCodeAt(0)-64;if(col>header.length)continue;if(descendants(c,'f').length)throw Error('Formulas are not valid recovery cells');let t=c.getAttribute('t'),value=descendants(c,'v')[0]?.textContent??'';cells[col-1]=t==='inlineStr'?descendants(c,'t').map(x=>x.textContent).join(''):t==='s'?strings[Number(value)]??'':value}return Array.from({length:header.length},(_,i)=>cells[i]??'')});
+ return descendants(sheet,'row').map(row=>{const cells=[];for(const c of descendants(row,'c')){const ref=c.getAttribute('r')?.match(/^[A-Z]+/)?.[0];if(!ref)continue;let col=0;for(const ch of ref)col=col*26+ch.charCodeAt(0)-64;if(col>columns)continue;if(descendants(c,'f').length)throw Error('Formulas are not valid recovery cells');let t=c.getAttribute('t'),value=descendants(c,'v')[0]?.textContent??'';cells[col-1]=t==='inlineStr'?descendants(c,'t').map(x=>x.textContent).join(''):t==='s'?strings[Number(value)]??'':value}return Array.from({length:columns},(_,i)=>cells[i]??'')});
 }
 export async function readOrganisationBackup(file,format){
  if(!file||file.size>MAX)throw Error('Choose an IdeaBoard backup file under 8 MB.');
