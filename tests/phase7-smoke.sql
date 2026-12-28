@@ -17,7 +17,8 @@ begin
  if not exists(select 1 from public.posts where id=pid) or not exists(select 1 from storage.objects where name=path) then raise exception 'Guest cannot view published attachment';end if;
  if exists(select 1 from public.boards where id=other) then raise exception 'Private board leaked';end if;
  begin perform public.rename_board_section(bid,'Discussion','Unauthorized');raise exception 'Guest could rename';exception when insufficient_privilege then null;end;
- begin insert into public.posts(board_id,section,color,attachments) values(bid,'Discussion','#ffffff',jsonb_build_array(jsonb_build_object('media_path',path)));raise exception 'Guest can reference another uploader';exception when raise_exception then if SQLERRM<>'Invalid attachment path' then raise;end if;end;
+ begin insert into public.posts(board_id,section,color,attachments) values(bid,'Discussion','#ffffff',jsonb_build_array(jsonb_build_object('media_path',path)));raise exception 'Guest can reference another uploader';exception when raise_exception then if SQLERRM not in ('Invalid attachment path','Invalid media ownership') then raise;end if;end;
+ begin insert into public.posts(board_id,section,color,media_path) values(bid,'Discussion','#ffffff',path);raise exception 'Guest can reference another uploader through legacy media';exception when raise_exception then if SQLERRM not in ('Invalid attachment path','Invalid media ownership') then raise;end if;end;
  reset role;perform set_config('request.jwt.claim.sub',a::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'is_anonymous',false)::text,true);set local role authenticated;
  update public.posts set archived=true where id=pid;
  reset role;perform set_config('request.jwt.claim.sub',g::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',g,'is_anonymous',false)::text,true);set local role authenticated;
