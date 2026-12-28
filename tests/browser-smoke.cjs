@@ -150,7 +150,7 @@ const assert=require('node:assert/strict');
  await page.getByRole('button',{name:'note New note',exact:true}).waitFor();
  await page.getByRole('button',{name:'Redo',exact:true}).click();
  await page.getByRole('button',{name:'note Device note',exact:true}).waitFor();
- const svg=page.locator('#visual-surface svg'); await svg.scrollIntoViewIfNeeded();
+ const svg=page.locator('#visual-surface .visual-stage > svg'); await svg.scrollIntoViewIfNeeded();
  let box;
  if(touch){await page.getByRole('button',{name:'Ellipse',exact:true}).tap(); await svg.scrollIntoViewIfNeeded(); box=await svg.boundingBox(); await page.touchscreen.tap(box.x+Math.min(box.width-25,50),box.y+50);}
  else {await page.getByRole('button',{name:'Pen',exact:true}).click(); await svg.scrollIntoViewIfNeeded(); box=await svg.boundingBox(); await page.mouse.move(box.x+35,box.y+35);await page.mouse.down();await page.mouse.move(box.x+100,box.y+100,{steps:8});await page.mouse.up();}

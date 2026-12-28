@@ -82,7 +82,7 @@ function button(text,act,extra='',cls=''){
  else if(act==='random-name'){glyph='refresh';body=''}
  else if(act==='section-delete'){glyph='trash';body=''}
  else if(act==='home'&&String(text).startsWith('←')){glyph='arrow-left';body=String(text).replace(/^←\s*/,'');accessible=text}
- else if(actionIcons[act]&&!String(text).includes('<')){glyph=actionIcons[act];if(String(text).startsWith('+ ')){body=String(text).slice(2);accessible=text}}
+ else if(actionIcons[act]&&!String(text).includes('<')){glyph=actionIcons[act];if(String(text).startsWith('+ ')){body=String(text).slice(2);accessible=text}else if(act==='prev'||act==='next'){body=String(text).replace(/^←\s*|\s*→$/g,'');accessible=text}}
  if(glyph){cls+=' icon-button';if(accessible&&!extra.includes('aria-label='))extra+=' aria-label="'+e(accessible)+'"';if(act==='close')extra+=' title="Close"';body=icon(glyph)+(body?'<span>'+body+'</span>':'')}
  return '<button class="'+cls+'" data-act="'+act+'" '+extra+'>'+body+'</button>';
 }
