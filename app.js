@@ -1,15 +1,15 @@
 import {createVault} from './ai-vault.js?v=0.6.3';
-import {attachments,appearanceStyle,validColor,tags,sanitizeHTML,plainHTML,linkCard,contentExtras,importRows,menuPlacement} from './phase7.js?v=0.7.5';
-import {parseCsv,parseXlsx} from './org-backup.js?v=0.7.5';
-import {icon} from './icons.js?v=0.7.5';
-import {mountOrganisation} from './org-ui.js?v=0.7.5';
+import {attachments,appearanceStyle,validColor,tags,sanitizeHTML,plainHTML,linkCard,contentExtras,importRows,menuPlacement} from './phase7.js?v=0.7.6';
+import {parseCsv,parseXlsx} from './org-backup.js?v=0.7.6';
+import {icon} from './icons.js?v=0.7.6';
+import {mountOrganisation} from './org-ui.js?v=0.7.6';
 import {orgRole,staff,tenantBoardRole,inWorkspace,aiPermitted} from './org-model.js?v=0.6.3';
-import {mountAI} from './ai-ui.js?v=0.7.5';
-import {mountVisual,isVisualLayout} from './visual.js?v=0.7.5';
-import {mountGeography} from './geo.js?v=0.7.5';
+import {mountAI} from './ai-ui.js?v=0.7.6';
+import {mountVisual,isVisualLayout} from './visual.js?v=0.7.6';
+import {mountGeography} from './geo.js?v=0.7.6';
 import {coordinates} from './visual-model.js?v=0.6.3';
-import {templates,rich,roleFor,scopedSections,filteredPosts,boardPreviewPosts,xlsx,qrSvg} from './features.js?v=0.7.5';
-import {layouts,colors,id,now,board,post,escapeHtml as e,safeUrl,visiblePosts,csv,randomDisplayName,withoutBoard} from './model.js?v=0.7.5';
+import {templates,rich,roleFor,scopedSections,filteredPosts,boardPreviewPosts,xlsx,qrSvg} from './features.js?v=0.7.6';
+import {layouts,colors,id,now,board,post,escapeHtml as e,safeUrl,visiblePosts,csv,randomDisplayName,withoutBoard} from './model.js?v=0.7.6';
 import * as db from './backend.js?v=0.6.3';
 import {themes,labels,boardColors,fontSizes,initialTheme,storeTheme,applyTheme,colorVars} from './theme.js?v=0.6.3';
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal');
@@ -304,11 +304,38 @@ const fieldRow=(label='')=>'<div class="field-editor-row"><input name="field-lab
 function editBoard(b){let isNew=!b; b=b||board();if(isNew){b={...b,...workspaceScope()};b.color=boardColors[appearance.scheme];}dialog(isNew?'Create a board':'Board settings',inp('title','Board title',b.title)+area('description','Description',b.description)+layoutGallery(b.layout)+inp('color','Background',b.color,'color')+inp('gradient','Gradient end colour (hex, optional)',b.presentation?.gradient||'')+inp('cover','Cover image HTTPS URL (optional)',b.presentation?.cover||'','url')+pick('visibility','Cloud access',['private','read','write'],b.visibility)+check('comments','Allow comments',b.comments)+check('reactions','Allow reactions',b.reactions)+check('moderation','Require approval for guest posts',b.moderation)+check('frozen','Freeze board',b.frozen)+check('blind','Blind submissions (reveal after submitting)',b.blind)+check('submissions_only','Submission-only form',b.submissions_only)+check('ai_enabled','Allow administrator AI tools on this board (BYOK)',b.ai_enabled)+inp('deadline','Submission deadline',localDate(b.deadline),'datetime-local')+'<fieldset class="field-editor"><legend>Custom fields</legend><div id="field-rows">'+fieldLabels(b).map(fieldRow).join('')+'</div><button type="button" id="add-field">+ Add field</button><small class="muted">Remove a field and save to hide it. Existing responses are retained.</small></fieldset>' +(!isNew?button('Manage sections','sections-manage','type="button"')+(host(b)?button('Delete board','board-delete','type="button" data-id="'+e(b.id)+'"','danger-button'):''):''),'Save board',async f=>{const obj={...b,title:f.get('title').trim()||'Untitled board',description:f.get('description'),layout:f.get('layout'),color:f.get('color'),presentation:{...(b.presentation||{}),gradient:validColor(f.get('gradient')),cover:safeUrl(f.get('cover'))},visibility:f.get('visibility'),comments:f.has('comments'),reactions:f.has('reactions'),moderation:f.has('moderation'),frozen:f.has('frozen'),blind:f.has('blind'),submissions_only:f.has('submissions_only'),ai_enabled:f.has('ai_enabled'),deadline:f.get('deadline')?new Date(f.get('deadline')).toISOString():null,fields:[...new Set(f.getAll('field-label').map(v=>v.trim()).filter(Boolean))].map(label=>({label}))};await mutate('boards',isNew?'POST':'PATCH',obj);active=obj.id;query='';if(!online&&obj.visibility!=='private')toast('Access settings only apply in cloud mode')});bindLayoutGallery();$('#add-field').onclick=()=>{$('#field-rows').insertAdjacentHTML('beforeend',fieldRow());$('#field-rows').lastElementChild.querySelector('input').focus()};$('#field-rows').onclick=ev=>{if(ev.target.closest('[data-remove-field]'))ev.target.closest('.field-editor-row').remove()}}
 const lines=v=>String(v||'').split(/\n/).map(x=>x.trim()).filter(Boolean);
 const localDate=v=>v?new Date(Date.parse(v)-new Date(v).getTimezoneOffset()*60000).toISOString().slice(0,16):'';
-function richEditor(p){return '<label id="rich-label">Your ideas</label><div class="formatbar">'+[['bold','Bold'],['italic','Italic'],['underline','Underline'],['strikeThrough','Strike'],['insertUnorderedList','Bullets'],['insertOrderedList','Numbers'],['formatBlock','Heading'],['createLink','Link']].map(([cmd,label])=>button(label,'format','type="button" data-command="'+cmd+'"')).join('')+button('Save block','save-block','type="button"')+button('Use block','use-block','type="button"')+'</div><div id="rich-editor" contenteditable="true" role="textbox" aria-labelledby="rich-label" aria-multiline="true">'+(p.body_html?sanitizeHTML(p.body_html):rich(p.body))+'</div><input type="hidden" name="body" value="'+e(p.body)+'"><input type="hidden" name="body_html" value="'+e(p.body_html||'')+'">'}
+const richFormats=[
+ ['bold','Bold','bold'],['italic','Italic','italic'],['underline','Underline','underline'],['strikeThrough','Strike','strike'],
+ ['insertUnorderedList','Bullets','list-bullets'],['insertOrderedList','Numbers','list-numbers'],['formatBlock','Heading','heading'],['createLink','Link','link']
+];
+const richToggleCommands=new Set(['bold','italic','underline','strikeThrough','insertUnorderedList','insertOrderedList']);
+function richEditor(p){
+ const format=([cmd,label,glyph])=>button(icon(glyph),'format','type="button" data-command="'+cmd+'" aria-label="'+label+'" title="'+label+'" '+(richToggleCommands.has(cmd)?'aria-pressed="false"':''),'rich-tool');
+ const group=items=>'<div class="rich-toolbar-group">'+items.map(format).join('')+'</div>';
+ const block=(label,act,glyph)=>button(icon(glyph),act,'type="button" aria-label="'+label+'" title="'+label+'"','rich-tool');
+ return '<div class="rich-field"><label id="rich-label">Your ideas</label><div class="rich-editor-shell"><div class="rich-toolbar" role="group" aria-label="Text formatting">'+group(richFormats.slice(0,4))+group(richFormats.slice(4,7))+group(richFormats.slice(7))+'<div class="rich-toolbar-group">'+block('Save block','save-block','bookmark')+block('Use block','use-block','layers')+'</div></div><div id="rich-editor" contenteditable="true" role="textbox" aria-labelledby="rich-label" aria-multiline="true">'+(p.body_html?sanitizeHTML(p.body_html):rich(p.body))+'</div></div></div><input type="hidden" name="body" value="'+e(p.body)+'"><input type="hidden" name="body_html" value="'+e(p.body_html||'')+'">';
+}
 function syncRich(){const node=$('#rich-editor');if(!node)return;const html=sanitizeHTML(node.innerHTML);$('#form [name=body_html]').value=html;$('#form [name=body]').value=node.innerText||plainHTML(html)}
-function formatRich(cmd){const node=$('#rich-editor');if(!node)return;node.focus();let value=null;if(cmd==='createLink'){value=safeUrl(prompt('Link URL (https)')||'');if(!value)return}if(cmd==='formatBlock')value='h2';document.execCommand(cmd,false,value);syncRich();node.dispatchEvent(new Event('input',{bubbles:true}))}
+function rememberRichSelection(){
+ const node=$('#rich-editor'),selection=document.getSelection?.();if(!modal.open||!node||!selection?.rangeCount)return;
+ const range=selection.getRangeAt(0);if(!node.contains(range.commonAncestorContainer))return;
+ node.richRange=range.cloneRange();
+ for(const ctl of document.querySelectorAll('.rich-toolbar [aria-pressed]')){
+  try{ctl.setAttribute('aria-pressed',String(document.queryCommandState(ctl.dataset.command)))}catch{}
+ }
+}
+function formatRich(cmd){
+ const node=$('#rich-editor');if(!node||!richFormats.some(([key])=>key===cmd))return;
+ rememberRichSelection();let value=null;
+ if(cmd==='createLink'){value=safeUrl(prompt('Link URL (https)')||'');if(!value)return}
+ if(cmd==='formatBlock')value='h2';
+ const range=node.richRange;node.focus();
+ const selection=document.getSelection();if(range&&node.contains(range.commonAncestorContainer)){selection.removeAllRanges();selection.addRange(range)}
+ else if(!selection.rangeCount||!node.contains(selection.getRangeAt(0).commonAncestorContainer)){const end=document.createRange();end.selectNodeContents(node);end.collapse(false);selection.removeAllRanges();selection.addRange(end)}
+ document.execCommand(cmd,false,value);syncRich();node.dispatchEvent(new Event('input',{bubbles:true}));rememberRichSelection();
+}
 function drawingEditor(p){return '<details class="drawing-tools"><summary>Draw, crop or annotate an image</summary><p>Choose an image, set crop bounds in percent, then draw on the canvas.</p><input id="draw-image" type="file" accept="image/*" aria-label="Image to crop"><div class="crop-inputs">'+[['x',0],['y',0],['w',100],['h',100]].map(([n,v])=>'<label>'+n.toUpperCase()+' (%)<input type="number" min="0" max="100" id="crop-'+n+'" value="'+v+'"></label>').join('')+'</div><button type="button" id="crop-apply">Apply crop</button><canvas id="draw-canvas" width="640" height="360" aria-label="Drawing canvas"></canvas><div class="actions"><label>Pen colour<input id="draw-color" type="color" value="#24446a"></label><button type="button" id="draw-clear">Clear</button><button type="button" id="draw-save">Save drawing</button></div><input id="post-drawing-data" type="hidden" value="'+e(p.presentation?.drawing||'')+'"><small id="drawing-status" role="status">'+(p.presentation?.drawing?'Drawing saved':'')+'</small></details>'}
-function bindEditor(){const node=$('#rich-editor');if(!node)return;node.addEventListener('input',syncRich);$('.formatbar').addEventListener('mousedown',ev=>{if(ev.target.closest('[data-command]'))ev.preventDefault()});node.addEventListener('paste',ev=>{ev.preventDefault();document.execCommand('insertText',false,ev.clipboardData.getData('text/plain'));syncRich()});syncRich();
+function bindEditor(){const node=$('#rich-editor');if(!node)return;node.addEventListener('input',syncRich);$('.rich-toolbar').addEventListener('mousedown',ev=>{if(ev.target.closest('[data-command]')){rememberRichSelection();ev.preventDefault()}});node.addEventListener('paste',ev=>{ev.preventDefault();document.execCommand('insertText',false,ev.clipboardData.getData('text/plain'));syncRich()});syncRich();
  const canvas=$('#draw-canvas'),ctx=canvas.getContext('2d');let image=null,down=false;const clear=()=>{ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height)};clear();
  const data=$('#post-drawing-data');if(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(data.value)){const im=new Image();im.onload=()=>ctx.drawImage(im,0,0,640,360);im.src=data.value}
  $('#draw-image').onchange=()=>{let f=$('#draw-image').files[0];if(!f||f.size>20*1024*1024){toast('Choose an image under 20 MB');return}const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{image=im;URL.revokeObjectURL(url);$('#crop-apply').click()};im.onerror=()=>{URL.revokeObjectURL(url);toast('Cannot open image')};im.src=url};
@@ -453,6 +480,7 @@ case 'close':closeAI();resetRecording();modal.close();return;
 }render()}
 document.addEventListener('click',ev=>{for(const menu of (document.querySelectorAll?.('.board-menu[open]')||[]))if(!menu.contains(ev.target)||ev.target.closest('[data-act]'))menu.open=false;let el=ev.target.closest('[data-act]');if(navOpen&&(!ev.target.closest('.nav-menu')||(el&&!['nav-menu','mode'].includes(el.dataset.act))))closeNavMenu();if(!el)return;ev.preventDefault();action(el.dataset.act,el).catch(err=>toast(err.message))});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.querySelector?.('.board-menu[open]')){const menu=document.querySelector('.board-menu[open]');menu.open=false;menu.querySelector('summary')?.focus();ev.preventDefault();return}if(ev.key==='Escape'&&navOpen){ev.preventDefault();closeNavMenu(true);return}if(ev.key==='Enter'&&ev.target.matches('[data-act]:not(button)'))ev.target.click()});
+document.addEventListener('selectionchange',rememberRichSelection);
 document.addEventListener('input',ev=>{if(ev.target.id==='search'){query=ev.target.value;let pos=ev.target.selectionStart;render();$('#search').focus();$('#search').setSelectionRange(pos,pos)}});
 document.addEventListener('change',ev=>{const picked=ev.target.dataset?.selectPost;if(picked){if(ev.target.checked)selected.add(picked);else selected.delete(picked);render();return}if(ev.target.id==='font-size'){changeAppearance({fontSize:Number(ev.target.value)});return}if(ev.target.id==='scheme-select'){changeAppearance({scheme:ev.target.value});return}});
 globalThis.addEventListener?.('resize',syncNavMenus);

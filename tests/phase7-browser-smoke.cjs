@@ -38,11 +38,23 @@ for(const [width,height] of [[1440,900],[854,808],[390,844]]){
  await page.getByRole('button',{name:'+ New post'}).click();
  await page.getByRole('textbox',{name:'Title',exact:true}).fill('Rich entry');
  await page.getByRole('textbox',{name:'Your ideas'}).fill('Rich content');
+ const editor=page.getByRole('textbox',{name:'Your ideas'}),toolbar=page.getByRole('group',{name:'Text formatting'});
+ assert.equal(await toolbar.getByRole('button').count(),10);
+ const shell=page.locator('.rich-editor-shell');
+ assert.equal(await shell.locator('#rich-editor').count(),1);
+ const box=await shell.boundingBox(),bar=await toolbar.boundingBox(),field=await editor.boundingBox();
+ assert.ok(bar.x>=box.x&&bar.x+bar.width<=box.x+box.width+1&&Math.abs(bar.y+bar.height-field.y)<=1);
+ await editor.evaluate(el=>{const s=getSelection(),r=document.createRange();r.selectNodeContents(el);s.removeAllRanges();s.addRange(r)});
+ await toolbar.getByRole('button',{name:'Bold',exact:true}).click();
+ assert.equal(await editor.locator('strong,b').textContent(),'Rich content');
+ assert.equal(await toolbar.getByRole('button',{name:'Bold',exact:true}).getAttribute('aria-pressed'),'true');
+
  await page.getByRole('textbox',{name:'Tags (comma separated)'}).fill('science, inquiry');
  await page.getByRole('textbox',{name:'Equation (LaTeX, optional)'}).fill('x^2');
  await page.getByRole('button',{name:'Publish',exact:true}).click();
  await page.getByRole('heading',{name:'Rich entry'}).waitFor();
  assert.equal(await page.locator('.post').filter({has:page.getByRole('heading',{name:'Rich entry'})}).locator('math').count(),1);
+ assert.equal(await page.locator('.post').filter({has:page.getByRole('heading',{name:'Rich entry'})}).locator('.rich-body strong,.rich-body b').textContent(),'Rich content');
  assert.deepEqual(errors,[]);await context.close();
 }
 console.log('PASS Phase 7 desktop and mobile authoring flows');
