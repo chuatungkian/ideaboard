@@ -93,3 +93,7 @@ Migrations 008 and 009 must be applied before serving v0.6.0. Run `npm test`, `n
 ### v0.6.1 — Interface refinements
 
 The application wordmark is now styled **ideaBoard**, with an oversized lowercase i and a sun accent. The dashboard heading reads “Your ideas visible”. The sidebar can be collapsed from the header on desktop and mobile and remembers its state in this browser. Spacing has been standardised across dashboard actions, tiles, board cards, toolbars, post controls and the organisation and AI panels. This release makes no database or AI vault format changes.
+
+### v0.6.2 — Compact institutional navigation
+
+The header combines the ideaBoard wordmark, signed-in workspace switching, a connection indicator, Join menu, appearance settings, notifications and account menu. Colour scheme, dark mode and font sizing are available in Appearance settings. Join board and Join organisation share one menu. The sidebar arrow is now within the navigation itself; desktop collapse leaves a slim 48px rail and mobile collapse hides the horizontal navigation items. The setting persists in the browser. No backend or AI vault changes are required.
