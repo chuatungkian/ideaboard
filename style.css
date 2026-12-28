@@ -634,3 +634,9 @@ dialog:has(#layout-gallery) form{grid-template-columns:minmax(0,1fr)}
 .grid .post.drop-after{outline:2px solid var(--accent);box-shadow:5px 0 0 var(--accent)}
 .grid .touch-drag:focus-visible{outline:2px solid var(--accent);border-radius:4px}
 @media(max-width:550px){.grid .post.drop-before{box-shadow:0 -5px 0 var(--accent)}.grid .post.drop-after{box-shadow:0 5px 0 var(--accent)}}
+
+/* Match quick-post attribution controls to the full editor. */
+.quick-name-row label{display:grid;gap:4px;font-size:.85em;font-weight:600;margin:0}
+.quick-name-row .name-regenerate{flex:none;align-self:end}
+.local-board-notice{padding:10px 12px;background:var(--tint);border:1px solid var(--border);border-radius:9px;color:var(--ink);font-size:.86em}
+.local-board-notice p{margin:4px 0 0;line-height:1.4}
