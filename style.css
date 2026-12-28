@@ -411,3 +411,46 @@ dialog:has(#template-gallery){width:min(850px,calc(100vw - 24px));max-width:calc
 @media(max-width:650px){.phase7-toolbar .board-toolbar-search{flex-basis:100%;order:3}.post.wide{grid-column:auto}.column{max-width:calc(100vw - 2rem)}.crop-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .column.column-collapsed{min-width:0;max-width:12rem}.column{min-width:0;max-width:calc(100vw - 2rem)}.column-heading button{white-space:nowrap}.board-menu[open]{z-index:20}
+
+/* Board layout selector — local miniatures reflecting the real layout modes. */
+dialog:has(#layout-gallery){width:min(850px,calc(100vw - 24px));max-width:calc(100vw - 24px)}
+dialog:has(#layout-gallery) form{grid-template-columns:minmax(0,1fr)}
+.layout-picker{margin:0;padding:0;border:0;min-inline-size:0;max-width:100%}
+.layout-picker legend{font-weight:700;font-size:calc(14px * var(--font-scale,1));padding:0;margin-bottom:7px}
+.layout-gallery-header{margin-bottom:8px}
+.layout-gallery-header p{font-size:.88em}
+.layout-gallery{min-width:0;max-width:100%;gap:11px;padding:5px 5px 12px}
+.layout-card{flex-basis:min(196px,78%);gap:6px;min-width:0;overflow:hidden}
+.layout-card .template-preview{height:124px;flex:none}
+.layout-card-title{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:2px 3px 0;font-weight:750;min-width:0;overflow-wrap:anywhere}
+.layout-card-check{display:grid;place-items:center;width:19px;height:19px;flex:none;border-radius:50%;border:1px solid var(--border);color:transparent}
+.layout-card:has(input:checked) .layout-card-check{background:var(--accent);border-color:var(--accent);color:white}
+.layout-card-check svg{width:13px;height:13px}
+.layout-card .template-card-layout{font-size:.81em;line-height:1.35}
+.layout-mini-post{min-width:0;height:32px;background:white;border:1px solid #c2cfdf;border-radius:4px;display:flex;flex-direction:column;gap:3px;padding:5px;box-shadow:0 2px 4px #17325415}
+.layout-mini-post i{display:block;width:88%;height:3px;border-radius:3px;background:#aebfd3}
+.layout-mini-post i:first-child{width:72%;background:#6883a4}
+.layout-mini-post i:last-child{width:54%}
+.layout-mini-post.tall{height:46px}
+.layout-mini-wall{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px;align-items:start}
+.layout-mini-wall>div{display:grid;gap:5px}
+.layout-mini-grid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:5px;padding:6px}
+.layout-mini-grid .layout-mini-post{height:auto}
+.layout-mini-table{margin:8px 6px;overflow:hidden;border:1px solid #b9cada;border-radius:4px;background:white}
+.layout-mini-table>div{display:grid;grid-template-columns:1fr 1.3fr .65fr;min-height:13px;border-bottom:1px solid #dbe3ec}
+.layout-mini-table>div:last-child{border:0}
+.layout-mini-table i{border-right:1px solid #dbe3ec;display:flex;align-items:center;padding:3px}
+.layout-mini-table i:after{content:'';height:3px;width:85%;background:#c1cedf;border-radius:2px}
+.layout-mini-table .mini-table-heading{background:#d8e5f4}
+.layout-mini-table .mini-table-heading i:after{background:#7c96b6}
+.layout-mini-freeform{position:relative;flex:1;background-color:#eef3f9;background-image:radial-gradient(#a4b3c7 0.8px,transparent 1px);background-size:9px 9px}
+.layout-mini-freeform .layout-mini-post{position:absolute;width:34%;height:37px}
+.layout-mini-freeform .free-a{top:10%;left:6%}.layout-mini-freeform .free-b{top:16%;right:7%}.layout-mini-freeform .free-c{bottom:7%;left:32%}
+.layout-mini-horizontal{display:flex;gap:6px;padding:15px 6px;align-items:start;flex:1;position:relative;overflow:hidden}
+.layout-mini-horizontal .layout-mini-post{width:30%;height:48px;flex-shrink:0}
+.layout-mini-horizontal.has-timeline .layout-mini-post{position:relative}
+.layout-mini-horizontal.has-timeline:after{content:'';position:absolute;left:0;right:0;bottom:16px;height:2px;background:#638eaa}
+.layout-mini-horizontal.has-timeline .layout-mini-post:after{content:'';width:6px;height:6px;background:#638eaa;border-radius:50%;position:absolute;left:50%;bottom:-17px;box-shadow:0 -7px 0 -2px #638eaa}
+.layout-mini-stream{display:flex;flex-direction:column;gap:4px;width:70%;margin:5px auto;flex:1}
+.layout-mini-stream .layout-mini-post{height:28px;padding:3px 5px;gap:2px}
+@media(max-width:480px){dialog:has(#layout-gallery){padding:16px}.layout-card{flex-basis:min(184px,77%)}.layout-gallery-header p{font-size:.82em}}

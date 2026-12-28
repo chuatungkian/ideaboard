@@ -129,3 +129,5 @@ Rich text is sanitized with an HTML allowlist on rendering; text remains availab
 **v0.7.1:** Hardened both attachment representations and limited section undo to reorder operations so undo cannot remove a newly populated section.
 
 **v0.7.2:** Collaborate and Tools dropdowns are viewport-aware: they stay within the screen, flip above the trigger if necessary, wrap long labels, and scroll internally on short screens. Escape closes the open dropdown.
+
+**v0.7.3:** Board creation and settings now offer a horizontal layout gallery, with eleven distinct illustrated layout previews, a selected-state checkmark, touch scrolling, keyboard radio selection, and previous/next controls. The preview is illustrative only: new boards still start empty, and the in-board layout switch continues to work as before.

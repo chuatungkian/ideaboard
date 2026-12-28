@@ -1,15 +1,15 @@
 import {createVault} from './ai-vault.js?v=0.6.3';
-import {attachments,appearanceStyle,validColor,tags,sanitizeHTML,plainHTML,linkCard,contentExtras,importRows,menuPlacement} from './phase7.js?v=0.7.2';
-import {parseCsv,parseXlsx} from './org-backup.js?v=0.7.2';
-import {icon} from './icons.js?v=0.7.2';
-import {mountOrganisation} from './org-ui.js?v=0.7.2';
+import {attachments,appearanceStyle,validColor,tags,sanitizeHTML,plainHTML,linkCard,contentExtras,importRows,menuPlacement} from './phase7.js?v=0.7.3';
+import {parseCsv,parseXlsx} from './org-backup.js?v=0.7.3';
+import {icon} from './icons.js?v=0.7.3';
+import {mountOrganisation} from './org-ui.js?v=0.7.3';
 import {orgRole,staff,tenantBoardRole,inWorkspace,aiPermitted} from './org-model.js?v=0.6.3';
-import {mountAI} from './ai-ui.js?v=0.7.2';
-import {mountVisual,isVisualLayout} from './visual.js?v=0.7.2';
-import {mountGeography} from './geo.js?v=0.7.2';
+import {mountAI} from './ai-ui.js?v=0.7.3';
+import {mountVisual,isVisualLayout} from './visual.js?v=0.7.3';
+import {mountGeography} from './geo.js?v=0.7.3';
 import {coordinates} from './visual-model.js?v=0.6.3';
-import {templates,rich,roleFor,scopedSections,filteredPosts,boardPreviewPosts,xlsx,qrSvg} from './features.js?v=0.7.2';
-import {layouts,colors,id,now,board,post,escapeHtml as e,safeUrl,visiblePosts,csv,randomDisplayName,withoutBoard} from './model.js?v=0.7.2';
+import {templates,rich,roleFor,scopedSections,filteredPosts,boardPreviewPosts,xlsx,qrSvg} from './features.js?v=0.7.3';
+import {layouts,colors,id,now,board,post,escapeHtml as e,safeUrl,visiblePosts,csv,randomDisplayName,withoutBoard} from './model.js?v=0.7.3';
 import * as db from './backend.js?v=0.6.3';
 import {themes,labels,boardColors,fontSizes,initialTheme,storeTheme,applyTheme,colorVars} from './theme.js?v=0.6.3';
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal');
@@ -180,7 +180,7 @@ return '<div class="boardhead"><div class="actions">'+button('← Boards','home'
 
 const templateLayout=title=>({'Visual brainstorm':'Whiteboard','Concept map':'Mind Map','Geography exploration':'Map'})[title]||'Columns';
 function templatePreview(title,layout){
- const sections=templates[title];
+ const sections=templates[title]||['Ideas','Questions','Next steps'];
  const toolbar='<div class="template-mini-toolbar"><span></span><span></span><span></span><i></i></div>';
  let preview='';
  if(layout==='Columns'){
@@ -193,6 +193,36 @@ function templatePreview(title,layout){
   preview='<div class="template-mini-map"><i class="map-land land-one"></i><i class="map-land land-two"></i><i class="map-land land-three"></i><i class="map-road road-one"></i><i class="map-road road-two"></i><span class="mini-map-pin pin-one"></span><span class="mini-map-pin pin-two"></span><span class="mini-map-pin pin-three"></span><div class="mini-map-zoom">+<br>−</div></div>';
  }
  return '<div class="template-preview" aria-hidden="true">'+toolbar+preview+'</div>';
+}
+const layoutDescriptions={
+ Wall:'Staggered masonry cards',Columns:'Group posts into sections',Grid:'Aligned grid of cards',Table:'Posts in a spreadsheet-style table',Freeform:'Position cards anywhere',Rows:'Horizontal strip of posts',Timeline:'Posts along a horizontal line',Stream:'Single vertical feed',Map:'Posts pinned to locations',Whiteboard:'Draw and arrange notes', 'Mind Map':'Connect ideas and branches'
+};
+function layoutPreview(layout){
+ if(['Columns','Map','Whiteboard','Mind Map'].includes(layout))return templatePreview(layout==='Columns'?'Brainstorming':null,layout);
+ const toolbar='<div class="template-mini-toolbar"><span></span><span></span><span></span><i></i></div>';
+ const post=(variant='')=>'<div class="layout-mini-post '+variant+'"><i></i><i></i><i></i></div>';
+ let content='';
+ if(layout==='Wall')content='<div class="layout-mini-wall">'+[0,1,2].map((_,i)=>'<div>'+post(i===1?'tall':'')+post(i===0?'tall':'')+'</div>').join('')+'</div>';
+ if(layout==='Grid')content='<div class="layout-mini-grid">'+Array.from({length:6},()=>post()).join('')+'</div>';
+ if(layout==='Table')content='<div class="layout-mini-table"><div class="mini-table-heading"><i></i><i></i><i></i></div>'+Array.from({length:5},()=>'<div><i></i><i></i><i></i></div>').join('')+'</div>';
+ if(layout==='Freeform')content='<div class="layout-mini-freeform">'+post('free-a')+post('free-b')+post('free-c')+'</div>';
+ if(layout==='Rows'||layout==='Timeline')content='<div class="layout-mini-horizontal '+(layout==='Timeline'?'has-timeline':'')+'">'+[0,1,2].map(()=>post()).join('')+'</div>';
+ if(layout==='Stream')content='<div class="layout-mini-stream">'+[0,1,2].map(()=>post()).join('')+'</div>';
+ return '<div class="template-preview layout-preview" aria-hidden="true">'+toolbar+content+'</div>';
+}
+function layoutGallery(value){
+ const options=layouts.map(layout=>'<label class="template-card layout-card" data-layout="'+e(layout)+'"><input type="radio" name="layout" value="'+e(layout)+'" aria-label="'+e(layout)+'" '+(layout===value?'checked':'')+' required>'+layoutPreview(layout)+'<span class="layout-card-title"><span>'+e(layout)+'</span><span class="layout-card-check" aria-hidden="true">'+icon('check')+'</span></span><span class="template-card-layout">'+e(layoutDescriptions[layout])+'</span></label>').join('');
+ return '<fieldset class="layout-picker"><legend>Layout</legend><div class="template-gallery-header layout-gallery-header"><p>Choose how posts are arranged.</p><div class="template-gallery-controls"><button type="button" id="layouts-prev" aria-label="Previous layouts" title="Previous layouts">'+icon('chevron-left')+'</button><button type="button" id="layouts-next" aria-label="Next layouts" title="Next layouts">'+icon('chevron-right')+'</button></div></div><div id="layout-gallery" class="template-gallery layout-gallery" aria-label="Board layout previews">'+options+'</div></fieldset>';
+}
+function bindLayoutGallery(){
+ const gallery=$('#layout-gallery'),prev=$('#layouts-prev'),next=$('#layouts-next');if(!gallery||!prev||!next)return;
+ const refresh=()=>{prev.disabled=gallery.scrollLeft<=2;next.disabled=gallery.scrollLeft+gallery.clientWidth>=gallery.scrollWidth-2};
+ const reveal=(card,behavior='smooth')=>{if(!card)return;const a=gallery.getBoundingClientRect(),b=card.getBoundingClientRect();let shift=0;if(b.left<a.left+4)shift=b.left-a.left-4;else if(b.right>a.right-4)shift=b.right-a.right+4;if(shift)gallery.scrollBy({left:shift,behavior})};
+ prev.onclick=()=>gallery.scrollBy({left:-Math.max(150,gallery.clientWidth*.75),behavior:'smooth'});
+ next.onclick=()=>gallery.scrollBy({left:Math.max(150,gallery.clientWidth*.75),behavior:'smooth'});
+ gallery.addEventListener('scroll',refresh,{passive:true});
+ gallery.addEventListener('change',ev=>{if(ev.target.matches('input[name="layout"]'))reveal(ev.target.closest('.layout-card'))});
+ reveal(gallery.querySelector('input:checked')?.closest('.layout-card'),'instant');refresh();
 }
 function templateGallery(){
  const cards=Object.keys(templates).map((title,i)=>{const layout=templateLayout(title);return '<label class="template-card"><input type="radio" name="template" value="'+e(title)+'" aria-label="'+e(title)+' — '+e(layout)+'" '+(i===0?'checked':'')+' required>'+templatePreview(title,layout)+'<span class="template-card-name">'+e(title)+'</span><span class="template-card-layout">'+e(layout)+'</span></label>'}).join('');
@@ -257,7 +287,7 @@ function confirmBoardDeletion(b){
  });
 }
 const fieldRow=(label='')=>'<div class="field-editor-row"><input name="field-label" aria-label="Custom field label" placeholder="Field name" value="'+e(label)+'"><button type="button" class="small" data-remove-field aria-label="Remove field '+e(label||'new')+'">Remove</button></div>';
-function editBoard(b){let isNew=!b; b=b||board();if(isNew){b={...b,...workspaceScope()};b.color=boardColors[appearance.scheme];}dialog(isNew?'Create a board':'Board settings',inp('title','Board title',b.title)+area('description','Description',b.description)+pick('layout','Layout',layouts,b.layout)+inp('color','Background',b.color,'color')+inp('gradient','Gradient end colour (hex, optional)',b.presentation?.gradient||'')+inp('cover','Cover image HTTPS URL (optional)',b.presentation?.cover||'','url')+pick('visibility','Cloud access',['private','read','write'],b.visibility)+check('comments','Allow comments',b.comments)+check('reactions','Allow reactions',b.reactions)+check('moderation','Require approval for guest posts',b.moderation)+check('frozen','Freeze board',b.frozen)+check('blind','Blind submissions (reveal after submitting)',b.blind)+check('submissions_only','Submission-only form',b.submissions_only)+check('ai_enabled','Allow administrator AI tools on this board (BYOK)',b.ai_enabled)+inp('deadline','Submission deadline',localDate(b.deadline),'datetime-local')+'<fieldset class="field-editor"><legend>Custom fields</legend><div id="field-rows">'+fieldLabels(b).map(fieldRow).join('')+'</div><button type="button" id="add-field">+ Add field</button><small class="muted">Remove a field and save to hide it. Existing responses are retained.</small></fieldset>' +(!isNew?button('Manage sections','sections-manage','type="button"')+(host(b)?button('Delete board','board-delete','type="button" data-id="'+e(b.id)+'"','danger-button'):''):''),'Save board',async f=>{const obj={...b,title:f.get('title').trim()||'Untitled board',description:f.get('description'),layout:f.get('layout'),color:f.get('color'),presentation:{...(b.presentation||{}),gradient:validColor(f.get('gradient')),cover:safeUrl(f.get('cover'))},visibility:f.get('visibility'),comments:f.has('comments'),reactions:f.has('reactions'),moderation:f.has('moderation'),frozen:f.has('frozen'),blind:f.has('blind'),submissions_only:f.has('submissions_only'),ai_enabled:f.has('ai_enabled'),deadline:f.get('deadline')?new Date(f.get('deadline')).toISOString():null,fields:[...new Set(f.getAll('field-label').map(v=>v.trim()).filter(Boolean))].map(label=>({label}))};await mutate('boards',isNew?'POST':'PATCH',obj);active=obj.id;query='';if(!online&&obj.visibility!=='private')toast('Access settings only apply in cloud mode')});$('#add-field').onclick=()=>{$('#field-rows').insertAdjacentHTML('beforeend',fieldRow());$('#field-rows').lastElementChild.querySelector('input').focus()};$('#field-rows').onclick=ev=>{if(ev.target.closest('[data-remove-field]'))ev.target.closest('.field-editor-row').remove()}}
+function editBoard(b){let isNew=!b; b=b||board();if(isNew){b={...b,...workspaceScope()};b.color=boardColors[appearance.scheme];}dialog(isNew?'Create a board':'Board settings',inp('title','Board title',b.title)+area('description','Description',b.description)+layoutGallery(b.layout)+inp('color','Background',b.color,'color')+inp('gradient','Gradient end colour (hex, optional)',b.presentation?.gradient||'')+inp('cover','Cover image HTTPS URL (optional)',b.presentation?.cover||'','url')+pick('visibility','Cloud access',['private','read','write'],b.visibility)+check('comments','Allow comments',b.comments)+check('reactions','Allow reactions',b.reactions)+check('moderation','Require approval for guest posts',b.moderation)+check('frozen','Freeze board',b.frozen)+check('blind','Blind submissions (reveal after submitting)',b.blind)+check('submissions_only','Submission-only form',b.submissions_only)+check('ai_enabled','Allow administrator AI tools on this board (BYOK)',b.ai_enabled)+inp('deadline','Submission deadline',localDate(b.deadline),'datetime-local')+'<fieldset class="field-editor"><legend>Custom fields</legend><div id="field-rows">'+fieldLabels(b).map(fieldRow).join('')+'</div><button type="button" id="add-field">+ Add field</button><small class="muted">Remove a field and save to hide it. Existing responses are retained.</small></fieldset>' +(!isNew?button('Manage sections','sections-manage','type="button"')+(host(b)?button('Delete board','board-delete','type="button" data-id="'+e(b.id)+'"','danger-button'):''):''),'Save board',async f=>{const obj={...b,title:f.get('title').trim()||'Untitled board',description:f.get('description'),layout:f.get('layout'),color:f.get('color'),presentation:{...(b.presentation||{}),gradient:validColor(f.get('gradient')),cover:safeUrl(f.get('cover'))},visibility:f.get('visibility'),comments:f.has('comments'),reactions:f.has('reactions'),moderation:f.has('moderation'),frozen:f.has('frozen'),blind:f.has('blind'),submissions_only:f.has('submissions_only'),ai_enabled:f.has('ai_enabled'),deadline:f.get('deadline')?new Date(f.get('deadline')).toISOString():null,fields:[...new Set(f.getAll('field-label').map(v=>v.trim()).filter(Boolean))].map(label=>({label}))};await mutate('boards',isNew?'POST':'PATCH',obj);active=obj.id;query='';if(!online&&obj.visibility!=='private')toast('Access settings only apply in cloud mode')});bindLayoutGallery();$('#add-field').onclick=()=>{$('#field-rows').insertAdjacentHTML('beforeend',fieldRow());$('#field-rows').lastElementChild.querySelector('input').focus()};$('#field-rows').onclick=ev=>{if(ev.target.closest('[data-remove-field]'))ev.target.closest('.field-editor-row').remove()}}
 const lines=v=>String(v||'').split(/\n/).map(x=>x.trim()).filter(Boolean);
 const localDate=v=>v?new Date(Date.parse(v)-new Date(v).getTimezoneOffset()*60000).toISOString().slice(0,16):'';
 function richEditor(p){return '<label id="rich-label">Your ideas</label><div class="formatbar">'+[['bold','Bold'],['italic','Italic'],['underline','Underline'],['strikeThrough','Strike'],['insertUnorderedList','Bullets'],['insertOrderedList','Numbers'],['formatBlock','Heading'],['createLink','Link']].map(([cmd,label])=>button(label,'format','type="button" data-command="'+cmd+'"')).join('')+button('Save block','save-block','type="button"')+button('Use block','use-block','type="button"')+'</div><div id="rich-editor" contenteditable="true" role="textbox" aria-labelledby="rich-label" aria-multiline="true">'+(p.body_html?sanitizeHTML(p.body_html):rich(p.body))+'</div><input type="hidden" name="body" value="'+e(p.body)+'"><input type="hidden" name="body_html" value="'+e(p.body_html||'')+'">'}

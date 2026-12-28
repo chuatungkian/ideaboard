@@ -111,6 +111,18 @@ const assert=require('node:assert/strict');
 
  await page.getByRole('button',{name:'+ Create board'}).click();
  await page.getByRole('textbox',{name:'Board title'}).fill('Device QA '+name);
+ const layoutGallery=page.locator('#layout-gallery');
+ assert.equal(await layoutGallery.locator('.layout-card').count(),11);
+ assert.equal(await layoutGallery.getByRole('radio',{name:'Columns',exact:true}).isChecked(),true);
+ assert.equal(await layoutGallery.locator('.template-preview').count(),11);
+ await page.getByRole('button',{name:'Next layouts'}).click();
+ await page.waitForFunction(()=>document.querySelector('#layout-gallery').scrollLeft>0);
+ await layoutGallery.locator('.layout-card[data-layout="Grid"]').click();
+ assert.equal(await layoutGallery.getByRole('radio',{name:'Grid',exact:true}).isChecked(),true);
+ await layoutGallery.locator('.layout-card[data-layout="Columns"]').click();
+ assert.equal(await layoutGallery.getByRole('radio',{name:'Columns',exact:true}).isChecked(),true);
+ const layoutBounds=await layoutGallery.boundingBox();assert.ok(layoutBounds.x>=0&&layoutBounds.x+layoutBounds.width<=width+1);
+
  await page.getByRole('button',{name:'Save board'}).click();
  assert.equal(await page.locator('.column').count(),0);
  await page.getByRole('button',{name:'+ Add column',exact:true}).click();
@@ -139,7 +151,8 @@ const assert=require('node:assert/strict');
  await page.getByRole('button',{name:'Save board'}).click();
  await page.getByRole('button',{name:'Settings',exact:true}).click();
  await page.getByRole('button',{name:'Remove field Temporary field'}).click();
- await page.getByRole('combobox',{name:'Layout',exact:true}).selectOption('Whiteboard');
+ await page.locator('#layout-gallery .layout-card[data-layout="Whiteboard"]').click();
+ assert.equal(await page.getByRole('radio',{name:'Whiteboard',exact:true}).isChecked(),true);
  await page.getByRole('button',{name:'Save board'}).click();
  await page.getByRole('button',{name:'Note',exact:true}).click();
  await page.getByRole('button',{name:'Add at centre'}).click();
