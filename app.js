@@ -1,17 +1,18 @@
 import {createVault} from './ai-vault.js?v=0.6.3';
-import {attachments,appearanceStyle,validColor,tags,sanitizeHTML,plainHTML,linkCard,contentExtras,importRows,menuPlacement,richFonts,richSizes} from './phase7.js?v=0.7.8';
-import {parseCsv,parseXlsx} from './org-backup.js?v=0.7.8';
-import {icon} from './icons.js?v=0.7.8';
-import {mountOrganisation} from './org-ui.js?v=0.7.8';
+import {attachments,appearanceStyle,validColor,tags,sanitizeHTML,plainHTML,linkCard,contentExtras,importRows,menuPlacement,richFonts,richSizes} from './phase7.js?v=0.7.9';
+import {parseCsv,parseXlsx} from './org-backup.js?v=0.7.9';
+import {icon} from './icons.js?v=0.7.9';
+import {mountOrganisation} from './org-ui.js?v=0.7.9';
 import {orgRole,staff,tenantBoardRole,inWorkspace,aiPermitted} from './org-model.js?v=0.6.3';
-import {mountAI} from './ai-ui.js?v=0.7.8';
-import {mountVisual,isVisualLayout} from './visual.js?v=0.7.8';
-import {mountGeography} from './geo.js?v=0.7.8';
+import {mountAI} from './ai-ui.js?v=0.7.9';
+import {mountVisual,isVisualLayout} from './visual.js?v=0.7.9';
+import {mountGeography} from './geo.js?v=0.7.9';
 import {coordinates} from './visual-model.js?v=0.6.3';
-import {templates,rich,roleFor,scopedSections,filteredPosts,boardPreviewPosts,xlsx,qrSvg} from './features.js?v=0.7.8';
-import {layouts,colors,id,now,board,post,escapeHtml as e,safeUrl,visiblePosts,csv,randomDisplayName,withoutBoard} from './model.js?v=0.7.8';
+import {templates,rich,roleFor,scopedSections,filteredPosts,boardPreviewPosts,xlsx,qrSvg} from './features.js?v=0.7.9';
+import {layouts,colors,id,now,board,post,escapeHtml as e,safeUrl,visiblePosts,csv,randomDisplayName,withoutBoard} from './model.js?v=0.7.9';
 import * as db from './backend.js?v=0.6.3';
-import {themes,labels,boardColors,fontSizes,initialTheme,storeTheme,applyTheme,colorVars} from './theme.js?v=0.7.8';
+import {themes,labels,boardColors,fontSizes,initialTheme,storeTheme,applyTheme,colorVars} from './theme.js?v=0.7.9';
+let linkPeek=null,peekAnchor=null,peekPinned=false,peekTimer=null;
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal');
 let appearance=initialTheme(localStorage,matchMedia('(prefers-color-scheme: dark)').matches);
 function syncAppearance(){applyTheme(document.documentElement,appearance);const toggle=$('#mode-toggle');if(toggle){toggle.innerHTML=icon(appearance.dark?'sun':'moon');toggle.setAttribute('aria-pressed',String(appearance.dark));toggle.setAttribute('aria-label',appearance.dark?'Switch to light mode':'Switch to dark mode');toggle.title=toggle.getAttribute('aria-label')}const scheme=$('#scheme-select');if(scheme)scheme.value=appearance.scheme;const size=$('#font-size');if(size)size.value=String(appearance.fontSize);document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.documentElement).getPropertyValue('--page').trim()}
@@ -138,7 +139,7 @@ function visualContext(b){
  };
 }
 
-function render(){visualCleanup?.();visualCleanup=null;let b=current();app.innerHTML=head()+(b?boardView(b):dashboard());syncAppearance();syncSidebar();syncNavMenus();hydrateMedia(app);if(b&&b.layout==='Freeform')bindDrag(b);if(b&&b.layout==='Columns')bindColumns(b);if(b&&slide<0&&isVisualLayout(b.layout))visualCleanup=mountVisual($('#visual-surface'),b,visualRows(b),visualContext(b));if(b&&slide<0&&b.layout==='Map')visualCleanup=mountGeography($('#geo-surface'),b,postsFor(b),{canWrite:writer(b),add:coords=>editPost(b,null,sections(b)[0],coords),view:pid=>action('view',{dataset:{id:pid}}),error:toast})}
+function render(){hideLinkPeek();visualCleanup?.();visualCleanup=null;let b=current();app.innerHTML=head()+(b?boardView(b):dashboard());syncAppearance();syncSidebar();syncNavMenus();hydrateMedia(app);if(b&&b.layout==='Freeform')bindDrag(b);if(b&&b.layout==='Columns')bindColumns(b);if(b&&slide<0&&isVisualLayout(b.layout))visualCleanup=mountVisual($('#visual-surface'),b,visualRows(b),visualContext(b));if(b&&slide<0&&b.layout==='Map')visualCleanup=mountGeography($('#geo-surface'),b,postsFor(b),{canWrite:writer(b),add:coords=>editPost(b,null,sections(b)[0],coords),view:pid=>action('view',{dataset:{id:pid}}),error:toast})}
 function sidebarLink(label,glyph,act,extra='',active=false,monogram=false){
  return button('<span class="sidebar-icon'+(monogram?' sidebar-monogram':'')+'" aria-hidden="true">'+(monogram?e(glyph):icon(glyph))+'</span><span class="sidebar-link-label">'+e(label)+'</span>',act,'type="button" aria-label="'+e(label)+'" title="'+e(label)+'" '+(active?'aria-current="true" ':'')+extra,'sidebar-link'+(active?' active':''));
 }
@@ -165,10 +166,31 @@ function positionBoardMenus(){
   Object.assign(panel.style,{left:placement.left+'px',top:placement.top+'px',width:placement.width+'px',maxHeight:placement.maxHeight+'px'});
  }
 }
-function boardMenu(label,items){return '<details class="board-menu"><summary>'+e(label)+' <span aria-hidden="true">⌄</span></summary><div class="board-menu-panel">'+items+'</div></details>'}
+let boardToolbarExpanded=localStorage.getItem('ib-board-toolbar-expanded')==='true';
+function boardTool(label,act,glyph,extra='',cls='',accessible=label){
+ return '<button type="button" class="board-tool '+cls+'" data-act="'+act+'" aria-label="'+e(accessible)+'" title="'+e(accessible)+'" '+extra+'>'+icon(glyph)+'<span class="board-tool-label">'+e(label)+'</span></button>';
+}
+function boardMenu(label,items,glyph){
+ return '<details class="board-menu"><summary aria-label="'+e(label)+'" title="'+e(label)+'">'+icon(glyph)+'<span class="board-tool-label">'+e(label)+'</span>'+icon('chevron-down','board-tool-chevron')+'</summary><div class="board-menu-panel">'+items+'</div></details>';
+}
+function boardToolbar(b,can){
+ const glyphs={Columns:'template',Wall:'grid',Grid:'grid',Table:'layers',Freeform:'select',Rows:'layers',Timeline:'history',Stream:'list-bullets',Map:'globe',Whiteboard:'pen','Mind Map':'mind'};
+ const primary=(can?boardTool(b.submissions_only?'Open submission form':'+ New post','add','plus','','primary'):'')+(admin(b)?boardTool(b.layout,'board-layout',glyphs[b.layout]||'grid','id="layout-trigger" aria-haspopup="dialog" '+(b.frozen?'disabled':''),'board-layout-trigger','Board layout: '+b.layout)+boardTool('Settings','settings','settings'):'')+boardTool('Share','share','share');
+ const collab=boardMenu('Collaborate',button('Activity','activity')+(owner(b)?button('Moderation','moderation'):'')+(host(b)?button('Members','members'):''),'users');
+ const tools=boardMenu('Tools',button('Present','present')+button('Export','export')+button('Insights','insights')+(aiAccount()&&admin(b)?button('AI studio','ai-studio'):'')+(admin(b)&&can?button('Import posts','import-posts'):'')+button('Fullscreen','fullscreen')+button('Keyboard shortcuts','shortcuts'),'layers');
+ const history=can?boardTool('Undo edit','board-undo','undo',boardUndo.some(x=>x.board===b.id&&x.account===uid())?'':'disabled')+boardTool('Redo edit','board-redo','redo',boardRedo.some(x=>x.board===b.id&&x.account===uid())?'':'disabled'):'';
+ const toggleLabel=boardToolbarExpanded?'Collapse board toolbar':'Expand board toolbar';
+ return '<nav id="board-toolbar" class="toolbar phase7-toolbar board-toolbar '+(boardToolbarExpanded?'is-expanded':'is-compact')+'" aria-label="Board actions"><div class="board-tool-group">'+primary+'</div><div class="board-tool-group">'+collab+tools+'</div>'+(history?'<div class="board-tool-group board-history">'+history+'</div>':'')+'<div class="board-toolbar-search"><div class="board-search-wrap">'+icon('search')+'<input id="search" placeholder="Search posts…" value="'+e(query)+'" aria-label="Search posts"></div>'+boardTool('Filters','filters','filter')+'</div>'+(selected.size?boardTool('Selected ('+selected.size+')','bulk','check','','primary board-selected'):'')+button(icon(boardToolbarExpanded?'chevron-up':'chevron-down'),'board-toolbar-toggle','type="button" id="board-toolbar-toggle" aria-expanded="'+boardToolbarExpanded+'" aria-label="'+toggleLabel+'" title="'+toggleLabel+'"','board-toolbar-toggle')+'</nav>';
+}
+function toggleBoardToolbar(){
+ boardToolbarExpanded=!boardToolbarExpanded;localStorage.setItem('ib-board-toolbar-expanded',String(boardToolbarExpanded));
+ const toolbar=$('#board-toolbar'),toggle=$('#board-toolbar-toggle');if(!toolbar||!toggle)return;
+ toolbar.classList.toggle('is-expanded',boardToolbarExpanded);toolbar.classList.toggle('is-compact',!boardToolbarExpanded);
+ const label=boardToolbarExpanded?'Collapse board toolbar':'Expand board toolbar';toggle.setAttribute('aria-expanded',String(boardToolbarExpanded));toggle.setAttribute('aria-label',label);toggle.title=label;toggle.innerHTML=icon(boardToolbarExpanded?'chevron-up':'chevron-down');positionBoardMenus();
+}
 function quickForm(b,section){return quickSection===section?'<form class="quick-post" data-quick="'+e(section)+'"><input name="title" placeholder="Title" aria-label="Quick post title"><textarea name="body" placeholder="Your idea…" aria-label="Quick post body" required></textarea><div class="actions"><button class="primary" type="submit">Post</button>'+button('Full editor','add','data-section="'+e(section)+'" type="button"')+button('Cancel','quick-cancel','type="button"')+'</div></form>':button('+ Quick post','quick-add','data-section="'+e(section)+'"','cardadd')}
 function columnPref(b,name){try{return JSON.parse(localStorage.getItem('ib-column:'+uid()+':'+b.id+':'+name)||'{}')}catch{return {}}}
-function boardView(b){let ps=postsFor(b);let can=writer(b), isOwner=owner(b), add=can?button(b.submissions_only?'Open submission form':'+ New post','add','','primary'):'';let content='';
+function boardView(b){let ps=postsFor(b);let can=writer(b), isOwner=owner(b);let content='';
 if(slide>=0){let p=ps[slide];content='<div class="slides">'+(p?card(p,b):'<div class="empty">No posts</div>')+'</div><div class="actions" style="justify-content:center">'+button('← Previous','prev',''+(slide<=0?'disabled':''))+e((ps.length?slide+1:0)+' / '+ps.length)+button('Next →','next',slide>=ps.length-1?'disabled':'')+button('Exit slideshow','present')+'</div>'}
 else if(b.layout==='Columns'){const named=sections(b), orphan=p=>!named.includes(p.section), group=(name,list)=>'<section class="column '+(columnPref(b,name).collapsed?'column-collapsed':'')+'" style="--column-width:'+Math.min(600,Math.max(220,Number(columnPref(b,name).width)||300))+'px" data-section="'+e(name)+'"><div class="column-heading"><h2>'+e(name||'Unsectioned')+' <span class="muted">'+list.length+'</span></h2>'+button(columnPref(b,name).collapsed?'Expand':'Collapse','column-collapse','data-section="'+e(name)+'"','small ghost')+(name&&admin(b)&&!b.frozen?button('Edit','column-edit','data-section="'+e(name)+'"','small ghost'):'')+(name&&admin(b)&&!b.frozen?button('×','section-delete','data-section="'+e(name)+'" aria-label="Delete column '+e(name)+'" title="Delete column"','small ghost'):'')+'</div><div class="cards">'+list.map(p=>card(p,b)).join('')+'</div>'+(can?'<div class="column-compose">'+button('+ Add post','add','data-section="'+e(name)+'"','cardadd')+(b.submissions_only?'':quickForm(b,name))+'</div>':'')+'</section>';content='<div class="columns">'+named.map(n=>group(n,ps.filter(p=>p.section===n))).join('')+(ps.some(orphan)?group('',ps.filter(orphan)):'')+(admin(b)&&!b.frozen?button('+ Add column','section','','section-add'):'')+'</div>'+(!named.length&&!ps.length?'<div class="empty">No columns or posts yet.</div>':'')}
 else if(b.layout==='Table'){content='<div class="tablewrap"><table><thead><tr><th>Title</th><th>Response</th><th>Section</th><th>Author</th><th></th></tr></thead><tbody>'+ps.map(p=>'<tr><td>'+e(p.title)+'</td><td>'+e(p.body)+'</td><td>'+e(p.section)+'</td><td>'+e(p.author)+'</td><td>'+button('View','view','data-id="'+p.id+'"','small')+'</td></tr>').join('')+'</tbody></table></div>'}
@@ -176,7 +198,7 @@ else if(b.layout==='Freeform'){content='<div class="freeform">'+ps.map(p=>card(p
 else if(isVisualLayout(b.layout)){content='<div id="visual-surface" class="visual-workspace"></div><details class="visual-posts"><summary>Board posts ('+ps.length+')</summary><div class="cards">'+ps.map(p=>card(p,b)).join('')+'</div></details>'}
 else if(b.layout==='Map'){content='<div id="geo-surface" class="geo-workspace"></div><div class="cards geo-cards">'+ps.map(p=>card(p,b)+(p.location?'<a href="https://www.openstreetmap.org/search?query='+encodeURIComponent(p.location)+'" target="_blank" rel="noopener noreferrer">View named location ↗</a>':'')).join('')+'</div>'}
 else{content='<div class="'+b.layout.toLowerCase()+'"><div class="cards">'+ps.map(p=>card(p,b)).join('')+'</div></div>'}
-return '<div class="boardhead"><div class="actions">'+button('← Boards','home','','small ghost')+'<span class="muted">'+e(b.layout)+(b.frozen?' · Frozen':'')+'</span></div><h1>'+e(b.title)+'</h1><p>'+e(b.description)+'</p><div class="toolbar phase7-toolbar">'+add+(admin(b)?button('<span>'+e(b.layout)+'</span>'+icon('chevron-down'),'board-layout','type="button" id="layout-trigger" aria-label="Board layout: '+e(b.layout)+'" aria-haspopup="dialog" '+(b.frozen?'disabled':''),'board-layout-trigger')+button('Settings','settings'):'')+button('Share','share')+'<div class="board-toolbar-search"><input id="search" placeholder="Search posts…" value="'+e(query)+'" aria-label="Search posts">'+button('Filters','filters')+'</div>'+boardMenu('Collaborate',button('Activity','activity')+(owner(b)?button('Moderation','moderation'):'')+(host(b)?button('Members','members'):''))+boardMenu('Tools',button('Present','present')+button('Export','export')+button('Insights','insights')+(aiAccount()&&admin(b)?button('AI studio','ai-studio'):'')+(admin(b)&&can?button('Import posts','import-posts'):'')+button('Fullscreen','fullscreen')+button('Keyboard shortcuts','shortcuts'))+(can?button('Undo edit','board-undo',boardUndo.some(x=>x.board===b.id&&x.account===uid())?'':'disabled')+button('Redo edit','board-redo',boardRedo.some(x=>x.board===b.id&&x.account===uid())?'':'disabled'):'')+(selected.size?button('Selected ('+selected.size+')','bulk','','primary'):'')+'</div></div><div class="boardcontent" style="'+colorVars(b.color)+appearanceStyle(b)+'">'+(b.presentation?.cover&&safeUrl(b.presentation.cover)?'<img class="board-cover" alt="Board cover" referrerpolicy="no-referrer" src="'+e(safeUrl(b.presentation.cover))+'">':'')+content+(can&&b.layout!=='Columns'&&!b.submissions_only?quickForm(b,contentSections(b)[0]||''):'')+(ps.length||b.layout==='Columns'||isVisualLayout(b.layout)||b.layout==='Map'?'':'<div class="empty">No posts yet.</div>')+'</div>'}
+return '<div class="boardhead"><div class="actions">'+button('← Boards','home','','small ghost')+'<span class="muted">'+e(b.layout)+(b.frozen?' · Frozen':'')+'</span></div><h1>'+e(b.title)+'</h1><p>'+e(b.description)+'</p>'+boardToolbar(b,can)+'</div><div class="boardcontent" style="'+colorVars(b.color)+appearanceStyle(b)+'">'+(b.presentation?.cover&&safeUrl(b.presentation.cover)?'<img class="board-cover" alt="Board cover" referrerpolicy="no-referrer" src="'+e(safeUrl(b.presentation.cover))+'">':'')+content+(can&&b.layout!=='Columns'&&!b.submissions_only?quickForm(b,contentSections(b)[0]||''):'')+(ps.length||b.layout==='Columns'||isVisualLayout(b.layout)||b.layout==='Map'?'':'<div class="empty">No posts yet.</div>')+'</div>'}
 
 const templateLayout=title=>({'Visual brainstorm':'Whiteboard','Concept map':'Mind Map','Geography exploration':'Map'})[title]||'Columns';
 function templatePreview(title,layout){
@@ -249,7 +271,7 @@ function templateGallery(){
  gallery.addEventListener('change',ev=>{if(ev.target.matches('input[name="template"]'))ev.target.closest('.template-card').scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})});
  refresh();
 }
-function dialog(title,form,submit,fn){closeAI();modal.innerHTML='<div class="modal-scroll"><div class="modalhead"><h2>'+e(title)+'</h2>'+button('✕','close','','small ghost')+'</div><form id="form">'+form+(submit?'<button class="primary" type="submit">'+e(submit)+'</button>':'')+'</form></div>';if(!modal.open)modal.showModal();hydrateMedia(modal);$('#form').onsubmit=async ev=>{ev.preventDefault();try{await fn(new FormData(ev.target));modal.close();render()}catch(err){toast(err.message)}}}
+function dialog(title,form,submit,fn){hideLinkPeek();closeAI();modal.innerHTML='<div class="modal-scroll"><div class="modalhead"><h2>'+e(title)+'</h2>'+button('✕','close','','small ghost')+'</div><form id="form">'+form+(submit?'<button class="primary" type="submit">'+e(submit)+'</button>':'')+'</form></div>';if(!modal.open)modal.showModal();hydrateMedia(modal);$('#form').onsubmit=async ev=>{ev.preventDefault();try{await fn(new FormData(ev.target));modal.close();render()}catch(err){toast(err.message)}}}
 const mediaObservers=new WeakMap();
 function attachmentPreview(p){
  const type=String(p.media_type||'').toLowerCase(),name=p.media_name||'Attachment';
@@ -340,7 +362,7 @@ function richChanged(node){syncRich();node.dispatchEvent(new Event('input',{bubb
 function formatRich(cmd,value=null){
  const node=$('#rich-editor');if(!node)return;
  rememberRichSelection();
- if(cmd==='createLink'){openRichPanel('link');return}
+ if(cmd==='createLink'){const r=node.richRange, target=r?.startContainer;const a=(target?.nodeType===1?target:target?.parentElement)?.closest('a[href]');openRichPanel(a&&node.contains(a)?'edit-link':'link',a);return}
  if(cmd==='formatBlock')value='h2';
  const valid=richFormats.some(([key])=>key===cmd)||cmd==='fontName'&&richFonts.includes(value)||cmd==='fontSize'&&/^[1-7]$/.test(value)||['foreColor','hiliteColor'].includes(cmd)&&(validColor(value)||value==='transparent')||Object.values(alignCommands).includes(cmd);
  if(!valid)return;
@@ -352,22 +374,29 @@ function formatRich(cmd,value=null){
 }
 const blockKey=()=> 'ib-blocks:'+uid()+':'+(workspace||'personal');
 function readRichBlocks(){try{const list=JSON.parse(localStorage.getItem(blockKey())||'[]');return Array.isArray(list)?list.filter(x=>typeof x?.name==='string'&&typeof x.html==='string').slice(-20):[]}catch{return []}}
-function openRichPanel(kind){
- const node=$('#rich-editor'),panel=$('#rich-panel');if(!node||!panel)return;rememberRichSelection();panel.dataset.kind=kind;
+function openRichPanel(kind,link=null){
+ const node=$('#rich-editor'),panel=$('#rich-panel');if(!node||!panel)return;rememberRichSelection();panel.dataset.kind=kind;node.richLink=kind==='edit-link'?link:null;
  const apply=(label)=>button(label,'rich-apply','type="button"','primary small');
  const cancel=button('Cancel','rich-cancel','type="button"','small');
  let body='';
- if(kind==='link'){const selected=node.richRange?.toString()||'';body='<label>Link URL<input id="rich-link-url" type="url" placeholder="https://example.com"></label><label>Link text<input id="rich-link-text" value="'+e(selected)+'" placeholder="Optional display text"></label><div class="actions">'+apply('Insert link')+cancel+'</div>'}
+ if(kind==='link'||kind==='edit-link'){const selected=link?.textContent||node.richRange?.toString()||'';body='<label>Link URL<input id="rich-link-url" type="url" value="'+e(link?.getAttribute('href')||'')+'" placeholder="https://example.com"></label><label>Link text<input id="rich-link-text" value="'+e(selected)+'" placeholder="Optional display text"></label><div class="actions">'+apply(kind==='edit-link'?'Save link':'Insert link')+cancel+'</div>'}
  if(kind==='colour'||kind==='highlight')body='<div class="rich-colour-row"><label>'+(kind==='colour'?'Text colour':'Highlight colour')+'<input id="rich-colour-picker" type="color" value="'+(kind==='colour'?'#24446a':'#fff59d')+'"></label>'+apply('Apply')+(kind==='highlight'?button('Remove highlight','rich-unhighlight','type="button"','small'):'')+cancel+'</div>';
  if(kind==='save'){syncRich();body='<label>Block name<input id="rich-block-name" maxlength="80" placeholder="Name this content block"></label><small class="muted">Save the editor’s content on this device for reuse.</small><div class="actions">'+apply('Save block')+cancel+'</div>'}
  if(kind==='use'){const blocks=readRichBlocks();body=blocks.length?'<label>Saved content block<select id="rich-block-pick">'+blocks.map((x,i)=>'<option value="'+i+'">'+e(x.name)+'</option>').join('')+'</select></label><div class="actions">'+apply('Insert block')+cancel+'</div>':'<p>No saved blocks yet. Write some content and select Save block to create one.</p><div class="actions">'+cancel+'</div>'}
  panel.innerHTML=body+'<small class="rich-panel-error" role="status" hidden></small>';panel.hidden=false;panel.querySelector('input,select,button')?.focus();
 }
-function closeRichPanel(restore=true){const panel=$('#rich-panel');if(!panel)return;panel.hidden=true;panel.innerHTML='';delete panel.dataset.kind;if(restore)restoreRichSelection()}
+function closeRichPanel(restore=true){const panel=$('#rich-panel');if(!panel)return;panel.hidden=true;panel.innerHTML='';delete panel.dataset.kind;if($('#rich-editor'))$('#rich-editor').richLink=null;if(restore)restoreRichSelection()}
 function applyRichPanel(){
  const panel=$('#rich-panel'),node=$('#rich-editor');if(!panel||!node)return;const kind=panel.dataset.kind,error=panel.querySelector('.rich-panel-error');
  try{
-  if(kind==='link'){
+  if(kind==='edit-link'){
+   const a=node.richLink,href=safeUrl($('#rich-link-url').value.trim());if(!href)throw Error('Enter a valid HTTP or HTTPS URL.');
+   if(!a||!node.contains(a))throw Error('This link is no longer available.');
+   const label=$('#rich-link-text').value.trim()||href;
+   a.setAttribute('href',href);a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer');
+   if(label!==a.textContent)a.textContent=label;
+   closeRichPanel(false);node.focus();const r=document.createRange();r.selectNodeContents(a);r.collapse(false);const sel=document.getSelection();sel.removeAllRanges();sel.addRange(r);richChanged(node);
+  }else if(kind==='link'){
    const href=safeUrl($('#rich-link-url').value.trim());if(!href)throw Error('Enter a valid HTTP or HTTPS URL.');
    const original=node.richRange?.toString()||'',label=$('#rich-link-text').value.trim()||original||href;
    closeRichPanel();
@@ -386,6 +415,53 @@ function applyRichPanel(){
   }
  }catch(err){if(error?.isConnected){error.hidden=false;error.textContent=err.message}else toast(err.message)}
 }
+// Link peek: no remote requests until the viewer explicitly chooses to load the page.
+function hideLinkPeek(){clearTimeout(peekTimer);linkPeek?.remove();linkPeek=null;peekAnchor=null;peekPinned=false}
+function richAnchor(target){return target?.closest?.('#rich-editor a[href], .rich-body a[href]')}
+function placeLinkPeek(){
+ if(!linkPeek||!peekAnchor?.isConnected){hideLinkPeek();return}
+ const r=peekAnchor.getBoundingClientRect(),v=visualViewport||{offsetLeft:0,offsetTop:0,width:innerWidth,height:innerHeight};
+ const left=v.offsetLeft,top=v.offsetTop,right=left+v.width,bottom=top+v.height;
+ if(r.bottom<top||r.top>bottom||r.right<left||r.left>right){hideLinkPeek();return}
+ const width=Math.max(1,Math.min(320,v.width-24));linkPeek.style.width=width+'px';linkPeek.style.maxHeight='none';const height=linkPeek.offsetHeight;
+ let x=r.right+8,y=r.top;
+ if(x+width>right-12)x=r.left-width-8;
+ if(x<left+12){x=Math.max(left+12,Math.min(r.left,right-width-12));y=r.bottom+8;if(y+height>bottom-12&&r.top-height-8>=top+12)y=r.top-height-8}
+ y=Math.max(top+12,Math.min(y,bottom-height-12));
+ Object.assign(linkPeek.style,{left:x+'px',top:y+'px',width:width+'px',maxHeight:Math.max(32,bottom-y-12)+'px'});
+}
+function unlinkRichAnchor(a){
+ const node=$('#rich-editor');if(!node?.contains(a))return;
+ const r=document.createRange();r.selectNodeContents(a);const sel=document.getSelection();node.focus();sel.removeAllRanges();sel.addRange(r);
+ document.execCommand('unlink',false,null);
+ if(node.contains(a))a.replaceWith(...a.childNodes);
+ richChanged(node);
+}
+function showLinkPeek(a,pinned=false){
+ const href=safeUrl(a?.getAttribute('href')||'');if(!href)return;
+ if(peekAnchor===a&&linkPeek){peekPinned=peekPinned||pinned;clearTimeout(peekTimer);return}
+ hideLinkPeek();peekAnchor=a;peekPinned=pinned;const editable=!!a.closest('#rich-editor');
+ const url=new URL(href),p=document.createElement('div');linkPeek=p;p.className='link-peek';p.setAttribute('role','group');p.setAttribute('aria-label','Link preview');
+ p.innerHTML='<div class="link-peek-head"><strong>'+e(url.hostname)+'</strong><button type="button" aria-label="Close link preview" title="Close link preview">'+icon('close')+'</button></div><div class="link-peek-title">'+e(a.textContent.trim()||url.hostname)+'</div><div class="link-peek-url">'+e(href)+'</div><div class="link-peek-actions"><a class="link-peek-open" href="'+e(href)+'" target="_blank" rel="noopener noreferrer">Open link ↗</a><button type="button" data-peek="preview">Preview page</button>'+(editable?'<button type="button" data-peek="edit">Edit link</button><button type="button" data-peek="remove">Remove link</button>':'')+'</div>';
+ (editable&&modal.open?modal:document.body).append(p);
+ if(typeof p.showPopover==='function'){p.setAttribute('popover','manual');try{p.showPopover()}catch{p.removeAttribute('popover')}}
+ p.querySelector('[aria-label="Close link preview"]').onclick=hideLinkPeek;
+ p.querySelector('[data-peek="preview"]').onclick=ev=>{ev.currentTarget.disabled=true;const frame=document.createElement('iframe');frame.src=href;frame.title='External page preview';frame.setAttribute('sandbox','');frame.referrerPolicy='no-referrer';p.append(frame);const note=document.createElement('small');note.textContent='Some websites block embedded previews. Use Open link if needed.';p.append(note);placeLinkPeek()};
+ if(editable){
+  p.querySelector('[data-peek="edit"]').onclick=()=>{hideLinkPeek();openRichPanel('edit-link',a)};
+  p.querySelector('[data-peek="remove"]').onclick=()=>{hideLinkPeek();unlinkRichAnchor(a)};
+ }
+ p.addEventListener('pointerenter',()=>clearTimeout(peekTimer));p.addEventListener('pointerleave',()=>{if(!peekPinned)peekTimer=setTimeout(hideLinkPeek,240)});
+ placeLinkPeek();
+}
+document.addEventListener('pointerover',ev=>{const a=richAnchor(ev.target);if(!a||a.contains(ev.relatedTarget))return;if(peekPinned)return;clearTimeout(peekTimer);peekTimer=setTimeout(()=>showLinkPeek(a),180)});
+document.addEventListener('pointerout',ev=>{const a=richAnchor(ev.target);if(!a||a.contains(ev.relatedTarget)||linkPeek?.contains(ev.relatedTarget)||peekPinned)return;clearTimeout(peekTimer);peekTimer=setTimeout(hideLinkPeek,240)});
+document.addEventListener('focusin',ev=>{const a=richAnchor(ev.target);if(a&&!a.closest('#rich-editor'))showLinkPeek(a)});
+document.addEventListener('click',ev=>{const a=richAnchor(ev.target);if(a?.closest('#rich-editor')){ev.preventDefault();rememberRichSelection();showLinkPeek(a,true)}else if(!linkPeek?.contains(ev.target)&&!a)hideLinkPeek()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&linkPeek){ev.preventDefault();hideLinkPeek()}});
+document.addEventListener('scroll',ev=>{if(linkPeek&&(!ev.target?.nodeType||!linkPeek.contains(ev.target)))placeLinkPeek()},true);
+globalThis.addEventListener?.('resize',()=>{if(linkPeek)placeLinkPeek()});
+modal.addEventListener?.('close',hideLinkPeek);
 function drawingEditor(p){return '<details class="drawing-tools"><summary>Draw, crop or annotate an image</summary><p>Choose an image, set crop bounds in percent, then draw on the canvas.</p><input id="draw-image" type="file" accept="image/*" aria-label="Image to crop"><div class="crop-inputs">'+[['x',0],['y',0],['w',100],['h',100]].map(([n,v])=>'<label>'+n.toUpperCase()+' (%)<input type="number" min="0" max="100" id="crop-'+n+'" value="'+v+'"></label>').join('')+'</div><button type="button" id="crop-apply">Apply crop</button><canvas id="draw-canvas" width="640" height="360" aria-label="Drawing canvas"></canvas><div class="actions"><label>Pen colour<input id="draw-color" type="color" value="#24446a"></label><button type="button" id="draw-clear">Clear</button><button type="button" id="draw-save">Save drawing</button></div><input id="post-drawing-data" type="hidden" value="'+e(p.presentation?.drawing||'')+'"><small id="drawing-status" role="status">'+(p.presentation?.drawing?'Drawing saved':'')+'</small></details>'}
 function bindEditor(){const node=$('#rich-editor');if(!node)return;node.addEventListener('input',syncRich);$('.rich-toolbar').addEventListener('mousedown',ev=>{rememberRichSelection();if(ev.target.closest('[data-command]'))ev.preventDefault()});$('.rich-toolbar').addEventListener('change',ev=>{const command=ev.target.dataset.richFormat,value=ev.target.value;if(!command||!value)return;formatRich(command==='alignment'?alignCommands[value]:command,command==='alignment'?null:value);ev.target.value=''});node.addEventListener('paste',ev=>{ev.preventDefault();document.execCommand('insertText',false,ev.clipboardData.getData('text/plain'));syncRich()});syncRich();
  const canvas=$('#draw-canvas'),ctx=canvas.getContext('2d');let image=null,down=false;const clear=()=>{ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height)};clear();
@@ -480,6 +556,7 @@ case 'home':selected.clear();quickSection=null;if(current())workspace=current().
 case 'filter':filter=el.dataset.value;query='';break;
 case 'open':selected.clear();quickSection=null;active=el.dataset.id;workspace=target?.organisation_id||null;query='';filters={};slide=-1;break;
 case 'new':if(!canCreate())throw Error('Staff access or a registered personal account is required');editBoard();return;
+case 'board-toolbar-toggle':toggleBoardToolbar();return;
 case 'board-layout':changeBoardLayout(b);return;
 case 'settings':if(!admin(b))throw Error('Administrator access required');editBoard(b);return;
 case 'favorite':if(!admin(target))throw Error('Only administrators can change board favourites');await mutate('boards','PATCH',{id:target.id,favorite:!target.favorite});return;

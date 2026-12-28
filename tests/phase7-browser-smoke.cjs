@@ -4,8 +4,14 @@ const assert=require('node:assert/strict');
 for(const [width,height] of [[1440,900],[854,808],[390,844]]){
  const context=await browser.newContext({viewport:{width,height},hasTouch:width<500});const page=await context.newPage();const errors=[];page.on('pageerror',err=>errors.push(err.message));await page.goto('http://127.0.0.1:8765/');
  await page.getByRole('button',{name:'Open Team brainstorming'}).click();
+ assert.equal(await page.locator('#board-toolbar').getAttribute('class').then(x=>x.includes('is-compact')),true);
+ assert.equal(await page.locator('[data-act=add] .board-tool-label').isVisible(),false);
+ await page.getByRole('button',{name:'Expand board toolbar'}).click();
+ assert.equal(await page.locator('[data-act=add] .board-tool-label').isVisible(),true);
+ await page.getByRole('button',{name:'Collapse board toolbar'}).click();
+ assert.equal(await page.locator('[data-act=add] .board-tool-label').isVisible(),false);
  for(const label of ['Collaborate','Tools']){
-  const summary=page.locator('.board-menu summary').filter({hasText:label});
+  const summary=page.locator('.board-menu summary[aria-label='+label+']');
   await summary.click();
   const panel=summary.locator('..').locator('.board-menu-panel');
   await panel.waitFor({state:'visible'});
@@ -63,6 +69,21 @@ for(const [width,height] of [[1440,900],[854,808],[390,844]]){
  await page.locator('#rich-link-url').fill('https://example.com/');
  await page.getByRole('button',{name:'Insert link'}).click();
  assert.equal(await editor.locator('a').getAttribute('href'),'https://example.com/');
+ await editor.locator('a').hover();
+ await page.locator('.link-peek').waitFor({state:'visible'});
+ assert.equal(await page.locator('.link-peek iframe').count(),0);
+ await editor.locator('a').click();
+ await page.getByRole('button',{name:'Edit link',exact:true}).click();
+ await page.locator('#rich-link-url').fill('https://example.com/updated');
+ await page.getByRole('button',{name:'Save link',exact:true}).click();
+ assert.equal(await editor.locator('a').getAttribute('href'),'https://example.com/updated');
+ await editor.locator('a').click();
+ await page.getByRole('button',{name:'Remove link',exact:true}).click();
+ assert.equal(await editor.locator('a').count(),0);
+ assert.equal(await editor.innerText(),'Rich content');
+ await selectText();await toolbar.getByRole('button',{name:'Link',exact:true}).click();
+ await page.locator('#rich-link-url').fill('https://example.com/');
+ await page.getByRole('button',{name:'Insert link'}).click();
  await toolbar.getByRole('button',{name:'Save block',exact:true}).click();
  await page.locator('#rich-block-name').fill('QA block');
  await page.locator('#rich-panel').getByRole('button',{name:'Save block',exact:true}).click();
@@ -84,6 +105,11 @@ for(const [width,height] of [[1440,900],[854,808],[390,844]]){
  const linkStyle=await postLink.evaluate(el=>({color:getComputedStyle(el).color,body:getComputedStyle(el.closest('.rich-body')).color,decoration:getComputedStyle(el).textDecorationLine}));
  assert.equal(linkStyle.color,'rgb(6, 69, 173)');assert.notEqual(linkStyle.color,linkStyle.body);assert.match(linkStyle.decoration,/underline/);
  assert.equal(await postLink.getAttribute('href'),'https://example.com/');
+ await postLink.hover();
+ const peek=page.locator('.link-peek');await peek.waitFor({state:'visible'});
+ const peekBox=await peek.boundingBox();assert.ok(peekBox.x>=0&&peekBox.x+peekBox.width<=width+1&&peekBox.y>=0&&peekBox.y+peekBox.height<=height+1);
+ assert.equal(await peek.getByRole('button',{name:'Edit link'}).count(),0);
+ await page.keyboard.press('Escape');assert.equal(await peek.count(),0);
 
  assert.deepEqual(errors,[]);await context.close();
 }
