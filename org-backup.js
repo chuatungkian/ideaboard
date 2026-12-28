@@ -35,7 +35,7 @@ export function restoreRows(rows){
  return validateBackup(result);
 }
 function validateBackup(backup){if(backup?.format!=='ideaboard-org-export-v1'||!Array.isArray(backup.boards)||!Array.isArray(backup.posts)||enc.encode(JSON.stringify(backup)).length>2_000_000)throw Error('Invalid or oversized IdeaBoard organisation backup (2 MB recovery limit).');return backup}
-async function unzipEntry(bytes,name){
+export async function unzipEntry(bytes,name){
  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);let end=-1;
  for(let p=bytes.length-22;p>=Math.max(0,bytes.length-65557);p--)if(view.getUint32(p,true)===0x06054b50){end=p;break}
  if(end<0)throw Error('Invalid Excel workbook');

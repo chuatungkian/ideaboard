@@ -1,4 +1,4 @@
-import {mountDocTools} from './phase12-doc.js?v=1.0.0';
+import {mountDocTools} from './phase12-doc.js?v=1.1.0';
 import {icon} from './icons.js?v=0.10.3';
 import {retryDelay} from './phase9h-sync.js?v=0.9.2';
 import {escapeHtml as e} from './model.js?v=0.9.0';
@@ -14,6 +14,7 @@ export function mergeText(batches){
 }
 export function editOperations(view,next,batchId){const prev=Array.from(view.text),chars=Array.from(next);let start=0,end=0;while(start<prev.length&&start<chars.length&&prev[start]===chars[start])start++;while(end<prev.length-start&&end<chars.length-start&&prev[prev.length-1-end]===chars[chars.length-1-end])end++;
  const ops=prev.slice(start,prev.length-end).map((_,i)=>({type:'d',id:view.ids[start+i]}));let parent=view.ids[start-1]||'',clock=view.clock;for(const char of chars.slice(start,chars.length-end)){const id=batchId+':'+ops.length;ops.push({type:'i',id,after:parent,char,clock:++clock});parent=id}if(ops.length>2000)throw Error('Edit in chunks of at most 2,000 characters');return ops}
+export function editBatches(view,next,makeId){const prev=Array.from(view.text),chars=Array.from(next);let start=0,end=0;while(start<prev.length&&start<chars.length&&prev[start]===chars[start])start++;while(end<prev.length-start&&end<chars.length-start&&prev[prev.length-1-end]===chars[chars.length-1-end])end++;const batches=[];let ops=[],id=makeId(),clock=view.clock,parent=view.ids[start-1]||'';const flush=()=>{if(ops.length){batches.push({id,operations:ops});ops=[];id=makeId()}};for(const x of view.ids.slice(start,prev.length-end)){ops.push({type:'d',id:x});if(ops.length>=1000)flush()}for(const char of chars.slice(start,chars.length-end)){const nextId=id+':'+ops.length;ops.push({type:'i',id:nextId,after:parent,char,clock:++clock});parent=nextId;if(ops.length>=1000)flush()}flush();return batches}
 const btn=(label,act,id='')=>'<button type="button" data-act="p9text-'+act+'" data-id="'+e(id)+'">'+e(label)+'</button>';
 export function createSharedText(ctx){
  let current=null,interval=null,busy=false;const pending=new Map(),docCache=new Map();
@@ -35,7 +36,7 @@ export function createSharedText(ctx){
  async function open(id){const d=(await docs()).find(x=>x.id===id);if(!d)throw Error('Document unavailable');stop();const account=ctx.uid(),s={doc:d,account,batches:new Map(),pending:pending.get(key(d))||[],view:{text:'',ids:[],clock:0},composing:false,busy:false,error:false,cursor:0,failures:0,nextSync:0,sendTimer:null};pending.set(key(d),s.pending);current=s;
   ctx.dialog(d.title,'<p id="p9-shared-status" role="status">Connecting…</p><label>Shared text<textarea id="p9-shared-editor" rows="12" maxlength="30000" '+(ctx.writer(ctx.board())?'':'readonly')+'></textarea></label><div id="p12-document-tools"></div><div class="p9-actions">'+btn('Copy text','copy')+btn('Back','home')+'</div>',null,()=>{});
   const ta=document.querySelector('#p9-shared-editor');ta.disabled=true;await sync(s);if(current!==s)return;ta.disabled=false;
-  const changed=()=>{if(s.composing||current!==s)return;try{const id=crypto.randomUUID(),operations=editOperations(s.view,ta.value,id);if(!operations.length)return;const batch={id,document_id:d.id,board_id:d.board_id,user_id:s.account,operations};s.pending.push(batch);s.view=mergeText([...s.batches.values(),...s.pending]);renderState(s);if(ctx.optimized?.()){clearTimeout(s.sendTimer);s.sendTimer=setTimeout(()=>sync(s),300)}else sync(s)}catch(err){ctx.toast(err.message);ta.value=s.view.text}};
+  const changed=()=>{if(s.composing||current!==s)return;try{if(ta.value.length>30000)throw Error('Document limit: 30,000 characters');const batches=editBatches(s.view,ta.value,()=>crypto.randomUUID());if(!batches.length)return;s.pending.push(...batches.map(batch=>({...batch,document_id:d.id,board_id:d.board_id,user_id:s.account})));s.view=mergeText([...s.batches.values(),...s.pending]);renderState(s);if(ctx.optimized?.()){clearTimeout(s.sendTimer);s.sendTimer=setTimeout(()=>sync(s),300)}else sync(s)}catch(err){ctx.toast(err.message);ta.value=s.view.text}};
   ta.addEventListener('compositionstart',()=>s.composing=true);ta.addEventListener('compositionend',()=>{s.composing=false;changed()});ta.addEventListener('input',changed);s.disposeTools=mountDocTools(ctx,s,ta,changed);
   interval=setInterval(()=>{if(ctx.uid()!==s.account||ctx.board()?.id!==s.doc.board_id){stop();return}if(!document.querySelector('#p9-shared-editor')&&!s.pending.length){stop();return}if(!ctx.optimized?.()||Date.now()>=s.nextSync)sync(s)},ctx.optimized?.()?Math.round(1500*(.85+.3*Math.random())):1500)
  }

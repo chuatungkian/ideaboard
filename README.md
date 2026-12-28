@@ -214,3 +214,15 @@ English country atlas uses simplified public-domain Natural Earth 1:50m administ
 - Recycle bin retains sharing settings; permanent deletion remains explicit. Automatic board-setting history is server-backed (title, description, layout, colour); automatic content backups are local-board-only and bounded by browser storage. Content backups restore as a private copy and exclude cloud files, collaboration history, sharing, comments and AI keys. This is not a database disaster-recovery service.
 - Keyboard table navigation (Alt+arrows), skip link, focus indicators, reduced-motion preference and responsive controls.
 - Apply migrations 021 and 022 before using cloud collaboration metadata. No central AI keys or service-role keys are added.
+
+## ideasBoard 1.1.0 — Phase 13 (A, D, E, F)
+
+Open a board and choose **Tools → Project planner**, **Connected knowledge**, or **Forms & surveys**. These features use additive migration `supabase/024_phase13_projects_knowledge_forms.sql`; existing board data and locally stored BYOK keys are unchanged.
+
+- **Live documents:** editable formatted text, document headings and outline, comments and suggestions, checkpoints, DOCX text import, page presets, embedded tables/HTTPS images/equation text/linked post previews. Plain-text editing remains available. Blocks are separate from the text flow; DOCX import currently imports paragraph text, not original formatting, images, or equations. Embedded posts require current access and external images load only on demand.
+- **Project planner:** Kanban, backlog, sprint assignment and story points, milestone dates, dependency checks, RACI display-name labels, due-date calendar, retrospective notes and sprint burndown. Burndown uses current sprint scope and task completion dates, not an immutable history of sprint scope changes.
+- **Connected knowledge:** directed post links with backlinks, interactive focus graph, accessible document and board links, post snippets and related posts by shared tags. Results are bounded to the first 50 accessible workspace boards and 1,000 posts.
+- **Forms and surveys:** question ordering, branching, choice, multi-choice, Likert, ranking, number and text responses; deadline, publish/draft controls, anonymous submission without account ID in response records, summary and CSV export. Results use the first 1,000 responses. Anonymous responses still require a permitted session; infrastructure logs are not anonymised by this feature.
+- New tools support browser-local boards separately; these new local records are not part of the existing local board transfer/backup workflow. Cloud tools require a connection. Existing board access and BYOK provider selection remain unchanged.
+
+Tests: `npm test`, `npm run check`, and rollback-only `tests/phase13-smoke.sql` for SQL policies and validation.
