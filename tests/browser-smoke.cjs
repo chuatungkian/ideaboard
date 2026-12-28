@@ -37,12 +37,12 @@ const assert=require('node:assert/strict');
  assert.equal(await page.locator('#workspace-sidebar-content .sidebar-link-label').first().isVisible(),false);
  assert.equal(await page.getByRole('button',{name:'Expand sidebar',exact:true}).getAttribute('aria-expanded'),'false');
  const rail=page.locator('#workspace-sidebar-content');
- for(const label of ['All boards','Favourites','Archived','Setup & roadmap','AI studio']){
+ for(const label of ['All boards','Recent boards','Favourites','Archived','Setup & roadmap','AI studio']){
   const icon=rail.getByRole('button',{name:label,exact:true});
   assert.equal(await icon.getAttribute('title'),label);
   assert.equal(await icon.locator('.sidebar-icon').isVisible(),true);
  }
- for(const label of ['Favourites','Archived','All boards']){
+ for(const label of ['Recent boards','Favourites','Archived','All boards']){
   await rail.getByRole('button',{name:label,exact:true}).click();
   await page.getByRole('heading',{name:label,exact:true}).waitFor();
   assert.equal(await rail.getByRole('button',{name:label,exact:true}).getAttribute('aria-current'),'true');
@@ -54,7 +54,7 @@ const assert=require('node:assert/strict');
 
  const after=await page.locator('main').boundingBox();
  if(width>700)assert.ok(after.width>before.width+150,'collapsed dashboard should reclaim sidebar width');
- else assert.ok(after.y<before.y,'collapsed mobile dashboard should reclaim navigation height');
+ else {const dock=await page.locator('#workspace-sidebar').boundingBox();assert.ok(Math.abs(dock.y+dock.height-height)<=2,'compact dock anchored at bottom');assert.ok(after.y===before.y,'navigation should not move the dashboard');}
  await page.reload();
  await page.getByRole('button',{name:'Expand sidebar',exact:true}).waitFor();
  assert.equal(await page.locator('#workspace-sidebar-content').isVisible(),true);
@@ -80,6 +80,17 @@ const assert=require('node:assert/strict');
  await page.getByRole('button',{name:'Collapse sidebar',exact:true}).click();
  await page.getByRole('button',{name:'Expand sidebar',exact:true}).click();
  console.log('PASS',name,'compact header, join/account dialogs, appearance menu, sidebar rail and persisted preference, dashboard scaling');
+ await page.getByRole('button',{name:'Open Team brainstorming',exact:true}).click();
+ await page.getByRole('button',{name:'ideasBoard home'}).click();
+ await page.getByRole('button',{name:'Open Learning reflections',exact:true}).click();
+ await page.getByRole('button',{name:'ideasBoard home'}).click();
+ await rail.getByRole('button',{name:'Recent boards',exact:true}).click();
+ assert.deepEqual(await page.locator('.tile h3').allTextContents(),['Learning reflections','Team brainstorming']);
+ await page.reload();
+ await rail.getByRole('button',{name:'Recent boards',exact:true}).click();
+ assert.deepEqual(await page.locator('.tile h3').allTextContents(),['Learning reflections','Team brainstorming']);
+ await rail.getByRole('button',{name:'All boards',exact:true}).click();
+ if(width<=700){const dock=await page.locator('#workspace-sidebar').boundingBox();assert.ok(Math.abs(dock.y+dock.height-height)<=2,'expanded dock anchored at bottom');}
  const seedTile=page.locator('.tile').filter({has:page.getByRole('heading',{name:'Team brainstorming',exact:true})});
  assert.equal(await seedTile.locator('.tile-post-snippet').count(),2);
  assert.ok((await seedTile.locator('.tile-post-snippets').textContent()).includes('Start with a question'));

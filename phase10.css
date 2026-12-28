@@ -96,3 +96,28 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media print{#app.is-focus-mode>.boardhead{display:block}.focus-mode-toggle{display:none!important}}
 #modal[data-studio-panel=drawer] .modal-scroll,#modal[data-studio-panel=editor] .modal-scroll{scroll-padding-top:80px}
 .focus-mode-toggle .ib-icon{width:16px;height:16px;flex:none}
+
+/* Phase 10.1: bottom navigation on narrow dashboards only. Both the
+   expanded and compact variants reuse the exact same accessible links. */
+@media(max-width:700px){
+ .shell{display:block;min-height:calc(100dvh - 58px);--dock-space:calc(112px + env(safe-area-inset-bottom,0px))}
+ .shell.sidebar-collapsed{display:block;--dock-space:calc(72px + env(safe-area-inset-bottom,0px))}
+ .shell>main{padding-bottom:var(--dock-space);min-height:calc(100dvh - 58px)}
+ #workspace-sidebar,.shell.sidebar-collapsed #workspace-sidebar{
+  position:fixed;z-index:40;inset:auto 0 0;display:grid;grid-template-columns:36px minmax(0,1fr);
+  align-items:center;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));
+  border:0;border-top:1px solid var(--studio-sidebar-line);box-shadow:0 -3px 18px var(--shadow)
+ }
+ #workspace-sidebar .sidebar-heading,.shell.sidebar-collapsed #workspace-sidebar .sidebar-heading{justify-content:center;margin:0}
+ #workspace-sidebar .sidebar-title,.shell.sidebar-collapsed #workspace-sidebar .sidebar-title{display:none}
+ #workspace-sidebar-content,.shell.sidebar-collapsed #workspace-sidebar-content{min-width:0;padding:3px;scroll-snap-type:x proximity;scroll-padding:3px}
+ #workspace-sidebar-content .sidebar-link{flex-direction:column;flex:0 0 auto;gap:4px;padding:7px 8px;min-width:60px;max-width:150px;white-space:normal;text-align:center;scroll-snap-align:start}
+ #workspace-sidebar-content .sidebar-link-label{font-size:calc(11px * var(--font-scale,1));line-height:1.15;max-width:130px;overflow-wrap:anywhere}
+ #workspace-sidebar-content .sidebar-group{align-items:stretch}
+ #workspace-sidebar-content .sidebar-group+.sidebar-group{padding-left:5px}
+ .shell.sidebar-collapsed #workspace-sidebar-content .sidebar-link{min-width:42px;max-width:42px;height:44px;gap:0}
+ .shell.sidebar-collapsed #workspace-sidebar-content .sidebar-link.active::before{inset:auto 9px 0;height:3px;width:auto}
+ #app:has(.shell)~#toast{bottom:calc(116px + env(safe-area-inset-bottom,0px))}
+ #app:has(.shell.sidebar-collapsed)~#toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}
+@media print{#workspace-sidebar{position:static!important;box-shadow:none!important}.shell>main{padding-bottom:0!important}}

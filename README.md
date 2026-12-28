@@ -1,4 +1,4 @@
-# ideasBoard v0.10.0
+# ideasBoard v0.10.1
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -193,3 +193,7 @@ Migration 020 corrects the SQL whole-row alias collision with the x coordinate i
 - Compact board toolbar and persistent navigation; Focus mode hides surrounding chrome without changing board contents. Exit using the same button.
 - Settings and activity side panels, full-screen mobile submission editor, reduced-motion and keyboard-focus styling.
 - Existing layout/template previews, responsive sidebar rail, cloud/local data, roles and BYOK AI are unchanged. No database migration required.
+
+### Phase 10.1 — Recently viewed and mobile navigation
+
+Recent boards shows the last 30 viewed boards per account and workspace on this device, excluding archived or inaccessible boards. Only IDs are stored locally. At 700px and below, dashboard navigation is a horizontally scrollable bottom dock; the collapse control preserves icon-only access to every destination. Desktop and board navigation are unchanged.
