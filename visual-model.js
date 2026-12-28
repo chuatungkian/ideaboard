@@ -24,3 +24,12 @@ export function noteContent(object){
 export function notePatch(object,title,body){
  return {body:String(body).slice(0,4000),payload:{...(object?.payload||{}),title:String(title).slice(0,160)}};
 }
+
+// Place a compact contextual rail beside the selected note, flipping at canvas edges.
+export function noteToolsPosition(rect,toolbar,viewport,gap=7){
+ const maxX=Math.max(0,viewport.width-toolbar.width),maxY=Math.max(0,viewport.height-toolbar.height);
+ const right=rect.x+rect.width+gap,left=rect.x-toolbar.width-gap;
+ const x=right<=maxX?right:left>=0?left:clamp(rect.x,0,maxX);
+ const y=right<=maxX||left>=0?clamp(rect.y,0,maxY):clamp(rect.y-toolbar.height-gap>=0?rect.y-toolbar.height-gap:rect.y+rect.height+gap,0,maxY);
+ return {x,y};
+}

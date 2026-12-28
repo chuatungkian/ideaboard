@@ -570,3 +570,21 @@ dialog:has(#layout-gallery) form{grid-template-columns:minmax(0,1fr)}
 .visual-note-body-input{font-weight:400;resize:vertical;min-height:2.5rem;max-height:9rem;line-height:1.4}
 .visual-note-editor button{background:var(--accent);color:var(--accent-ink,#fff);border-color:var(--accent)}
 @media(max-width:600px){.visual-note-editor{grid-template-columns:minmax(0,1fr)}.visual-note-editor button{justify-self:start}.visual-inspector .visual-delete{margin-left:0}}
+
+/* The selected note owns its inline form and floating action rail on the canvas. */
+.visual-inspector[hidden],.visual-note-inline[hidden],.visual-note-rail[hidden],.visual-note-more[hidden]{display:none!important}
+.visual-note-inline{position:absolute;z-index:3;display:flex;flex-direction:column;gap:3px;overflow:hidden;box-sizing:border-box;padding:7px 9px;border:2px solid #a85c79;border-radius:8px;box-shadow:0 0 0 2px #a85c7933;touch-action:auto;user-select:text}
+.visual-note-inline input,.visual-note-inline textarea{border:0;border-radius:2px;box-shadow:none;background:transparent;color:inherit;outline:none;padding:2px 0;margin:0;width:100%;min-width:0;line-height:1.25;font-family:Inter,system-ui,sans-serif}
+.visual-note-inline input{font-size:var(--note-title-size,18px);font-weight:700;flex:0 0 auto;border-bottom:1px solid currentColor}
+.visual-note-inline textarea{font-size:var(--note-body-size,14px);font-weight:400;flex:1 1 0;min-height:0;resize:none;overflow:auto}
+.visual-note-inline :is(input,textarea)::placeholder{color:inherit;opacity:.65}
+.visual-note-inline :is(input,textarea):focus-visible{outline:1px solid currentColor;outline-offset:1px}
+.visual-note-rail{position:absolute;z-index:4;display:flex;flex-direction:column;align-items:stretch;gap:3px;background:var(--surface);padding:4px;border:1px solid var(--border);border-radius:9px;box-shadow:0 3px 12px #0002;max-height:100%;overflow:auto}
+.visual-note-rail .visual-note-action,.visual-note-rail .visual-note-colour{display:grid;place-items:center;box-sizing:border-box;width:34px;height:34px;min-height:34px;min-width:34px;margin:0;padding:7px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--ink)}
+.visual-note-rail .visual-note-action svg{display:block;width:18px;height:18px;color:inherit;touch-action:auto;cursor:inherit}
+.visual-note-rail .visual-note-colour{padding:4px;cursor:pointer}
+.visual-note-rail .visual-note-delete{color:#be3b56}
+[data-mode=dark] .visual-note-rail .visual-note-delete{color:#ff9aac}
+.visual-note-more{display:grid;gap:3px;max-width:116px}
+.visual-note-more button{padding:5px;font-size:.75rem;white-space:nowrap}
+@media print{.visual-note-inline,.visual-note-rail{display:none!important}}
