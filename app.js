@@ -1,15 +1,15 @@
 import {createVault} from './ai-vault.js?v=0.6.3';
-import {attachments,appearanceStyle,validColor,tags,sanitizeHTML,plainHTML,linkCard,contentExtras,importRows,menuPlacement} from './phase7.js?v=0.7.3';
-import {parseCsv,parseXlsx} from './org-backup.js?v=0.7.3';
-import {icon} from './icons.js?v=0.7.3';
-import {mountOrganisation} from './org-ui.js?v=0.7.3';
+import {attachments,appearanceStyle,validColor,tags,sanitizeHTML,plainHTML,linkCard,contentExtras,importRows,menuPlacement} from './phase7.js?v=0.7.4';
+import {parseCsv,parseXlsx} from './org-backup.js?v=0.7.4';
+import {icon} from './icons.js?v=0.7.4';
+import {mountOrganisation} from './org-ui.js?v=0.7.4';
 import {orgRole,staff,tenantBoardRole,inWorkspace,aiPermitted} from './org-model.js?v=0.6.3';
-import {mountAI} from './ai-ui.js?v=0.7.3';
-import {mountVisual,isVisualLayout} from './visual.js?v=0.7.3';
-import {mountGeography} from './geo.js?v=0.7.3';
+import {mountAI} from './ai-ui.js?v=0.7.4';
+import {mountVisual,isVisualLayout} from './visual.js?v=0.7.4';
+import {mountGeography} from './geo.js?v=0.7.4';
 import {coordinates} from './visual-model.js?v=0.6.3';
-import {templates,rich,roleFor,scopedSections,filteredPosts,boardPreviewPosts,xlsx,qrSvg} from './features.js?v=0.7.3';
-import {layouts,colors,id,now,board,post,escapeHtml as e,safeUrl,visiblePosts,csv,randomDisplayName,withoutBoard} from './model.js?v=0.7.3';
+import {templates,rich,roleFor,scopedSections,filteredPosts,boardPreviewPosts,xlsx,qrSvg} from './features.js?v=0.7.4';
+import {layouts,colors,id,now,board,post,escapeHtml as e,safeUrl,visiblePosts,csv,randomDisplayName,withoutBoard} from './model.js?v=0.7.4';
 import * as db from './backend.js?v=0.6.3';
 import {themes,labels,boardColors,fontSizes,initialTheme,storeTheme,applyTheme,colorVars} from './theme.js?v=0.6.3';
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal');
@@ -101,7 +101,7 @@ function head(){
  const switcher=online?navMenu('workspace','Switch workspace: '+workspaceName(),icon('grid')+'<span class="nav-workspace-name">'+e(workspaceName())+'</span>'+icon('chevron-down'),'<div class="nav-panel-title">Workspaces</div>'+button('Personal workspace','workspace','type="button" data-id="" '+(!workspace?'aria-current="true"':''),!workspace?'active':'')+rows('organisations').filter(o=>!o.archived).map(o=>button(e(o.name),'workspace','type="button" data-id="'+e(o.id)+'" '+(workspace===o.id?'aria-current="true"':''),workspace===o.id?'active':'')).join('')+button('Manage organisations','organisations','type="button"'),'nav-workspace'):'';
  const account=online?navMenu('account','Account menu',icon('user'),'<div class="nav-panel-title">'+e(db.user()?.is_anonymous?'Guest account':db.user()?.email||'Account')+'</div>'+button('Manage organisations','organisations','type="button"')+button('Sign out','auth','type="button"'),'nav-account'):button(db.cloud?'Sign in':'Cloud setup','auth','type="button"','primary nav-signin');
  const notifications=online?button(icon('bell')+(unread?'<span class="nav-unread">'+Math.min(unread,99)+'</span>':''),'notifications','type="button" aria-label="'+e('Notifications'+(unread?' ('+unread+' unread)':''))+'" title="Notifications"','nav-notifications'):'';
- return '<header class="compact-header"><div class="header-start"><button type="button" class="brand" data-act="home" aria-label="ideaBoard home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="wordmark" aria-hidden="true"><span class="brand-i">i</span>deaBoard</span></button></div>'+switcher+'<div class="header-actions"><span class="connection-status" title="'+e(state)+'" aria-label="'+e(state)+'" role="status"><span class="connection-dot '+(online?(realtime?'live':'cloud'):'local')+'" aria-hidden="true"></span><span class="connection-label">'+e(state)+'</span></span>'+join+settings+notifications+account+'</div></header>';
+ return '<header class="compact-header"><div class="header-start"><button type="button" class="brand" data-act="home" aria-label="ideaBoard home"><span class="mark" aria-hidden="true"><i>'+icon('sun','brand-sun')+'</i><i></i><i></i><i></i></span><span class="wordmark" aria-hidden="true"><span class="brand-i">i</span>deaBoard</span></button></div>'+switcher+'<div class="header-actions"><span class="connection-status" title="'+e(state)+'" aria-label="'+e(state)+'" role="status"><span class="connection-dot '+(online?(realtime?'live':'cloud'):'local')+'" aria-hidden="true"></span><span class="connection-label">'+e(state)+'</span></span>'+join+settings+notifications+account+'</div></header>';
 }
 function select(items,value){return items.map(v=>'<option '+(v===value?'selected':'')+'>'+e(v)+'</option>').join('')}
 function visualRows(b){return rows('visual_objects').filter(o=>o.board_id===b.id&&contentSections(b).includes(o.section))}
@@ -176,7 +176,7 @@ else if(b.layout==='Freeform'){content='<div class="freeform">'+ps.map(p=>card(p
 else if(isVisualLayout(b.layout)){content='<div id="visual-surface" class="visual-workspace"></div><details class="visual-posts"><summary>Board posts ('+ps.length+')</summary><div class="cards">'+ps.map(p=>card(p,b)).join('')+'</div></details>'}
 else if(b.layout==='Map'){content='<div id="geo-surface" class="geo-workspace"></div><div class="cards geo-cards">'+ps.map(p=>card(p,b)+(p.location?'<a href="https://www.openstreetmap.org/search?query='+encodeURIComponent(p.location)+'" target="_blank" rel="noopener noreferrer">View named location ↗</a>':'')).join('')+'</div>'}
 else{content='<div class="'+b.layout.toLowerCase()+'"><div class="cards">'+ps.map(p=>card(p,b)).join('')+'</div></div>'}
-return '<div class="boardhead"><div class="actions">'+button('← Boards','home','','small ghost')+'<span class="muted">'+e(b.layout)+(b.frozen?' · Frozen':'')+'</span></div><h1>'+e(b.title)+'</h1><p>'+e(b.description)+'</p><div class="toolbar phase7-toolbar">'+add+(admin(b)?'<select id="layout" aria-label="Board layout" '+(b.frozen?'disabled':'')+'>'+select(layouts,b.layout)+'</select>'+button('Settings','settings'):'')+button('Share','share')+'<div class="board-toolbar-search"><input id="search" placeholder="Search posts…" value="'+e(query)+'" aria-label="Search posts">'+button('Filters','filters')+'</div>'+boardMenu('Collaborate',button('Activity','activity')+(owner(b)?button('Moderation','moderation'):'')+(host(b)?button('Members','members'):''))+boardMenu('Tools',button('Present','present')+button('Export','export')+button('Insights','insights')+(aiAccount()&&admin(b)?button('AI studio','ai-studio'):'')+(admin(b)&&can?button('Import posts','import-posts'):'')+button('Fullscreen','fullscreen')+button('Keyboard shortcuts','shortcuts'))+(can?button('Undo edit','board-undo',boardUndo.some(x=>x.board===b.id&&x.account===uid())?'':'disabled')+button('Redo edit','board-redo',boardRedo.some(x=>x.board===b.id&&x.account===uid())?'':'disabled'):'')+(selected.size?button('Selected ('+selected.size+')','bulk','','primary'):'')+'</div></div><div class="boardcontent" style="'+colorVars(b.color)+appearanceStyle(b)+'">'+(b.presentation?.cover&&safeUrl(b.presentation.cover)?'<img class="board-cover" alt="Board cover" referrerpolicy="no-referrer" src="'+e(safeUrl(b.presentation.cover))+'">':'')+content+(can&&b.layout!=='Columns'&&!b.submissions_only?quickForm(b,contentSections(b)[0]||''):'')+(ps.length||b.layout==='Columns'||isVisualLayout(b.layout)||b.layout==='Map'?'':'<div class="empty">No posts yet.</div>')+'</div>'}
+return '<div class="boardhead"><div class="actions">'+button('← Boards','home','','small ghost')+'<span class="muted">'+e(b.layout)+(b.frozen?' · Frozen':'')+'</span></div><h1>'+e(b.title)+'</h1><p>'+e(b.description)+'</p><div class="toolbar phase7-toolbar">'+add+(admin(b)?button('<span>'+e(b.layout)+'</span>'+icon('chevron-down'),'board-layout','type="button" id="layout-trigger" aria-label="Board layout: '+e(b.layout)+'" aria-haspopup="dialog" '+(b.frozen?'disabled':''),'board-layout-trigger')+button('Settings','settings'):'')+button('Share','share')+'<div class="board-toolbar-search"><input id="search" placeholder="Search posts…" value="'+e(query)+'" aria-label="Search posts">'+button('Filters','filters')+'</div>'+boardMenu('Collaborate',button('Activity','activity')+(owner(b)?button('Moderation','moderation'):'')+(host(b)?button('Members','members'):''))+boardMenu('Tools',button('Present','present')+button('Export','export')+button('Insights','insights')+(aiAccount()&&admin(b)?button('AI studio','ai-studio'):'')+(admin(b)&&can?button('Import posts','import-posts'):'')+button('Fullscreen','fullscreen')+button('Keyboard shortcuts','shortcuts'))+(can?button('Undo edit','board-undo',boardUndo.some(x=>x.board===b.id&&x.account===uid())?'':'disabled')+button('Redo edit','board-redo',boardRedo.some(x=>x.board===b.id&&x.account===uid())?'':'disabled'):'')+(selected.size?button('Selected ('+selected.size+')','bulk','','primary'):'')+'</div></div><div class="boardcontent" style="'+colorVars(b.color)+appearanceStyle(b)+'">'+(b.presentation?.cover&&safeUrl(b.presentation.cover)?'<img class="board-cover" alt="Board cover" referrerpolicy="no-referrer" src="'+e(safeUrl(b.presentation.cover))+'">':'')+content+(can&&b.layout!=='Columns'&&!b.submissions_only?quickForm(b,contentSections(b)[0]||''):'')+(ps.length||b.layout==='Columns'||isVisualLayout(b.layout)||b.layout==='Map'?'':'<div class="empty">No posts yet.</div>')+'</div>'}
 
 const templateLayout=title=>({'Visual brainstorm':'Whiteboard','Concept map':'Mind Map','Geography exploration':'Map'})[title]||'Columns';
 function templatePreview(title,layout){
@@ -223,6 +223,20 @@ function bindLayoutGallery(){
  gallery.addEventListener('scroll',refresh,{passive:true});
  gallery.addEventListener('change',ev=>{if(ev.target.matches('input[name="layout"]'))reveal(ev.target.closest('.layout-card'))});
  reveal(gallery.querySelector('input:checked')?.closest('.layout-card'),'instant');refresh();
+}
+function changeBoardLayout(b){
+ if(!b||!admin(b)||b.frozen)throw Error('Board administrator access is required on an unfrozen board.');
+ const boardId=b.id;
+ dialog('Change board layout',layoutGallery(b.layout),'Apply layout',async f=>{
+  const live=current(),layout=f.get('layout');
+  if(!live||live.id!==boardId||!admin(live)||live.frozen)throw Error('Board access changed or the board is frozen.');
+  if(!layouts.includes(layout))throw Error('Choose a valid layout.');
+  if(layout!==live.layout){
+   slide=-1;quickSection=null;
+   await mutate('boards','PATCH',{id:boardId,layout});
+  }
+ });
+ bindLayoutGallery();
 }
 function templateGallery(){
  const cards=Object.keys(templates).map((title,i)=>{const layout=templateLayout(title);return '<label class="template-card"><input type="radio" name="template" value="'+e(title)+'" aria-label="'+e(title)+' — '+e(layout)+'" '+(i===0?'checked':'')+' required>'+templatePreview(title,layout)+'<span class="template-card-name">'+e(title)+'</span><span class="template-card-layout">'+e(layout)+'</span></label>'}).join('');
@@ -382,6 +396,7 @@ case 'home':selected.clear();quickSection=null;if(current())workspace=current().
 case 'filter':filter=el.dataset.value;query='';break;
 case 'open':selected.clear();quickSection=null;active=el.dataset.id;workspace=target?.organisation_id||null;query='';filters={};slide=-1;break;
 case 'new':if(!canCreate())throw Error('Staff access or a registered personal account is required');editBoard();return;
+case 'board-layout':changeBoardLayout(b);return;
 case 'settings':if(!admin(b))throw Error('Administrator access required');editBoard(b);return;
 case 'favorite':if(!admin(target))throw Error('Only administrators can change board favourites');await mutate('boards','PATCH',{id:target.id,favorite:!target.favorite});return;
 case 'manage':if(!admin(target))throw Error('Administrator access required');dialog(target.title,button('Edit settings','manageedit','data-id="'+target.id+'" type="button"')+button('Duplicate board','duplicate','data-id="'+target.id+'" type="button"')+button(target.archived?'Restore':'Archive','archive','data-id="'+target.id+'" type="button"')+(host(target)?button('Delete board','board-delete','data-id="'+e(target.id)+'" type="button"','danger-button'):''),null);return;
@@ -439,7 +454,7 @@ case 'close':closeAI();resetRecording();modal.close();return;
 document.addEventListener('click',ev=>{for(const menu of (document.querySelectorAll?.('.board-menu[open]')||[]))if(!menu.contains(ev.target)||ev.target.closest('[data-act]'))menu.open=false;let el=ev.target.closest('[data-act]');if(navOpen&&(!ev.target.closest('.nav-menu')||(el&&!['nav-menu','mode'].includes(el.dataset.act))))closeNavMenu();if(!el)return;ev.preventDefault();action(el.dataset.act,el).catch(err=>toast(err.message))});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.querySelector?.('.board-menu[open]')){const menu=document.querySelector('.board-menu[open]');menu.open=false;menu.querySelector('summary')?.focus();ev.preventDefault();return}if(ev.key==='Escape'&&navOpen){ev.preventDefault();closeNavMenu(true);return}if(ev.key==='Enter'&&ev.target.matches('[data-act]:not(button)'))ev.target.click()});
 document.addEventListener('input',ev=>{if(ev.target.id==='search'){query=ev.target.value;let pos=ev.target.selectionStart;render();$('#search').focus();$('#search').setSelectionRange(pos,pos)}});
-document.addEventListener('change',ev=>{const picked=ev.target.dataset?.selectPost;if(picked){if(ev.target.checked)selected.add(picked);else selected.delete(picked);render();return}if(ev.target.id==='font-size'){changeAppearance({fontSize:Number(ev.target.value)});return}if(ev.target.id==='scheme-select'){changeAppearance({scheme:ev.target.value});return}if(ev.target.id==='layout')mutate('boards','PATCH',{id:active,layout:ev.target.value}).catch(err=>toast(err.message))});
+document.addEventListener('change',ev=>{const picked=ev.target.dataset?.selectPost;if(picked){if(ev.target.checked)selected.add(picked);else selected.delete(picked);render();return}if(ev.target.id==='font-size'){changeAppearance({fontSize:Number(ev.target.value)});return}if(ev.target.id==='scheme-select'){changeAppearance({scheme:ev.target.value});return}});
 globalThis.addEventListener?.('resize',syncNavMenus);
 globalThis.addEventListener?.('resize',positionBoardMenus);
 globalThis.addEventListener?.('scroll',positionBoardMenus,{passive:true});

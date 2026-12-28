@@ -131,3 +131,5 @@ Rich text is sanitized with an HTML allowlist on rendering; text remains availab
 **v0.7.2:** Collaborate and Tools dropdowns are viewport-aware: they stay within the screen, flip above the trigger if necessary, wrap long labels, and scroll internally on short screens. Escape closes the open dropdown.
 
 **v0.7.3:** Board creation and settings now offer a horizontal layout gallery, with eleven distinct illustrated layout previews, a selected-state checkmark, touch scrolling, keyboard radio selection, and previous/next controls. The preview is illustrative only: new boards still start empty, and the in-board layout switch continues to work as before.
+
+**v0.7.4:** The board toolbar's layout control now opens the same horizontal layout preview gallery, with the current layout selected and an explicit Apply layout action. Administrator and frozen-board restrictions remain in force; changing layouts preserves content. The logo's white outline sun is now located within the orange tile, while the wordmark retains a larger lowercase i.
