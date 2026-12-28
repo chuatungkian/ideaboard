@@ -10,3 +10,19 @@ export function visiblePosts(posts,b,query='',owner=true){const q=query.toLowerC
 export function csvCell(v){let s=String(v??'');if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
 export function csv(posts){return [['Title','Body','Author','Section','Status','Created at','Link','Latitude','Longitude'],...posts.map(p=>[p.title,p.body,p.author,p.section,p.status,p.created_at,p.url,p.lat,p.lng])].map(r=>r.map(csvCell).join(',')).join('\r\n')}
 
+
+export const spaceNames=['orion','andromeda','milkyway','triangulum','whirlpool','sombrero','pinwheel','cartwheel','sunflower','tadpole','blackeye','centaurus','sculptor','fornax','phoenix','pegasus','cygnus','draco','ursa','antennae','cigar','needle','mice','fireworks','cocoon','medusa','silvercoin','southernpinwheel','starburst','nebula','cassiopeia','perseus'];
+export const fruitNames=['banana','apple','mango','pear','peach','plum','orange','lemon','lime','cherry','grape','kiwi','papaya','guava','lychee','rambutan','dragonfruit','pineapple','watermelon','strawberry','blueberry','raspberry','blackberry','coconut','pomegranate','apricot','nectarine','fig','passionfruit','durian','jackfruit','mandarin'];
+export function randomDisplayName(previous='',random=Math.random){
+ const space=spaceNames[Math.floor(random()*spaceNames.length)],index=Math.floor(random()*fruitNames.length);
+ const candidate=space+fruitNames[index];
+ return candidate===previous?space+fruitNames[(index+1)%fruitNames.length]:candidate;
+}
+// Mirror existing database foreign-key cascades in local mode and cached cloud state.
+export function withoutBoard(data,boardId){
+ const postIds=new Set((data.posts||[]).filter(p=>p.board_id===boardId).map(p=>p.id));
+ const result={...data,boards:(data.boards||[]).filter(b=>b.id!==boardId)};
+ for(const t of ['posts','board_members','board_invites','board_audit','visual_objects','org_board_versions'])if(Array.isArray(data[t]))result[t]=data[t].filter(r=>r.board_id!==boardId);
+ for(const t of ['comments','reactions','poll_votes','teacher_feedback'])if(Array.isArray(data[t]))result[t]=data[t].filter(r=>!postIds.has(r.post_id));
+ return result;
+}

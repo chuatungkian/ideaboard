@@ -112,3 +112,8 @@ Collapsed navigation keeps personal and organisation workspaces, organisation ma
 The template dialog shows a horizontally scrollable, keyboard-selectable gallery of eight visual layout previews. Columns show the real section names and counts; Whiteboard, Mind Map and Map previews illustrate their corresponding workspaces. Example preview content is not inserted into new boards.
 
 Dashboard board tiles display up to two recent published posts, prioritising pinned posts, using the existing visibility rules and breakout scope. Empty or publication-restricted previews show a neutral empty state.
+
+### v0.6.6 — Board deletion and generated display names
+Board owners and organisation administrators can permanently delete a board from its dashboard management menu or settings after explicit confirmation. Existing Supabase RLS and foreign-key cascades remove board records; uploaded file objects may remain in private storage but cannot be accessed via the removed board. Local mode mirrors the record cascade. New posts default to randomized lowercase space–fruit names; regenerate or edit them freely. Resumed drafts and existing posts retain their chosen name.
+
+Navigation, action controls and canvas tools use a consistent scalable line-icon family with accessible labels and current-theme colours.

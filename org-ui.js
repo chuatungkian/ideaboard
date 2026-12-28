@@ -1,7 +1,9 @@
+import {icon} from './icons.js?v=0.6.6';
 import {backupCsv,backupXlsx,readOrganisationBackup} from './org-backup.js?v=0.6.3';
 import {escapeHtml as e,board} from './model.js?v=0.6.3';
 import {orgRows,orgRole,membership,staff,manager,orgMetrics,portableOrg,rosterNames,restorePatch} from './org-model.js?v=0.6.3';
-const btn=(label,action,extra='')=>'<button type="button" data-org="'+action+'" '+extra+'>'+e(label)+'</button>';
+const orgIcons={Overview:'chart',People:'users','Classes & teams':'users',Boards:'grid',Knowledge:'note',Governance:'shield','Export organisation':'export',Edit:'edit',Organise:'layers',Open:'arrow-right',Close:'close',Cancel:'close',Copy:'copy','Archive organisation':'archive','Restore organisation':'refresh'};
+const btn=(label,action,extra='')=>'<button type="button" data-org="'+action+'" '+extra+'>'+(orgIcons[label]?icon(orgIcons[label])+'<span>'+e(label)+'</span>':e(label))+'</button>';
 const field=(name,label,value='',type='text')=>'<label>'+e(label)+'<input name="'+name+'" type="'+type+'" value="'+e(value)+'"></label>';
 const area=(name,label,value='')=>'<label>'+e(label)+'<textarea name="'+name+'" rows="3">'+e(value)+'</textarea></label>';
 const select=(name,label,items,value='')=>'<label>'+e(label)+'<select name="'+name+'">'+items.map(([id,label])=>'<option value="'+e(id)+'" '+(id===value?'selected':'')+'>'+e(label)+'</option>').join('')+'</select></label>';

@@ -1,9 +1,10 @@
+import {decorateButton} from './icons.js?v=0.6.6';
 import {clamp,color,project,unproject,visibleTiles,markerPosition,coordinates} from './visual-model.js?v=0.6.3';
 const views=new Map();
 const TILE_TEMPLATE='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const tileURL=t=>TILE_TEMPLATE.replace('{z}',t.z).replace('{x}',t.x).replace('{y}',t.y);
 function element(tag,klass='',text=''){const e=document.createElement(tag);e.className=klass;if(text)e.textContent=text;return e}
-function button(label,fn,disabled=false){const b=element('button','',label);b.type='button';b.disabled=disabled;b.onclick=fn;return b}
+function button(label,fn,disabled=false){const b=element('button','',label);b.type='button';decorateButton(b,label);b.disabled=disabled;b.onclick=fn;return b}
 export function mountGeography(root,board,posts,{canWrite,add,view,error}){
  if(!root)return;
  const located=posts.filter(p=>p.lat!==null&&p.lng!==null&&p.lat!==undefined&&p.lng!==undefined&&Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lng)));

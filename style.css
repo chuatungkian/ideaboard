@@ -371,3 +371,35 @@ dialog:has(#template-gallery){width:min(850px,calc(100vw - 24px));max-width:calc
 .tile-post-snippet span{font-size:calc(10px * var(--font-scale,1));color:var(--muted)}
 .tile-post-snippets.single .tile-post-snippet span{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .tile-preview-empty{display:block;text-align:center;font-size:calc(12px * var(--font-scale,1));font-weight:600;opacity:.8}
+
+/* Destructive actions remain explicit and visually separate from archive. */
+.danger-button{color:#b42337;border-color:#d96d78;background:transparent}
+.danger-button:hover{color:#a3192a;background:#fae7e9;border-color:#b42337}
+[data-mode="dark"] .danger-button{color:#ff9ca8;border-color:#bd5965}
+[data-mode="dark"] .danger-button:hover{background:#48232b;color:#ffb1ba}
+#form:has(#board-delete-confirm) button[type="submit"]{background:#b42337;color:#fff;border-color:#b42337}
+#form:has(#board-delete-confirm) button[type="submit"]:hover{background:#921a2b}
+.board-delete-warning{padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--raised);overflow-wrap:anywhere}
+.board-delete-warning p{margin:8px 0;line-height:1.45}
+.board-delete-warning small{color:var(--muted)}
+.display-name-row{display:flex;align-items:end;gap:8px;min-width:0}
+.display-name-row label{flex:1;min-width:0}
+.display-name-row input{width:100%}
+.name-regenerate{flex:none;min-width:42px;font-size:1.15em}
+/* Consistent line icon family; scalable and theme-aware. */
+.ib-icon{width:1.1em;height:1.1em;display:inline-block;vertical-align:-.18em;flex:none;pointer-events:none}
+.icon-button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.icon-button span{min-width:0;overflow-wrap:anywhere}
+.sidebar-icon .ib-icon{width:21px;height:21px}
+.nav-trigger .ib-icon,.nav-notifications .ib-icon{width:21px;height:21px}
+.nav-trigger .ib-icon:last-child:not(:first-child){width:14px;height:14px}
+.sidebar-toggle-icon{width:18px;height:18px}
+.sidebar-toggle[aria-expanded=false] .sidebar-toggle-icon{transform:rotate(180deg)}
+.mode-toggle .ib-icon,.name-regenerate .ib-icon{width:20px;height:20px}
+.template-gallery-controls button{display:grid;place-items:center}
+.template-gallery-controls .ib-icon{width:20px;height:20px}
+.inline-icon{display:flex;align-items:center;gap:5px}
+.postfooter button .ib-icon,.tile-actions button .ib-icon{width:16px;height:16px}
+@media(max-width:700px){.sidebar-toggle-icon{transform:rotate(90deg)}.sidebar-toggle[aria-expanded=false] .sidebar-toggle-icon{transform:rotate(-90deg)}}
+
+.note .ib-icon{width:32px;height:32px;stroke-width:1.5}
