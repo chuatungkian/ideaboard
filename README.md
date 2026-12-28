@@ -133,3 +133,5 @@ Rich text is sanitized with an HTML allowlist on rendering; text remains availab
 **v0.7.3:** Board creation and settings now offer a horizontal layout gallery, with eleven distinct illustrated layout previews, a selected-state checkmark, touch scrolling, keyboard radio selection, and previous/next controls. The preview is illustrative only: new boards still start empty, and the in-board layout switch continues to work as before.
 
 **v0.7.4:** The board toolbar's layout control now opens the same horizontal layout preview gallery, with the current layout selected and an explicit Apply layout action. Administrator and frozen-board restrictions remain in force; changing layouts preserves content. The logo's white outline sun is now located within the orange tile, while the wordmark retains a larger lowercase i.
+
+**v0.7.5:** Restored the original orange sun as the dot of the enlarged lowercase i and retained the white outline sun inside the orange tile. Explicit equal grid tracks keep orange, green, red and blue tiles square regardless of the sun icon's intrinsic size.
