@@ -56,6 +56,11 @@ const assert=require('node:assert/strict');
  assert.equal(rows.organisations[0].allow_ai,true);
  await page.getByText('Create or join organisation',{exact:true}).click();
  await page.getByRole('button',{name:'Recover into new organisation'}).waitFor();
+ await page.getByRole('combobox',{name:'Backup format'}).selectOption('csv');
+ await page.getByRole('combobox',{name:'Backup format'}).selectOption('xlsx');
+ const roundtrip=await page.evaluate(async()=>{const m=await import('./org-backup.js?v=0.6.3');const obj={format:'ideaboard-org-export-v1',organisation:{name:'A'},boards:[{id:'a',title:'Test'}],posts:[{id:'p',body:'Hi, 世界'}],visual_objects:[]};const result=await m.readOrganisationBackup(new Blob([m.backupXlsx(obj)]),'xlsx');return result.posts[0].body});
+ assert.equal(roundtrip,'Hi, 世界');
+
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),true);
  assert.deepEqual(errors,[]);
  console.log('Organisation workspace smoke passed: '+viewport.width+'px');await ctx.close();

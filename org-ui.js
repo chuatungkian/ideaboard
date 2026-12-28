@@ -1,3 +1,4 @@
+import {backupCsv,backupXlsx,readOrganisationBackup} from './org-backup.js?v=0.6.3';
 import {escapeHtml as e,board} from './model.js?v=0.6.3';
 import {orgRows,orgRole,membership,staff,manager,orgMetrics,portableOrg,rosterNames,restorePatch} from './org-model.js?v=0.6.3';
 const btn=(label,action,extra='')=>'<button type="button" data-org="'+action+'" '+extra+'>'+e(label)+'</button>';
@@ -23,7 +24,7 @@ export function mountOrganisation(root,ctx){
  function render(){
  const o=org(),isStaff=staff(role()),isAdmin=manager(role());
  let html='<div class="org-switch">'+select('workspace','Organisation', [['','Choose organisation'],...(fresh().organisations||[]).map(x=>[x.id,x.name+(x.archived?' (archived)':'')])],oid||'')+btn('Open workspace','open','class="primary"')+'</div>';
- html+='<details><summary>Create or join organisation</summary>'+(ctx.guest?'':form('create',field('name','Organisation name'),'Create organisation'))+form('join',field('code','Invitation code')+field('name','Your display name'),'Join organisation')+(ctx.guest?'':form('recover',field('name','New organisation name')+'<label>IdeaBoard JSON export<input type="file" name="backup" accept=".json,application/json"></label><p class="muted">Restores content into a new private organisation. Accounts, sharing permissions, media files, comments, feedback and AI keys are not restored.</p>','Recover into new organisation'))+'</details>';
+ html+='<details><summary>Create or join organisation</summary>'+(ctx.guest?'':form('create',field('name','Organisation name'),'Create organisation'))+form('join',field('code','Invitation code')+field('name','Your display name'),'Join organisation')+(ctx.guest?'':form('recover',field('name','New organisation name')+select('backup-format','Backup format',[['xlsx','Excel workbook (.xlsx)'],['csv','CSV spreadsheet (.csv)'],['json','Legacy JSON backup (.json)']],'xlsx')+'<label>IdeaBoard backup file<input type="file" name="backup" accept=".xlsx,.csv,.json"></label><p class="muted">Restores content into a new private organisation. Accounts, sharing permissions, media files, comments, feedback and AI keys are not restored.</p>','Recover into new organisation'))+'</details>';
  if(!o){root.innerHTML=html+'<p class="muted">Choose an organisation, or create or join one.</p>';return}
  html+='<h3>'+e(o.name)+'</h3><p class="muted">'+e(me()?.role||'Inactive')+(o.archived?' · Archived':'')+'</p>';
  if(o.archived){root.innerHTML=html+(manager(me()?.role)?btn('Restore organisation','restore-org'):'<p>Organisation archived.</p>');return}
@@ -52,7 +53,7 @@ export function mountOrganisation(root,ctx){
  }
  if(tab==='Governance'){
  if(isAdmin){html+=form('policy',field('name','Organisation name',o.name)+ck('allow_guests','Allow external guest memberships',o.allow_guests)+ck('allow_ai','Allow board-level BYOK AI opt-in',o.allow_ai)+field('retention','Retention review period (days)',o.retention_days,'number'),'Save policies');
- const cutoff=Date.now()-o.retention_days*86400000;html+='<h4>Retention review</h4><p>'+boards().filter(b=>Date.parse(b.created_at)<cutoff).length+' board(s) older than the review period. No content is automatically deleted.</p>'+btn('Export organisation JSON','export')+btn('Archive organisation','archive-org')+'<h4>Audit history</h4>'+table('org_audit').sort((a,b)=>b.created_at.localeCompare(a.created_at)).slice(0,100).map(a=>line(a.action,date(a.created_at)+' · '+(a.actor_id||'System'))).join('');}
+ const cutoff=Date.now()-o.retention_days*86400000;html+='<h4>Retention review</h4><p>'+boards().filter(b=>Date.parse(b.created_at)<cutoff).length+' board(s) older than the review period. No content is automatically deleted.</p>'+'<div class="org-form">'+select('export-format','Export format',[['xlsx','Excel workbook (.xlsx)'],['csv','CSV spreadsheet (.csv)']],'xlsx')+btn('Export organisation','export')+'</div>'+btn('Archive organisation','archive-org')+'<h4>Audit history</h4>'+table('org_audit').sort((a,b)=>b.created_at.localeCompare(a.created_at)).slice(0,100).map(a=>line(a.action,date(a.created_at)+' · '+(a.actor_id||'System'))).join('');}
  else html+='<p>Governance settings are restricted to organisation administrators.</p>';
  }
  root.innerHTML=html;
@@ -69,7 +70,7 @@ export function mountOrganisation(root,ctx){
  if(a==='submit'){
  switch(container.dataset.form){
  case 'create':oid=await request('rpc/create_organisation','POST','',{org_name:v('name')});break;
- case 'recover':{const file=container.querySelector('[name="backup"]').files[0];if(!file||file.size>2000000)throw Error('Choose an IdeaBoard JSON backup under 2 MB.');if(!v('name').trim())throw Error('Enter a new organisation name.');if(!confirm('Create a new private organisation from this export? Existing organisations will not change.'))return;const backup=JSON.parse(await file.text());oid=await request('rpc/restore_organisation','POST','',{backup,new_name:v('name')});break}
+ case 'recover':{const file=container.querySelector('[name="backup"]').files[0];if(!file)throw Error('Select an IdeaBoard backup file.');if(!v('name').trim())throw Error('Enter a new organisation name.');if(!confirm('Create a new private organisation from this export? Existing organisations will not change.'))return;const backup=await readOrganisationBackup(file,v('backup-format'));oid=await request('rpc/restore_organisation','POST','',{backup,new_name:v('name')});break}
  case 'join':oid=await request('rpc/join_organisation','POST','',{input_code:v('code'),member_name:v('name')});break;
  case 'invite':{const days=Number(v('days'));if(!Number.isInteger(days)||days<1||days>30)throw Error('Choose 1–30 days.');await scoped('org_invites','POST',{role:v('role'),expires_at:new Date(Date.now()+days*86400000-1000).toISOString()});break}
  case 'member':await request('org_members','PATCH','?organisation_id=eq.'+oid+'&user_id=eq.'+container.dataset.user,{role:v('role'),display_name:v('name'),expires_at:ISO(v('expiry'))});break;
@@ -94,7 +95,7 @@ export function mountOrganisation(root,ctx){
  else if(a==='resource-edit'){const r=table('org_resources').find(x=>x.id===d.id);editor('Edit knowledge entry','edit-resource',field('title','Title',r.title)+select('kind','Type',kindChoices.map(x=>[x,x]),r.kind)+area('body','Content / activity instructions',r.body)+field('due','Due date',r.due_at?.slice(0,10)||'','date'),'data-id="'+r.id+'"');return}
  else if(a==='resource-status'||a==='resource-archive'){const r=table('org_resources').find(x=>x.id===d.id);await change('org_resources',d.id,{status:a==='resource-archive'?'archived':r.status==='done'?'open':'done'})}
  else if(a==='resource-board'){const r=table('org_resources').find(x=>x.id===d.id);const b={...board(r.title),description:r.body,organisation_id:oid,owner_id:ctx.uid};await request('boards','POST','',b);await ctx.refresh();ctx.open(oid,b.id);return}
- else if(a==='export'){const snapshot=portableOrg(fresh(),oid);ctx.download('ideaboard-organisation-'+oid+'.json',JSON.stringify(snapshot,null,2),'application/json');return}
+ else if(a==='export'){const snapshot=portableOrg(fresh(),oid);const format=root.querySelector('[name="export-format"]')?.value||'xlsx';ctx.download('ideaboard-organisation-'+oid+'.'+format,format==='csv'?backupCsv(snapshot):backupXlsx(snapshot),format==='csv'?'text/csv;charset=utf-8':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');return}
  else if(a==='archive-org'){if(!confirm('Archive organisation? All board access will be paused until restored.'))return;await change('organisations',oid,{archived:true})}
  else if(a==='restore-org')await change('organisations',oid,{archived:false});
  await load();ctx.toast('Saved');
