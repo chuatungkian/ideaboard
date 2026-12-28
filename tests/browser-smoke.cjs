@@ -8,7 +8,7 @@ const assert=require('node:assert/strict');
  const page=await context.newPage(); page.setDefaultTimeout(10000); const errors=[]; page.on('pageerror',e=>errors.push(e.message)); await page.route('https://tile.openstreetmap.org/**',r=>r.abort());
  await page.goto('http://127.0.0.1:8765/');
  await page.getByRole('heading',{name:'Your ideas visible',exact:true}).waitFor();
- assert.equal(await page.locator('.wordmark').innerText(),'ideaBoard');
+ assert.equal(await page.locator('.wordmark').textContent(),'ideaBoard');
  assert.equal(await page.locator('.brand .mark i').count(),4);
  const before=await page.locator('main').boundingBox();
  const collapse=page.getByRole('button',{name:'Collapse sidebar',exact:true});

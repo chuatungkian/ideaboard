@@ -162,7 +162,7 @@ button.brand:hover{background:transparent}
 .brand .mark i:nth-child(2){background:#22bb75}
 .brand .mark i:nth-child(3){background:#f04454}
 .brand .mark i:nth-child(4){background:#2388e8}
-.wordmark{display:inline-flex;align-items:baseline;line-height:1.1;white-space:nowrap;letter-spacing:-.045em}
+.wordmark{display:inline-block;line-height:1.1;white-space:nowrap;letter-spacing:-.045em}
 .brand-i{display:inline-block;position:relative;font-size:1.38em;line-height:.9;width:.27em;color:transparent;letter-spacing:0;flex:none;margin-right:.01em}
 .brand-i::before{content:'';position:absolute;background:var(--ink);width:.15em;height:.59em;bottom:.01em;left:50%;transform:translateX(-50%);border-radius:.035em}
 .brand-i::after{content:'';position:absolute;top:-.075em;left:50%;transform:translateX(-50%);width:.44em;height:.44em;border-radius:50%;background:radial-gradient(circle,#ffab22 0 36%,transparent 39%),repeating-conic-gradient(from 0deg,#ff8a28 0 13deg,transparent 13deg 45deg)}
