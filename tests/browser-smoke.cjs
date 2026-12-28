@@ -28,16 +28,35 @@ const assert=require('node:assert/strict');
  const before=await page.locator('main').boundingBox();
  const collapse=page.getByRole('button',{name:'Collapse sidebar',exact:true});
  await collapse.click();
- assert.equal(await page.locator('#workspace-sidebar-content').isVisible(),false);
+ assert.equal(await page.locator('#workspace-sidebar-content').isVisible(),true);
+ assert.equal(await page.locator('#workspace-sidebar-content .sidebar-link-label').first().isVisible(),false);
  assert.equal(await page.getByRole('button',{name:'Expand sidebar',exact:true}).getAttribute('aria-expanded'),'false');
+ const rail=page.locator('#workspace-sidebar-content');
+ for(const label of ['All boards','Favourites','Archived','Setup & roadmap','AI studio']){
+  const icon=rail.getByRole('button',{name:label,exact:true});
+  assert.equal(await icon.getAttribute('title'),label);
+  assert.equal(await icon.locator('.sidebar-icon').isVisible(),true);
+ }
+ for(const label of ['Favourites','Archived','All boards']){
+  await rail.getByRole('button',{name:label,exact:true}).click();
+  await page.getByRole('heading',{name:label,exact:true}).waitFor();
+  assert.equal(await rail.getByRole('button',{name:label,exact:true}).getAttribute('aria-current'),'true');
+ }
+ await rail.getByRole('button',{name:'Setup & roadmap',exact:true}).click();
+ await page.getByRole('heading',{name:'Release roadmap'}).waitFor();
+ await page.getByRole('button',{name:'✕'}).click();
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),true);
+
  const after=await page.locator('main').boundingBox();
  if(width>700)assert.ok(after.width>before.width+150,'collapsed dashboard should reclaim sidebar width');
  else assert.ok(after.y<before.y,'collapsed mobile dashboard should reclaim navigation height');
  await page.reload();
  await page.getByRole('button',{name:'Expand sidebar',exact:true}).waitFor();
- assert.equal(await page.locator('#workspace-sidebar-content').isVisible(),false);
+ assert.equal(await page.locator('#workspace-sidebar-content').isVisible(),true);
+ assert.equal(await page.locator('#workspace-sidebar-content .sidebar-link-label').first().isVisible(),false);
  await page.getByRole('button',{name:'Expand sidebar',exact:true}).click();
  assert.equal(await page.locator('#workspace-sidebar-content').isVisible(),true);
+ assert.equal(await page.locator('#workspace-sidebar-content .sidebar-link-label').first().isVisible(),true);
  await page.getByRole('button',{name:'Collapse sidebar',exact:true}).waitFor();
  assert.equal(await page.locator('#workspace-sidebar').isVisible(),true);
  const heroGap=await page.locator('.hero-actions').evaluate(el=>parseFloat(getComputedStyle(el).gap));

@@ -104,3 +104,6 @@ New boards start without columns or custom fields; templates still populate inte
 Uploaded image and video posts show lazy-loaded inline media using short-lived, access-controlled storage URLs. The original attachment open/download action remains available if a browser cannot preview a format.
 
 Organisation governance exports now offer CSV and XLSX. Use the selected format in organisation recovery; older JSON backups are accepted. Spreadsheet backups contain readable record titles and content plus intact recovery columns (do not edit them). They restore the same private content as legacy JSON, not accounts, permissions, or media.
+
+### v0.6.4 — Sidebar icon rail
+Collapsed navigation keeps personal and organisation workspaces, organisation management, board filters, roadmap and AI studio accessible subject to their existing permissions. The same buttons retain labels for screen readers and use titles for tooltips. On small screens the collapsed rail becomes a horizontally scrollable icon row.

@@ -289,3 +289,31 @@ button.brand:hover{background:transparent}
 .share-invite{padding:1rem;gap:.85rem;text-align:center;border-color:var(--border)}.invite-meta{text-transform:capitalize}.invite-code-block,.invite-qr-block{display:grid;justify-items:center;gap:.55rem;padding:.85rem;border-radius:.65rem;background:var(--surface);border:1px solid var(--border)}.invite-code-block{background:var(--tint)}.invite-code-block h3,.invite-qr-block h3{font-size:.95rem;margin:0}.invite-code{font-size:1.45rem;letter-spacing:.12em;overflow-wrap:anywhere;max-width:100%;font-variant-numeric:tabular-nums}.invite-qr-block .join-qr{margin-inline:auto;width:min(12rem,100%)}.invite-code-block button,.invite-qr-block button{width:100%}
 
 .post-media{display:grid;gap:.35rem;margin:.6rem 0;min-width:0}.post-media img,.post-media video,.post .linked-video{display:block;width:100%;max-height:16rem;object-fit:contain;border-radius:.55rem;background:var(--raised);border:1px solid var(--border)}.post-media video,.post .linked-video{aspect-ratio:16/9;background:#111}.post-media img:not([src]),.post-media video:not([src]),.post-media [hidden]{display:none!important}.media-state{font-size:.85rem}
+
+/* A single set of links serves both the expanded sidebar and the compact rail. */
+#workspace-sidebar-content{display:flex;flex-direction:column;gap:8px}
+.sidebar-group{display:flex;flex-direction:column;min-width:0;gap:3px}
+.sidebar-group+.sidebar-group{border-top:1px solid var(--border);padding-top:8px}
+#workspace-sidebar-content .sidebar-link{display:flex;align-items:center;gap:10px;min-height:40px;margin:0;padding:8px 10px;border-radius:8px;text-align:left}
+.sidebar-icon{display:inline-grid;place-items:center;width:24px;height:24px;flex:0 0 24px;font-family:Inter,system-ui,sans-serif;font-size:20px;line-height:1}
+.sidebar-monogram{font-size:10px;font-weight:800;letter-spacing:.02em;border-radius:6px;background:var(--tint);color:var(--accent)}
+.sidebar-link-label{min-width:0;overflow-wrap:anywhere}
+#workspace-sidebar-content .sidebar-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#workspace-sidebar-content .sidebar-link.active{background:var(--tint);color:var(--accent)}
+.shell.sidebar-collapsed{grid-template-columns:54px minmax(0,1fr)}
+.shell.sidebar-collapsed #workspace-sidebar{padding:12px 6px}
+.shell.sidebar-collapsed #workspace-sidebar-content .label,.shell.sidebar-collapsed .sidebar-link-label{display:none}
+.shell.sidebar-collapsed #workspace-sidebar-content .sidebar-link{justify-content:center;gap:0;width:40px;height:42px;padding:0;margin:0 auto;position:relative}
+.shell.sidebar-collapsed #workspace-sidebar-content .sidebar-link.active::before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:3px;background:currentColor}
+@media(max-width:700px){
+ #workspace-sidebar-content{flex-direction:row;gap:8px;padding:6px 2px;overflow-x:auto;align-items:center}
+ #workspace-sidebar-content .sidebar-group{flex-direction:row;flex:none;align-items:center;gap:4px}
+ #workspace-sidebar-content .sidebar-group+.sidebar-group{border-top:0;border-left:1px solid var(--border);padding:0 0 0 8px}
+ #workspace-sidebar-content .sidebar-link{width:auto;white-space:nowrap}
+ .shell.sidebar-collapsed{grid-template-columns:minmax(0,1fr)}
+ .shell.sidebar-collapsed #workspace-sidebar{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:8px;padding:6px 12px}
+ .shell.sidebar-collapsed #workspace-sidebar .sidebar-heading{justify-content:center;margin:0}
+ .shell.sidebar-collapsed #workspace-sidebar .sidebar-title{display:none}
+ .shell.sidebar-collapsed #workspace-sidebar-content{padding:2px;min-width:0}
+ .shell.sidebar-collapsed #workspace-sidebar-content .sidebar-link{width:42px;height:44px;flex:none}
+}
