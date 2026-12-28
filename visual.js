@@ -63,7 +63,7 @@ export function mountVisual(root,board,objects,ctx){
  if(mind)controls.append(control('Arrange',()=>safe(async()=>{const positions=mindLayout(layerObjects());for(const pos of positions){const o=layerObjects().find(v=>v.id===pos.id);if(editable(o))await ctx.update(o,{x:pos.x,y:pos.y})}}),{disabled:!ctx.canWrite}));
  controls.append(control('Add at centre',()=>safe(async()=>{const pos=centre(),kind=['note','text','rectangle','ellipse','node'].includes(state.tool)?state.tool:mind?'node':'note';const o=objectData(kind,{x:pos.x-90,y:pos.y-50},state.section,state.fill,layerObjects());await add(o);}),{disabled:!ctx.canWrite}));
  function scene(){
-   if(disposed)return;const r=screen(),vw=r.width/state.scale,vh=r.height/state.scale;svg.setAttribute('viewBox',[state.x,state.y,vw,vh].join(' '));svg.replaceChildren();
+   if(disposed)return;const focused=svg.contains(document.activeElement)?document.activeElement?.closest?.('[data-object]')?.dataset.object:null;let focusTarget=null;const r=screen(),vw=r.width/state.scale,vh=r.height/state.scale;svg.setAttribute('viewBox',[state.x,state.y,vw,vh].join(' '));svg.replaceChildren();
    const defs=node('defs'),pattern=node('pattern',{id:'ib-grid',width:32,height:32,patternUnits:'userSpaceOnUse'});pattern.append(node('circle',{cx:1,cy:1,r:1.1,fill:'currentColor',opacity:.15}));defs.append(pattern);for(const [name,path] of [['triangle','M0 0 L10 5 L0 10 z'],['open','M0 0 L10 5 L0 10'],['diamond','M0 5 L5 0 L10 5 L5 10 Z']]){
      const marker=node('marker',{id:'ib-arrow-'+name,viewBox:'-1 -1 12 12',refX:10,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'});marker.append(node('path',{d:path,fill:name==='open'?'none':'context-stroke',stroke:name==='open'?'context-stroke':'none','stroke-width':1.3,'stroke-linecap':'round','stroke-linejoin':'round'}));defs.append(marker)
    }svg.append(defs,node('rect',{x:state.x,y:state.y,width:vw,height:vh,fill:'url(#ib-grid)','pointer-events':'none'}));
@@ -75,10 +75,11 @@ export function mountVisual(root,board,objects,ctx){
      else if(o.kind==='stroke'||o.kind==='arrow'){const d=pathFor(o);if(!d)continue;g.append(node('path',{d,fill:'none',stroke:'transparent','stroke-width':Math.max(16,line.thickness+10)}),node('path',{d,fill:'none',stroke:fill,...lineAttrs,'pointer-events':'none'}))}
      else {if(o.kind==='ellipse')g.append(node('ellipse',{cx:o.x+o.w/2,cy:o.y+o.h/2,rx:o.w/2,ry:o.h/2,fill,stroke:'#8390a0','stroke-width':1}));else if(o.kind!=='text')g.append(node('rect',{x:o.x,y:o.y,width:o.w,height:o.h,rx:o.kind==='node'?18:8,fill,stroke:'#8390a0','stroke-width':1}));else g.append(node('rect',{x:o.x,y:o.y,width:o.w,height:o.h,fill:'transparent'}));wrappedText(g,o,o.kind==='text'?(o.payload?.textColor===true||o.color!=='#dce5f2'?fill:'currentColor'):fg)}
      if(o.id===state.selected&&o.kind!=='connector'){g.append(node('rect',{x:o.x-3/state.scale,y:o.y-3/state.scale,width:o.w+6/state.scale,height:o.h+6/state.scale,fill:'none',stroke:'#a85c79','stroke-width':2/state.scale,'stroke-dasharray':'6 3','pointer-events':'none'}));if(editable(o))g.append(node('rect',{x:o.x+o.w-6/state.scale,y:o.y+o.h-6/state.scale,width:12/state.scale,height:12/state.scale,rx:2,fill:'#a85c79','data-handle':'resize'}))}
-     if(state.source===o.id)g.append(node('circle',{cx:o.x+o.w/2,cy:o.y+o.h/2,r:7/state.scale,fill:'#a85c79','pointer-events':'none'}));svg.append(g);
+     if(state.source===o.id)g.append(node('circle',{cx:o.x+o.w/2,cy:o.y+o.h/2,r:7/state.scale,fill:'#a85c79','pointer-events':'none'}));svg.append(g);if(o.id===focused)focusTarget=g;
    }
    if(gesture?.type==='draw'&&gesture.points.length>1){const ps=gesture.points;svg.append(node('polyline',{points:ps.map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:color(state.fill),'stroke-width':3.5,'stroke-linecap':'round','pointer-events':'none'}))}
    positionNoteUI();
+   if(focused)(focusTarget||svg).focus({preventScroll:true});
  }
  function noteButton(label,glyph,handler){
    const b=el('button','visual-note-action');b.type='button';b.setAttribute('aria-label',label);b.title=label;b.innerHTML=icon(glyph);b.onclick=handler;return b;

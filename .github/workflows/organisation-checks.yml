@@ -16,9 +16,9 @@ jobs:
       - run: |
           python3 -m http.server 8765 --bind 127.0.0.1 &
           trap 'kill $!' EXIT
+          node tests/classroom-browser-smoke.cjs
           node tests/org-browser-smoke.cjs
           node tests/phase7-browser-smoke.cjs
           node tests/browser-smoke.cjs
           node tests/ai-browser-smoke.cjs
           node tests/local-transfer-browser-smoke.cjs
-          node tests/classroom-browser-smoke.cjs

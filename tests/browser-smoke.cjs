@@ -181,8 +181,12 @@ const assert=require('node:assert/strict');
  assert.equal(await savedNote.locator('.visual-note-title').getAttribute('font-weight'),'700');
  assert.equal(await savedNote.locator('.visual-note-body').getAttribute('font-weight'),'400');
  assert.match(await savedNote.locator('.visual-note-body').textContent(),/A separate body/);
- await savedNote.focus();await page.keyboard.press('Enter');
- assert.equal(await inline.isVisible(),true);
+ await savedNote.focus();
+ // ResizeObserver rebuilds the SVG scene; keyboard focus must survive that redraw.
+ const previousSize=page.viewportSize();await page.setViewportSize({width:previousSize.width-12,height:previousSize.height});
+ await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='note Device note');
+ await page.keyboard.press('Enter');await inline.waitFor({state:'visible'});
+ await page.setViewportSize(previousSize);
  assert.equal(await page.getByRole('textbox',{name:'Note title'}).inputValue(),'Device note');
  assert.equal(await page.getByRole('textbox',{name:'Note body'}).inputValue(),'A separate body');
  await page.getByRole('button',{name:'Delete note',exact:true}).click();

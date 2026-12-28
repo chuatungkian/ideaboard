@@ -1,4 +1,4 @@
-# IdeaBoard v0.7.15
+# IdeaBoard v0.7.16
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -158,3 +158,6 @@ Rich text is sanitized with an HTML allowlist on rendering; text remains availab
 Sign in to a registered account and choose **Upload local boards** from the personal workspace dashboard or account menu. Select individual boards or all available boards. The transfer makes a private cloud copy by default; opt in to keep the original Read/Write visibility if desired. All board and post settings, rich text, external links, post order, poll choices/votes, comments, reactions, feedback and canvas objects (including connectors) are retained. Existing local copies remain unchanged; re-uploading the same source to the same account is idempotent, not a sync or overwrite. Local aliases remain as display names; the signed-in account owns the copied records. Invitations, drafts, device preferences and API keys are not transferred. Local mode does not support cloud file uploads; unexpected cloud-file references are rejected rather than silently lost. Each board is atomic, with an 8 MB payload limit. Apply `supabase/013_local_board_transfer.sql` before deploying. The SQL smoke test uses synthetic users and rolls back every fixture.
 
 The classroom browser suite checks custom fields, draft restoration, scheduled posts, moderation approval, poll voting, comments, reactions, search, filters, activity, analytics, spreadsheet downloads and board freeze at desktop and mobile widths. Cloud permissions are covered separately by rollback-only SQL fixtures.
+
+### v0.7.16
+Preserve keyboard focus on canvas objects across SVG redraws (including responsive resizes); regression coverage checks keyboard editing after undo/redo.
