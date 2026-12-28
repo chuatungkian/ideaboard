@@ -12,7 +12,7 @@ Open http://localhost:8000. The demo uses local storage; it never uploads demo d
 ## Hosted Supabase
 The project is provisioned in Singapore (ap-southeast-1); config.js contains only its public project URL and browser-safe publishable key. Migrations 001–015 are applied to the hosted project.
 
-Production configuration: email/password and mandatory email confirmation are enabled; anonymous sign-in is enabled. The current Pages URL is https://chuatungkian.github.io/ideasboard/. Verify this exact URL is in the Supabase Auth redirect allowlist and set it as the Site URL after a repository rename. GitHub Pages uses main / (root). HTML, CSS and JavaScript module URLs include the release version so new deployments do not reuse older cached assets.
+Production configuration: email/password and mandatory email confirmation are enabled; anonymous sign-in is enabled. The current Pages URL is https://chuatungkian.github.io/ideasboard/. Verify this exact URL is in the Supabase Auth redirect allowlist and set it as the Site URL after a repository rename. GitHub Pages publishes main using the explicit Publish ideasBoard Actions workflow. It deploys only the application files after automated tests pass. HTML, CSS and JavaScript module URLs include the release version so new deployments do not reuse older cached assets.
 
 Before wider rollout:
 1. Guests authenticate into an isolated account and join private boards using an invitation. Review anonymous-user retention and enable CAPTCHA/rate-limit protection before broad public use.
