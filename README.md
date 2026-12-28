@@ -1,4 +1,4 @@
-# IdeaBoard v0.6.0
+# IdeaBoard v0.7.15
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -10,7 +10,7 @@ npm run check
 Open http://localhost:8000. The demo uses local storage; it never uploads demo data. Cloud data is separate from local data.
 
 ## Hosted Supabase
-The project is provisioned in Singapore (ap-southeast-1); config.js contains only its public project URL and browser-safe publishable key. Migrations 001–009 are applied to the hosted project.
+The project is provisioned in Singapore (ap-southeast-1); config.js contains only its public project URL and browser-safe publishable key. Migrations 001–013 are applied to the hosted project.
 
 Production configuration: email/password and mandatory email confirmation are enabled; anonymous sign-in is enabled. The site URL and exact redirect allowlist entry are https://chuatungkian.github.io/ideaboard/. GitHub Pages uses main / (root). HTML, CSS and JavaScript module URLs include the release version so new deployments do not reuse older cached assets.
 
@@ -19,7 +19,7 @@ Before wider rollout:
 2. Keep confirmation enabled and configure a production SMTP provider if registration volume exceeds the built-in mail service limits.
 3. Test real email confirmation, guest authentication, two browser sessions, Realtime delivery, storage uploads, and recording permissions on target devices. Use a secure HTTPS origin for microphone/camera. Do not use real student information before security and privacy review.
 
-To move to another Supabase project, execute migrations 001–012 in order on a clean project, update config.js with the project URL and publishable key, and configure Auth as above. Never place the service-role key in the frontend.
+To move to another Supabase project, execute migrations 001–013 in order on a clean project, update config.js with the project URL and publishable key, and configure Auth as above. Never place the service-role key in the frontend.
 
 ## Collaboration and classroom tools
 - Live Realtime subscriptions with five-second REST fallback. Notifications are in-app new-post notices and recent activity, not email/push.
@@ -156,3 +156,5 @@ Rich text is sanitized with an HTML allowlist on rendering; text remains availab
 
 ### Local board transfer (0.7.15)
 Sign in to a registered account and choose **Upload local boards** from the personal workspace dashboard or account menu. Select individual boards or all available boards. The transfer makes a private cloud copy by default; opt in to keep the original Read/Write visibility if desired. All board and post settings, rich text, external links, post order, poll choices/votes, comments, reactions, feedback and canvas objects (including connectors) are retained. Existing local copies remain unchanged; re-uploading the same source to the same account is idempotent, not a sync or overwrite. Local aliases remain as display names; the signed-in account owns the copied records. Invitations, drafts, device preferences and API keys are not transferred. Local mode does not support cloud file uploads; unexpected cloud-file references are rejected rather than silently lost. Each board is atomic, with an 8 MB payload limit. Apply `supabase/013_local_board_transfer.sql` before deploying. The SQL smoke test uses synthetic users and rolls back every fixture.
+
+The classroom browser suite checks custom fields, draft restoration, scheduled posts, moderation approval, poll voting, comments, reactions, search, filters, activity, analytics, spreadsheet downloads and board freeze at desktop and mobile widths. Cloud permissions are covered separately by rollback-only SQL fixtures.

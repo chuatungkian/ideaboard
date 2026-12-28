@@ -21,3 +21,4 @@ jobs:
           node tests/browser-smoke.cjs
           node tests/ai-browser-smoke.cjs
           node tests/local-transfer-browser-smoke.cjs
+          node tests/classroom-browser-smoke.cjs
