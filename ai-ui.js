@@ -1,5 +1,5 @@
-import {providers,tasks,endpoint,validateProfile,generate,listModels,boardContext,promptFor,parseDraft,wordCloud} from './ai-core.js?v=0.5.0';
-import {createVault} from './ai-vault.js?v=0.5.0';
+import {providers,tasks,endpoint,validateProfile,generate,listModels,boardContext,promptFor,parseDraft,wordCloud} from './ai-core.js?v=0.6.0';
+import {createVault} from './ai-vault.js?v=0.6.0';
 const el=(tag,text='',cls='')=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(text,fn,cls='')=>{const n=el('button',text,cls);n.type='button';n.addEventListener('click',fn);return n};
 const labelled=(title,input)=>{const n=el('label',title);input.setAttribute('aria-label',title);n.append(input);return n};

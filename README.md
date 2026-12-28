@@ -1,4 +1,4 @@
-# IdeaBoard v0.5.0
+# IdeaBoard v0.6.0
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -10,7 +10,7 @@ npm run check
 Open http://localhost:8000. The demo uses local storage; it never uploads demo data. Cloud data is separate from local data.
 
 ## Hosted Supabase
-The project is provisioned in Singapore (ap-southeast-1); config.js contains only its public project URL and browser-safe publishable key. Migrations 001–007 are applied to the hosted project.
+The project is provisioned in Singapore (ap-southeast-1); config.js contains only its public project URL and browser-safe publishable key. Migrations 001–008 are applied to the hosted project.
 
 Production configuration: email/password and mandatory email confirmation are enabled; anonymous sign-in is enabled. The site URL and exact redirect allowlist entry are https://chuatungkian.github.io/ideaboard/. GitHub Pages uses main / (root). HTML, CSS and JavaScript module URLs include the release version so new deployments do not reuse older cached assets.
 
@@ -66,3 +66,26 @@ Board context is opt-in: approved and already-published posts, limited to 60 res
 The encrypted local audit records attempted generation requests, model, task, status and provider-reported text token counts, not prompts, outputs or keys. Daily request limits and output caps are browser-local safeguards—not global or monetary hard limits, and not enforced by external providers. Model discovery is not counted. No real API calls are performed in CI: adapters are tested with synthetic responses and browser tests intercept mock requests. Full browser CORS compatibility and billing require the administrator's own restricted credentials.
 
 Migration 007 adds the default-off board opt-in flag and relies on existing administrator RLS. No AI credentials or model data are stored in Supabase.
+
+
+## Phase 6 — Organisation workspaces (6A–6G)
+
+Sign in with a registered account and choose **Organisations** in the dashboard. Create an organisation, or join an existing one by invitation. Switch between personal and organisation workspaces from the sidebar. Each organisation has its own database-backed access boundary; boards cannot be reassigned across tenants. Existing personal boards keep their existing visibility and joining-code behavior.
+
+| Area | Implemented |
+| --- | --- |
+| 6A Tenancy | RLS-gated organisations, membership, roles and isolation of boards, posts, visual objects, attachments, feedback and invitations |
+| 6B Administration | Owner/admin/teacher/member/guest, expiring invitations, member expiry and suspension, department/team directory |
+| 6C Classrooms | Class and breakout groups, enrol existing members, import roster names, assign boards to groups, participant-level submission tracking, reusable activity entries |
+| 6D Workspaces | Personal/institutional switch, folders and collections, searchable directory, board assignment, ownership transfer within tenant, bulk archive/restore, metadata history |
+| 6E Analytics | Visible member, board, activity, contribution and submission counts; class participation records; no central AI telemetry |
+| 6F Knowledge | Resources, templates, activities, community entries, decision/action records, due dates and completion tracking |
+| 6G Governance | External guest toggle, BYOK AI opt-in policy, retention review, audit logs, JSON export, archive/restore organisation and board settings |
+
+Guest membership must be explicitly enabled. New organisations default to guests and AI disabled. Admins generate invitation codes; guests can join via **Join organisation** then a board code where appropriate. A board with an assigned group is available to enrolled members and its permitted board members; a private unassigned board still needs a board invitation. Owners and organisation administrators manage their institution's boards. Original personal boards can be duplicated within their current workspace; moving a board across tenant boundaries is not supported.
+
+The roster import is a list of names, not automatic identity provisioning or email invitations. Analytics describe RLS-visible data, not an institution-wide privileged data warehouse. Retention is a review period, not automatic deletion. JSON exports omit invitation secrets and AI vault contents, include metadata and visible content (not binary attachments), and are not physical database backups. Restore supports archives and board settings history, not full JSON re-import or point-in-time restoration. Use the Supabase project backup tools for database disaster recovery.
+
+BYOK remains browser-only: administrator keys reside in encrypted IndexedDB, no central key or provider relay; organisation permission is checked in addition to board AI opt-in before a provider request. AI usage is not collected.
+
+Migration 008 must be applied before serving v0.6.0. Run `npm test`, `npm run check`, and `tests/organisation-smoke.sql` via the Supabase SQL editor (rollback-only synthetic identities/tenants). Browser checks include desktop/mobile mocked organisation REST flows; actual tenant isolation is tested independently at the database level.
