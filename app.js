@@ -1,7 +1,7 @@
 import {createSharedText} from './phase9-crdt.js?v=0.9.0';
 import {createLearning} from './phase9-learning.js?v=0.9.0';
 import {coalesce} from './phase9-infra.js?v=0.9.0';
-import {createPhase8} from './phase8.js?v=0.8.0';
+import {createPhase8} from './phase8.js?v=0.9.1';
 import {classroom,personalSnapshot,offlineState,storeOffline,offlineData,queuePost} from './phase8-model.js?v=0.8.0';
 import {readLocalBoards,transferCandidates,transferPayload} from './local-transfer.js?v=0.8.0';
 import {createVault} from './ai-vault.js?v=0.6.3';
@@ -11,7 +11,7 @@ import {icon} from './icons.js?v=0.8.0';
 import {mountOrganisation} from './org-ui.js?v=0.8.0';
 import {orgRole,staff,tenantBoardRole,inWorkspace,aiPermitted} from './org-model.js?v=0.6.3';
 import {mountAI} from './ai-ui.js?v=0.8.0';
-import {mountVisual,isVisualLayout} from './visual.js?v=0.9.0';
+import {mountVisual,isVisualLayout} from './visual.js?v=0.9.1';
 import {mountGeography} from './geo.js?v=0.8.0';
 import {coordinates} from './visual-model.js?v=0.8.0';
 import {templates,rich,roleFor,scopedSections,filteredPosts,gridDropRank,boardPreviewPosts,xlsx,qrSvg} from './features.js?v=0.8.0';
