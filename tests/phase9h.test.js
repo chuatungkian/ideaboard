@@ -23,3 +23,10 @@ test('100 independent clients converge to the same board snapshot after concurre
  const users=Array.from({length:100},()=>emptyDelta());const posts=Array.from({length:100},(_,i)=>({id:String(i),board_id:'board',body:'Idea '+i}));
  await Promise.all(users.map(async cache=>{applyDelta(cache,delta({posts:{upserts:posts.map(p=>up(p,'v1')),removed:[]}}));assert.equal(materialize(cache).posts.length,100);applyDelta(cache,delta({posts:{upserts:[up({...posts[0],body:'Updated'},'v2')],removed:['1']}}));assert.equal(materialize(cache).posts.length,99);assert.equal(manifest(cache).posts['0'],'v2')}));
 });
+
+test('reject scalar delta rows instead of accepting coordinate alias collisions',()=>{
+ const cache=emptyDelta();
+ assert.throws(()=>applyDelta(cache,delta({posts:{upserts:[{key:'p',hash:'v1',row:20}],removed:[]}})),/Invalid delta identity/);
+ applyDelta(cache,delta({posts:{upserts:[up({id:'p',x:20,y:30},'v1')],removed:[]}}));
+ assert.deepEqual(materialize(cache).posts,[{id:'p',x:20,y:30}]);
+});

@@ -12,7 +12,7 @@ Open http://localhost:8000. The demo uses local storage; it never uploads demo d
 ## Hosted Supabase
 The project is provisioned in Singapore (ap-southeast-1); config.js contains only its public project URL and browser-safe publishable key. Migrations 001–015 are applied to the hosted project.
 
-Production configuration: email/password and mandatory email confirmation are enabled; anonymous sign-in is enabled. The current Pages URL is https://chuatungkian.github.io/ideasboard/. Verify this exact URL is in the Supabase Auth redirect allowlist and set it as the Site URL after a repository rename. GitHub Pages publishes main using the explicit Publish ideasBoard Actions workflow. It deploys only the application files after automated tests pass. HTML, CSS and JavaScript module URLs include the release version so new deployments do not reuse older cached assets.
+Production configuration: email/password and mandatory email confirmation are enabled; anonymous sign-in is enabled. The current Pages URL is https://chuatungkian.github.io/ideasboard/. This exact URL is configured as the Supabase Auth Site URL and allowed redirect; the previous URL remains allowed for compatibility. GitHub Pages publishes main using the explicit Publish ideasBoard Actions workflow. It deploys only the application files after automated tests pass. HTML, CSS and JavaScript module URLs include the release version so new deployments do not reuse older cached assets.
 
 Before wider rollout:
 1. Guests authenticate into an isolated account and join private boards using an invitation. Review anonymous-user retention and enable CAPTCHA/rate-limit protection before broad public use.
@@ -184,3 +184,5 @@ Migration 019 consolidates workspace reads and adds board-scoped row deltas, a c
 Run `node tests/phase9h-load.mjs` for the deterministic 100-user request-count simulation (not a live capacity benchmark). It models one board over 60 seconds, excludes Auth and storage, and assumes one page per legacy workspace table; shared-document writes are conservatively counted separately from polling. Live capacity depends on database compute, row count, actual latency, quotas and authentication limits.
 
 The application is rebranded ideasBoard. Browser storage keys, backup format IDs and the Supabase media bucket retain their original identifiers for compatibility.
+
+Migration 020 corrects the SQL whole-row alias collision with the x coordinate in posts and visual objects. The live guest tests verified joining a private invited board, creating a post, reloading a guest session, and signing out. Run tests/phase9h-delta-identity-smoke.sql against the migrated database to check both affected row types.
