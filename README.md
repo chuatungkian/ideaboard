@@ -1,4 +1,4 @@
-# ideasBoard v0.10.2
+# ideasBoard v1.0.0
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -204,3 +204,13 @@ The information button next to the appearance gear opens a responsive, accessibl
 
 ### v0.10.3: board interaction refinements
 English country atlas uses simplified public-domain Natural Earth 1:50m administrative country outlines and representative label coordinates ([terms](https://www.naturalearthdata.com/about/terms-of-use/)). Country lookup works offline; manual coordinates and an optional OpenStreetMap street layer (local-language labels) remain available. Table rows are posts; column definitions and custom cell text use existing board/post presentation JSON, with legacy post content preserved. Live document tiles link to existing access-controlled shared documents. Writable boards have a floating add-post button.
+
+### Version 1.0 — Phase 12 (A, B, D, E, F, G, H)
+- Live documents retain the text CRDT; selected-character marks render in a formatted preview, anchored review comments and replacement suggestions sync via access-controlled events, and expiring participant cursors are shown. Manual and owner-generated automatic text checkpoints, Word and browser print/PDF export.
+- Table layout supports formula expressions with bounded safe grammar, TSV paste into existing cells, cell formatting, horizontal merge/split, column width, view sort/filter, bar charts, XLSX export. References use displayed canonical row order before table view sort/filter; reordering rows/columns can change references. No arbitrary JavaScript or network formulas.
+- Canvas adds distribution and scoped transient laser pointers alongside existing grouping, layers, snapping and connector routing.
+- Workspace folders, search across accessible boards/posts and document titles, reusable board structures (device-local), linked boards and personal dashboard.
+- BYOK multi-board preview uses explicit administrator selection and existing per-board AI permission checks; provider calls still require exact preview approval.
+- Recycle bin retains sharing settings; permanent deletion remains explicit. Automatic board-setting history is server-backed (title, description, layout, colour); automatic content backups are local-board-only and bounded by browser storage. Content backups restore as a private copy and exclude cloud files, collaboration history, sharing, comments and AI keys. This is not a database disaster-recovery service.
+- Keyboard table navigation (Alt+arrows), skip link, focus indicators, reduced-motion preference and responsive controls.
+- Apply migrations 021 and 022 before using cloud collaboration metadata. No central AI keys or service-role keys are added.

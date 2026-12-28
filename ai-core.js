@@ -8,6 +8,8 @@ export const providers={
  custom:{label:'Custom OpenAI-compatible',base:'',format:'chat',model:'',key:true,custom:true}
 };
 export const tasks={
+ crossboard:['Cross-board synthesis','Compare themes, differences, gaps and documented next steps across board aliases. Cite response aliases; do not infer personal identities.','text'],
+ conceptcontext:['Concept map from discussion','Return ONLY JSON object with title, nodes (array of objects with id and label, 2–20 nodes), edges (array of objects with from and to, using node ids). Base nodes on the reviewed evidence and avoid names.','mindmap'],
  board:['Create a private board plan','Return ONLY JSON object with title, description, layout (Columns, Wall, Grid, Table, Timeline, Stream, Whiteboard, Mind Map, Map, Rows or Freeform), sections (1–12 strings).','board'],
  lesson:['Lesson plan and activities','Create a practical lesson plan with learning intentions, success criteria, timed activities, differentiation and exit ticket.','text'],
  questions:['Discussion and inquiry questions','Generate open-ended discussion questions, scaffolds, follow-up prompts and inquiry activities.','text'],
