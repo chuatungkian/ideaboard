@@ -12,7 +12,37 @@ export const templates={
 export function rich(value){return e(value).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/__([^_]+)__/g,'<em>$1</em>').replace(/\n/g,'<br>')}
 export function roleFor(b,members,u){return b.owner_id===u?'owner':members.find(m=>m.board_id===b.id&&m.user_id===u)?.role||(b.visibility==='write'?'writer':b.visibility==='read'?'reader':'none')}
 export function scopedSections(b,members,u){const scope=members.find(m=>m.board_id===b.id&&m.user_id===u)?.section_name;return scope?[scope]:b.sections}
-export function filteredPosts(posts,b,q,u,manager,filters={}){return posts.filter(p=>p.board_id===b.id&&Boolean(p.archived)===Boolean(filters.archived==='true')&&(manager||p.user_id===u||((!b.blind||posts.some(x=>x.board_id===b.id&&x.user_id===u&&(!x.publish_at||Date.parse(x.publish_at)<=Date.now())))&&!b.submissions_only&&p.status==='approved'&&(!p.publish_at||Date.parse(p.publish_at)<=Date.now())))&&[p.title,p.body,p.author,p.section,(Array.isArray(p.presentation?.tags)?p.presentation.tags:[]).join(' '),JSON.stringify(Object.fromEntries(Object.entries(p.answers||{}).filter(([label])=>(b.fields||[]).some(f=>(typeof f==='string'?f:f.label)===label))))].join(' ').toLowerCase().includes(q.toLowerCase())&&(!filters.section||p.section===filters.section)&&(!filters.status||p.status===filters.status)&&(!filters.author||p.author.toLowerCase().includes(filters.author.toLowerCase()))).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||(a.position??0)-(b.position??0)||a.created_at.localeCompare(b.created_at))}
+// Legacy posts have no explicit position. Give them stable, closely spaced
+// ranks near zero so an individual post can move between them without changing
+// another collaborator's permission-protected row.
+export function postOrderRank(p){
+ if(p.position!=null&&Number.isFinite(Number(p.position)))return Number(p.position);
+ const time=Date.parse(p.created_at)||0;
+ let hash=0;for(const c of String(p.id||''))hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;
+ return time/1e18+(hash%1000)/1e21;
+}
+export function comparePostOrder(a,b){return Number(Boolean(b.pinned))-Number(Boolean(a.pinned))||postOrderRank(a)-postOrderRank(b)||String(a.created_at||'').localeCompare(String(b.created_at||''))||String(a.id).localeCompare(String(b.id))}
+export function gridDropRank(posts,sourceId,targetId,after=false){
+ const source=posts.find(p=>p.id===sourceId),target=posts.find(p=>p.id===targetId);
+ if(!source||!target||source.id===target.id||Boolean(source.pinned)!==Boolean(target.pinned))return null;
+ const group=posts.filter(p=>p.id!==sourceId&&Boolean(p.pinned)===Boolean(source.pinned)).sort(comparePostOrder);
+ let index=group.findIndex(p=>p.id===targetId)+(after?1:0);
+ let left=group[index-1],right=group[index];
+ // In the rare case of identical explicit ranks, use the edge of that tied
+ // group instead of modifying other authors' records.
+ if(left&&right&&postOrderRank(left)===postOrderRank(right)){
+   const equal=postOrderRank(left);
+   if(after){while(index<group.length&&postOrderRank(group[index])===equal)index++}
+   else{while(index>0&&postOrderRank(group[index-1])===equal)index--}
+   left=group[index-1];right=group[index];
+ }
+ const lo=left?postOrderRank(left):null,hi=right?postOrderRank(right):null;
+ if(lo==null&&hi==null)return 0;
+ if(lo==null)return hi-Math.max(1,Math.abs(hi)*1e-9);
+ if(hi==null)return lo+Math.max(1,Math.abs(lo)*1e-9);
+ const mid=lo+(hi-lo)/2;return mid>lo&&mid<hi?mid:null;
+}
+export function filteredPosts(posts,b,q,u,manager,filters={}){return posts.filter(p=>p.board_id===b.id&&Boolean(p.archived)===Boolean(filters.archived==='true')&&(manager||p.user_id===u||((!b.blind||posts.some(x=>x.board_id===b.id&&x.user_id===u&&(!x.publish_at||Date.parse(x.publish_at)<=Date.now())))&&!b.submissions_only&&p.status==='approved'&&(!p.publish_at||Date.parse(p.publish_at)<=Date.now())))&&[p.title,p.body,p.author,p.section,(Array.isArray(p.presentation?.tags)?p.presentation.tags:[]).join(' '),JSON.stringify(Object.fromEntries(Object.entries(p.answers||{}).filter(([label])=>(b.fields||[]).some(f=>(typeof f==='string'?f:f.label)===label))))].join(' ').toLowerCase().includes(q.toLowerCase())&&(!filters.section||p.section===filters.section)&&(!filters.status||p.status===filters.status)&&(!filters.author||p.author.toLowerCase().includes(filters.author.toLowerCase()))).sort(comparePostOrder)}
 // Dashboard previews are independent of the active board's search/filter controls.
 export function boardPreviewPosts(posts,b,u,manager,scope=null){
  return filteredPosts(posts,b,'',u,manager,{}).filter(p=>(!scope||p.section===scope)&&p.status==='approved'&&(!p.publish_at||Date.parse(p.publish_at)<=Date.now())).sort((a,b)=>Number(Boolean(b.pinned))-Number(Boolean(a.pinned))||String(b.created_at).localeCompare(String(a.created_at))).slice(0,2);

@@ -3,6 +3,37 @@ const assert=require('node:assert/strict');
 (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});try{
 for(const [width,height] of [[1440,900],[854,808],[390,844]]){
  const context=await browser.newContext({viewport:{width,height},hasTouch:width<500});const page=await context.newPage();const errors=[];page.on('pageerror',err=>errors.push(err.message));await page.goto('http://127.0.0.1:8765/');
+ await page.getByRole('button',{name:'List view',exact:true}).click();
+ assert.equal(await page.locator('.tiles.tiles-list').count(),1);
+ await page.reload();await page.locator('.tiles.tiles-list').waitFor();
+ await page.getByRole('button',{name:'Open Learning reflections'}).click();
+ await page.getByRole('button',{name:'Learning reflections',exact:true}).click();
+ await page.getByRole('textbox',{name:'Board title',exact:true}).fill('Renamed reflection board');
+ await page.getByRole('button',{name:'Save board title'}).click();
+ await page.getByRole('heading',{name:'Renamed reflection board',exact:true}).waitFor();
+ await page.getByRole('button',{name:'+ New post'}).click();
+ await page.getByRole('textbox',{name:'Title',exact:true}).fill('Reorder test');
+ await page.getByRole('textbox',{name:'Your ideas'}).fill('New grid content');
+ await page.getByRole('button',{name:'Publish',exact:true}).click();
+ const gridCards=page.locator('.grid .post');
+ await gridCards.filter({has:page.getByRole('heading',{name:'Reorder test',exact:true})}).waitFor();
+ assert.equal(await gridCards.count(),2);
+ if(width>=500){await gridCards.last().dragTo(gridCards.first(),{targetPosition:{x:8,y:8}})}
+ else{await gridCards.last().getByRole('button',{name:'Move Reorder test'}).focus();await page.keyboard.press('ArrowUp')}
+ await page.waitForFunction(()=>document.querySelector('.grid .post h3')?.textContent==='Reorder test');
+ await page.getByRole('button',{name:'Undo edit'}).click();
+ await page.waitForFunction(()=>document.querySelector('.grid .post h3')?.textContent==='A moment of discovery');
+ await page.getByRole('button',{name:'ideaBoard home'}).click();
+ await page.getByRole('button',{name:'Select boards',exact:true}).click();
+ await page.getByRole('checkbox',{name:'Select board Renamed reflection board',exact:true}).check();
+ await page.getByRole('checkbox',{name:'Select board Project roadmap',exact:true}).check();
+ await page.getByRole('button',{name:'Delete selected (2)'}).click();
+ assert.equal(await page.locator('#board-delete-confirm li').count(),2);
+ await page.getByRole('checkbox',{name:/I understand this cannot be undone/}).check();
+ await page.getByRole('button',{name:'Delete 2 boards permanently'}).click();
+ await page.waitForFunction(()=>document.querySelectorAll('.tile').length===1);
+ assert.equal(await page.getByRole('button',{name:'Open Team brainstorming'}).count(),1);
+ await page.getByRole('button',{name:'Grid view',exact:true}).click();
  await page.getByRole('button',{name:'Open Team brainstorming'}).click();
  assert.equal(await page.locator('#board-toolbar').getAttribute('class').then(x=>x.includes('is-compact')),true);
  assert.equal(await page.locator('[data-act=add] .board-tool-label').isVisible(),false);

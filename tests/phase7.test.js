@@ -32,3 +32,16 @@ test('rich formatting restricts font, sizes and colours to safe values',async()=
  assert.equal(safeRichSize('5'),'24px');
  assert.equal(safeRichSize('9999px'),'');
 });
+
+test('grid drag ranks place posts between legacy cards, respect pin groups and preserve stable order',async()=>{
+ const {comparePostOrder,gridDropRank}=await import('../features.js');
+ const posts=['a','b','c','d'].map((id,i)=>({id,created_at:'2026-01-01T00:00:0'+i+'Z',position:null,pinned:false}));
+ const position=gridDropRank(posts,'d','b',false);
+ assert.equal(typeof position,'number');
+ assert.deepEqual(posts.map(p=>p.id==='d'?{...p,position}:p).sort(comparePostOrder).map(p=>p.id),['a','d','b','c']);
+ const bottom=gridDropRank(posts,'a','d',true);
+ assert.deepEqual(posts.map(p=>p.id==='a'?{...p,position:bottom}:p).sort(comparePostOrder).map(p=>p.id),['b','c','d','a']);
+ const pinned=[...posts,{id:'p',pinned:true,position:0}];
+ assert.equal(gridDropRank(pinned,'a','p',false),null);
+ assert.equal(gridDropRank(posts,'a','a',true),null);
+});

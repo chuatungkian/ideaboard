@@ -600,3 +600,37 @@ dialog:has(#layout-gallery) form{grid-template-columns:minmax(0,1fr)}
 .visual-line-options{display:grid;gap:5px;min-width:130px;max-width:154px;padding:2px}
 .visual-line-option{display:grid;gap:2px;margin:0;font-size:.75rem;font-weight:600;color:var(--ink)}
 .visual-line-option select{width:100%;min-width:0;padding:4px 5px;font-size:.8rem;height:auto;min-height:29px;background:var(--surface)}
+
+/* Dashboard view preferences and explicitly enabled bulk selection. */
+.dashboard-view-controls,.board-bulk-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.dashboard-view-controls{flex:none}
+.dashboard-view-controls .board-view-button{display:grid;place-items:center;padding:7px;min-width:36px;min-height:36px;border-radius:8px}
+.board-view-button[aria-pressed=true]{background:var(--tint);color:var(--accent);border-color:var(--accent)}
+.board-bulk-controls{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 12px;margin:0 0 12px}
+.board-bulk-controls .danger-button{margin-left:auto}
+.board-select-all{display:flex;align-items:center;gap:7px;margin:0;font-weight:600}
+.board-tile-select{position:absolute;top:8px;left:8px;z-index:2;display:grid;place-items:center;width:30px;height:30px;margin:0;background:var(--surface);border:1px solid var(--border);border-radius:7px;box-shadow:0 2px 7px #0002;cursor:pointer}
+.board-tile-select input,.board-select-all input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.tile{position:relative;min-width:0}
+.tile.tile-selected{outline:2px solid var(--accent);outline-offset:1px}
+.tiles.tiles-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.tiles-list .tile{display:grid;grid-template-columns:minmax(72px,128px) minmax(0,1fr);align-items:stretch;min-height:94px;overflow:hidden}
+.tiles-list .tile .thumb{height:100%;min-height:94px;padding:8px;border-radius:0}
+.tiles-list .tilebody{display:grid;align-content:center;gap:4px;padding:10px 12px;min-width:0}
+.tiles-list .tilebody h3,.tiles-list .tilebody p{margin:0;min-width:0}
+.tiles-list .tilebottom{margin:0;justify-content:space-between}
+.tiles-list .tile-post-snippets{gap:3px}
+.tiles-list .tile-post-snippet{padding:3px 5px}
+@media(max-width:600px){.sectionhead .dashboard-view-controls{flex-basis:100%}.tiles-list .tile{grid-template-columns:76px minmax(0,1fr)}.tiles-list .tile .thumb{padding:5px}.tiles-list .tile-post-snippet span{display:none}.board-bulk-controls .danger-button{margin-left:0}}
+.board-title-button{display:inline-flex;align-items:center;gap:.35em;max-width:100%;text-align:left;font:inherit;color:inherit;padding:0;border:0;background:transparent;white-space:normal;overflow-wrap:anywhere}
+.board-title-button>span{min-width:0}
+.board-title-button>.ib-icon{width:.58em;height:.58em;flex:none;color:var(--muted);opacity:.7}
+.board-title-button:hover>.ib-icon,.board-title-button:focus-visible>.ib-icon{color:var(--accent);opacity:1}
+.board-rename-form{display:flex;align-items:center;gap:7px;margin:0 0 .4rem;max-width:100%}
+.board-rename-form input{font-size:clamp(1.1rem,3vw,1.8rem);font-weight:700;flex:1;min-width:0;margin:0}
+.board-rename-form button{flex:none}
+.grid .post.dragging{opacity:.6}
+.grid .post.drop-before{outline:2px solid var(--accent);box-shadow:-5px 0 0 var(--accent)}
+.grid .post.drop-after{outline:2px solid var(--accent);box-shadow:5px 0 0 var(--accent)}
+.grid .touch-drag:focus-visible{outline:2px solid var(--accent);border-radius:4px}
+@media(max-width:550px){.grid .post.drop-before{box-shadow:0 -5px 0 var(--accent)}.grid .post.drop-after{box-shadow:0 5px 0 var(--accent)}}
