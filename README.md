@@ -1,4 +1,4 @@
-# ideasBoard v0.9.2
+# ideasBoard v0.10.0
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -186,3 +186,10 @@ Run `node tests/phase9h-load.mjs` for the deterministic 100-user request-count s
 The application is rebranded ideasBoard. Browser storage keys, backup format IDs and the Supabase media bucket retain their original identifiers for compatibility.
 
 Migration 020 corrects the SQL whole-row alias collision with the x coordinate in posts and visual objects. The live guest tests verified joining a private invited board, creating a post, reloading a guest session, and signing out. Run tests/phase9h-delta-identity-smoke.sql against the migrated database to check both affected row types.
+
+## Phase 10 — Studio workspace (0.10.0)
+
+- Shared visual design with theme-aware navigation, pastel column markers, consistent spacing and card hierarchy.
+- Compact board toolbar and persistent navigation; Focus mode hides surrounding chrome without changing board contents. Exit using the same button.
+- Settings and activity side panels, full-screen mobile submission editor, reduced-motion and keyboard-focus styling.
+- Existing layout/template previews, responsive sidebar rail, cloud/local data, roles and BYOK AI are unchanged. No database migration required.

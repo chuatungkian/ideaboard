@@ -97,6 +97,14 @@ const assert=require('node:assert/strict');
  assert.equal(await page.getByRole('radio',{name:'Project planning — Columns',exact:true}).isChecked(),true);
  await page.getByRole('button',{name:'Create board',exact:true}).click();
  await page.getByRole('heading',{name:'Project planning',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Focus mode',exact:true}).click();
+ assert.equal(await page.locator('#app').evaluate(el=>el.classList.contains('is-focus-mode')),true);
+ assert.equal(await page.locator('.board-navigation').isVisible(),true);
+ assert.equal(await page.locator('.boardhead').isVisible(),false);
+ assert.equal(await page.locator('.boardcontent').isVisible(),true);
+ await page.getByRole('button',{name:'Exit focus mode',exact:true}).click();
+ assert.equal(await page.locator('.boardhead').isVisible(),true);
+ 
  assert.deepEqual(await page.locator('.column').evaluateAll(els=>els.map(el=>el.dataset.section)),['To do','In progress','Done']);
  assert.equal(await page.locator('.post').count(),0);
  await page.getByRole('button',{name:'ideasBoard home'}).click();
@@ -133,6 +141,8 @@ const assert=require('node:assert/strict');
  await page.getByRole('textbox',{name:'Column name'}).fill('Temporary');
  await page.getByRole('button',{name:'Add column',exact:true}).click();
  await page.getByRole('button',{name:'+ Add post',exact:true}).click();
+ assert.equal(await page.locator('#modal').getAttribute('data-studio-panel'),'editor');
+ if(width<=480){const editorBounds=await page.locator('#modal').boundingBox();assert.ok(editorBounds.width>=width-2&&editorBounds.height>=height-2,'Mobile editor fills viewport');}
  const nameInput=page.getByRole('textbox',{name:'Display name'});
  const generated=await nameInput.inputValue();assert.match(generated,/^[a-z]{6,35}$/);
  await page.getByRole('button',{name:'Generate another display name'}).click();
@@ -150,6 +160,10 @@ const assert=require('node:assert/strict');
  await newTile.getByRole('button',{name:'Open Device QA '+name,exact:true}).click();
 
  await page.getByRole('button',{name:'Settings',exact:true}).click();
+ assert.equal(await page.locator('#modal').getAttribute('data-studio-panel'),'drawer');
+ const drawer=await page.locator('#modal').boundingBox();
+ assert.ok(Math.abs(drawer.x+drawer.width-width)<=2,'Board settings drawer aligns to the right edge');
+ 
  await page.getByRole('button',{name:'+ Add field'}).click();
  await page.getByRole('textbox',{name:'Custom field label'}).fill('Temporary field');
  await page.getByRole('button',{name:'Save board'}).click();
