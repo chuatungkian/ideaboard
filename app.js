@@ -23,11 +23,11 @@ const rows=t=>data[t]||[];
 const role=b=>!online?'owner':tenantBoardRole(b,data,uid());
 const canCreate=()=>!online||!db.user()?.is_anonymous&&(!workspace||staff(orgRole(data,workspace,uid())));
 const workspaceScope=()=>online&&workspace?{organisation_id:workspace}:{};
-const host=b=>role(b)==='owner';
+const host=b=>role(b)==='owner'||Boolean(b.organisation_id&&['owner','admin'].includes(orgRole(data,b.organisation_id,uid())));
 const admin=b=>['owner','admin'].includes(role(b));
 function owner(b){return ['owner','admin','moderator'].includes(role(b))}
 function writer(b){return !b.frozen&&(owner(b)||role(b)==='writer'&&(!b.deadline||Date.parse(b.deadline)>Date.now()))}
-const sections=b=>!online?b.sections:scopedSections(b,rows('board_members'),uid());
+const sections=b=>!online||b.organisation_id&&['owner','admin'].includes(orgRole(data,b.organisation_id,uid()))?b.sections:scopedSections(b,rows('board_members'),uid());
 let visualBusy=false,visualCleanup=null,aiCleanup=null;
 function closeAI(){aiCleanup?.();aiCleanup=null}
 const aiAccount=()=>!online||Boolean(db.user()&&!db.user().is_anonymous);
