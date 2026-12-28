@@ -62,7 +62,7 @@ export function mountOrganisation(root,ctx){
  root.addEventListener('input',ev=>{if(ev.target.name==='search')root.querySelectorAll('[data-search]').forEach(x=>x.hidden=!x.dataset.search.includes(ev.target.value.toLowerCase()))});
  root.addEventListener('click',async ev=>{
  const el=ev.target.closest('[data-org]');if(!el||busy)return;ev.preventDefault();const a=el.dataset.org,d=el.dataset,container=el.closest('[data-form]'),v=n=>container?.querySelector('[name="'+n+'"]')?.value||'',checked=n=>Boolean(container?.querySelector('[name="'+n+'"]')?.checked);
- busy=true;try{
+ busy=true;root.setAttribute('aria-busy','true');root.querySelectorAll('button[data-org]').forEach(b=>b.disabled=true);try{
  if(a==='tab'){tab=d.tab;render();return}if(a==='cancel'){render();return}
  if(a==='open'){ctx.open(oid);return}if(a==='board'){ctx.open(oid,d.id);return}
  if(a==='copy'){await navigator.clipboard.writeText(d.code);ctx.toast('Code copied');return}
@@ -98,7 +98,7 @@ export function mountOrganisation(root,ctx){
  else if(a==='archive-org'){if(!confirm('Archive organisation? All board access will be paused until restored.'))return;await change('organisations',oid,{archived:true})}
  else if(a==='restore-org')await change('organisations',oid,{archived:false});
  await load();ctx.toast('Saved');
- }catch(err){ctx.toast(err.message)}finally{busy=false}
+ }catch(err){ctx.toast(err.message)}finally{busy=false;root.setAttribute('aria-busy','false');root.querySelectorAll('button[data-org]').forEach(b=>b.disabled=false)}
  });
  render();
 }
