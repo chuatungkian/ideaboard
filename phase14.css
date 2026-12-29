@@ -33,3 +33,12 @@
 @media(max-width:450px){.p14-role{display:none}.p14-template-filters{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}.p14-template-filters button{white-space:nowrap;flex:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media print{.p14-bottom-nav,.p14-context-rail,.p14-pins,.p14-hint{display:none!important}}
+
+/* Reserve a real strip below horizontally scrolling controls. Mobile browsers
+   often paint the scrollbar over the content instead of allocating its height. */
+@media(max-width:450px){
+ .p14-template-filters{min-width:0;max-width:100%;padding:4px 3px 16px;align-items:stretch;overscroll-behavior-inline:contain;scrollbar-color:var(--muted) transparent}
+ .p14-template-filters>button{min-height:38px}
+}
+@media(max-width:700px){.p14-context-rail:not(:empty){padding-bottom:14px}}
+.template-gallery{padding-bottom:16px}

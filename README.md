@@ -293,3 +293,6 @@ The four quick actions now share equal dimensions and wrap into a responsive gri
 
 ### v1.4.3 — Compact workspace homepage
 Replaced the large welcome hero with a slim slogan and two equal-sized Create board / Templates actions. Join remains in the global header; Recent is in workspace navigation; getting-started instructions remain in About. On phones the dashboard uses a fixed five-item dock (Boards, Recent, Favourites, Dashboard, More); More opens the remaining workspace, archive, discovery, recovery, and AI tools. The desktop collapsible sidebar and board-level navigation are unchanged. No schema or AI changes.
+
+### v1.4.4 — Popup control polish
+Horizontal template category and preview scrollers reserve space for overlay scrollbars so the scrollbar stays below buttons/cards. The personal dashboard uses equal-sized primary action tiles (two columns on phones, four on wider screens), and consistent controls within widgets. No backend changes.

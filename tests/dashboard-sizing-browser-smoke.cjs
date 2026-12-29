@@ -10,5 +10,25 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
  assert.ok(!dims.spill,'Dashboard tile overflow at '+width+'/'+scale+': '+JSON.stringify(dims));
  }
  await page.getByRole('button',{name:'List view',exact:true}).click();assert.equal(await page.locator('.tiles-list').count(),1);
+ const modal=page.locator('#modal');const close=()=>modal.locator('[data-act=close]').click();
+ // Exercise actual modal layout and category filtering with both normal & enlarged text.
+ for(const scale of [1,1.5]){
+  await page.getByRole('button',{name:'Templates',exact:true}).click();
+  await modal.getByRole('heading',{name:'Board templates'}).waitFor();await page.evaluate(s=>document.documentElement.style.setProperty('--font-scale',s),scale);
+  const filters=modal.locator('.p14-template-filters');
+  if(width<=450){
+   const f=await filters.evaluate(el=>{const r=el.getBoundingClientRect();return {overflow:el.scrollWidth>el.clientWidth,space:r.bottom-Math.max(...[...el.querySelectorAll('button')].map(b=>b.getBoundingClientRect().bottom)),pad:parseFloat(getComputedStyle(el).paddingBottom)}});
+   assert.ok(f.overflow,'category buttons still horizontally scroll');assert.ok(f.space>=14&&f.pad>=14,'the scroll strip must be below the buttons: '+JSON.stringify(f));
+  }
+  await filters.getByRole('button',{name:'Manage projects',exact:true}).click();assert.ok(await modal.locator('.template-card:not([hidden])').count()>0);
+  const gallery=modal.locator('#template-gallery');assert.ok(await gallery.evaluate(el=>el.getBoundingClientRect().bottom-Math.max(...[...el.querySelectorAll('.template-card:not([hidden])')].map(c=>c.getBoundingClientRect().bottom))>=14),'preview scroll strip must be separated');
+  await close();
+  await page.getByRole('button',{name:'My dashboard',exact:true}).click();await modal.locator('.p18-widgets').waitFor();await page.evaluate(s=>document.documentElement.style.setProperty('--font-scale',s),scale);
+  const bounds=await modal.locator('.p18-shell>.p18-actions>button').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height,left:r.left,right:r.right}}));
+  assert.equal(bounds.length,4);for(const b of bounds)assert.ok(Math.abs(b.width-bounds[0].width)<=1&&Math.abs(b.height-bounds[0].height)<=1,'dashboard actions equal at '+width+'/'+scale+': '+JSON.stringify(bounds));
+  const panel=modal.locator('.p18-panel').filter({has:modal.getByRole('heading',{name:'My tasks and notes',exact:true})});const sizes=await panel.locator(':scope > button').evaluateAll(b=>b.map(x=>[x.offsetWidth,x.offsetHeight]));assert.equal(sizes.length,2);assert.ok(sizes.every(x=>x[0]===sizes[0][0]&&Math.abs(x[1]-sizes[0][1])<=1),'task actions equal dimensions');
+  await close();
+ }
+
  await ctx.close();console.log('PASS equal dashboard tiles at '+width+'px, 100% and 150% font scale');
 }}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

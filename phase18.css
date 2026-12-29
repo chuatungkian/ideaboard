@@ -76,3 +76,16 @@
  #app:has(.workspace-dock)~#toast{bottom:calc(85px + env(safe-area-inset-bottom,0px))}
 }
 @media print{.workspace-dock,.workspace-launcher{display:none!important}}
+
+/* Personal dashboard actions: equal-width tracks and equal-height rows. */
+.p18-shell:has(>.p18-widgets)>.p18-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;align-items:stretch;gap:8px}
+.p18-shell:has(>.p18-widgets)>.p18-actions>button{width:100%;min-width:0;max-width:100%;min-height:44px;padding:9px 7px;text-align:center;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+.p18-widgets .p18-panel>button{width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.p18-widgets .p18-row>.p18-actions:not(:empty){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,84px),1fr));grid-auto-rows:1fr;align-items:stretch;flex:1 1 165px;gap:5px;min-width:0}
+.p18-widgets .p18-row>.p18-actions>button{width:100%;min-width:0;min-height:38px;padding:6px;white-space:normal;text-align:center}
+.p18-widgets .p18-row>.p18-actions:empty{display:none}
+.p18-widgets .p18-panel>.p18-actions:has(>strong){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:5px}
+.p18-widgets .p18-panel>.p18-actions:has(>strong)>strong{align-self:center;text-align:center;min-width:0;overflow-wrap:anywhere}
+.p18-widgets .p18-panel>.p18-actions:has(>strong)>button{width:100%;min-width:0;min-height:44px;padding:6px;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:700px){.p18-shell:has(>.p18-widgets)>.p18-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.p18-widgets .p18-panel:has(>button:nth-of-type(2)){grid-template-rows:auto repeat(2,minmax(44px,1fr))}
