@@ -26,7 +26,7 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
   await page.getByRole('button',{name:'My dashboard',exact:true}).click();await modal.locator('.p18-widgets').waitFor();await page.evaluate(s=>document.documentElement.style.setProperty('--font-scale',s),scale);
   const bounds=await modal.locator('.p18-shell>.p18-actions>button').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height,left:r.left,right:r.right}}));
   assert.equal(bounds.length,4);for(const b of bounds)assert.ok(Math.abs(b.width-bounds[0].width)<=1&&Math.abs(b.height-bounds[0].height)<=1,'dashboard actions equal at '+width+'/'+scale+': '+JSON.stringify(bounds));
-  const panel=modal.locator('.p18-panel').filter({has:modal.getByRole('heading',{name:'My tasks and notes',exact:true})});const sizes=await panel.locator(':scope > button').evaluateAll(b=>b.map(x=>[x.offsetWidth,x.offsetHeight]));assert.equal(sizes.length,2);assert.ok(sizes.every(x=>x[0]===sizes[0][0]&&Math.abs(x[1]-sizes[0][1])<=1),'task actions equal dimensions');
+  const panel=modal.locator('.p18-panel').filter({hasText:'My tasks and notes'});const sizes=[];for(const name of ['Add personal item','Set task assignee name']){const action=panel.getByRole('button',{name,exact:true});await action.waitFor();sizes.push(await action.evaluate(x=>[x.offsetWidth,x.offsetHeight]));}assert.equal(sizes.length,2);assert.ok(sizes.every(x=>x[0]===sizes[0][0]&&Math.abs(x[1]-sizes[0][1])<=1),'task actions equal dimensions');
   await close();
  }
 
