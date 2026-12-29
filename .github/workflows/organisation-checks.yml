@@ -33,5 +33,6 @@ jobs:
           node tests/phase16-browser-smoke.cjs
           node tests/phase17-browser-smoke.cjs
           node tests/phase18-browser-smoke.cjs
+          node tests/dashboard-sizing-browser-smoke.cjs
           node tests/ai-browser-smoke.cjs
           node tests/local-transfer-browser-smoke.cjs

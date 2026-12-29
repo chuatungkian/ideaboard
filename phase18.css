@@ -22,3 +22,22 @@
 [data-large-targets=true] .post[data-density] .p16-header-actions{flex-wrap:wrap;max-width:100%}
 [data-large-targets=true] .post[data-density] .p16-header-actions :is(button,.touch-drag,.select-post){width:40px;height:44px;min-height:44px}
 @media(max-width:600px){.p18-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.p18-actions button{flex:0 1 auto}.p18-calendar{gap:2px}.p18-calendar button{font-size:.72rem}.p18-row>div:first-child{flex-basis:100%}.p18-widgets{grid-template-columns:minmax(0,1fr)}}
+
+/* Dashboard sizing: uniform action tiles and board cards, independent of content length. */
+.hero>div:first-child{flex:1 1 auto;min-width:0}
+.hero .hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;align-items:stretch;gap:10px;max-width:100%}
+.hero .hero-actions>button{display:flex;justify-content:center;align-items:center;min-width:0;width:100%;min-height:44px;padding:10px 8px;white-space:normal;text-align:center;overflow-wrap:anywhere;line-height:1.25}
+.hero .hero-actions>button>svg{flex-shrink:0}
+@container (min-width:900px){.hero .hero-actions{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container (max-width:240px){.hero .hero-actions{grid-template-columns:minmax(0,1fr)}}
+.tiles:not(.tiles-list){align-items:stretch;grid-auto-rows:1fr}
+.tiles:not(.tiles-list)>.tile{display:flex;flex-direction:column;min-width:0}
+.tiles:not(.tiles-list)>.tile>.thumb{flex:0 0 auto;width:100%}
+.tiles:not(.tiles-list) .tilebody{flex:1;min-width:0;display:flex;flex-direction:column;container-type:inline-size}
+.tiles:not(.tiles-list) .tilebody h3,.tiles:not(.tiles-list) .tilebody p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.tiles:not(.tiles-list) .tilebody h3{block-size:2.6em;line-height:1.3}
+.tiles:not(.tiles-list) .tilebody p{block-size:2.9em;line-height:1.45}
+.tiles:not(.tiles-list) .tilebottom{margin-top:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
+.tiles:not(.tiles-list) .tilebottom>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tiles:not(.tiles-list) .tile-actions{flex-wrap:nowrap;gap:4px;justify-content:flex-end}
+@container (max-width:190px){.tiles:not(.tiles-list) .tilebottom{grid-template-columns:minmax(0,1fr)}}
