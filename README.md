@@ -1,4 +1,4 @@
-# ideasBoard v1.0.0
+# ideasBoard v1.2.0
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -226,3 +226,17 @@ Open a board and choose **Tools → Project planner**, **Connected knowledge**, 
 - New tools support browser-local boards separately; these new local records are not part of the existing local board transfer/backup workflow. Cloud tools require a connection. Existing board access and BYOK provider selection remain unchanged.
 
 Tests: `npm test`, `npm run check`, and rollback-only `tests/phase13-smoke.sql` for SQL policies and validation.
+
+## v1.2.0 — Phase 14: zero-training UX
+
+The original board layouts, collaboration, and BYOK AI features remain available. No new Supabase tables or privileges are needed: interface preferences (mode, pinned actions, dismissed hint) are device-local per account and workspace. Existing Supabase RLS, invitations, media uploads and scoped presence remain the security boundary.
+
+- Dashboard: task-oriented entry points, recent/shared boards, pinned commands and a dismissible getting-started hint.
+- Universal command search (Ctrl/Cmd+K or magnifier): find actions, matching board names or search accessible workspace content (posts and cloud document titles).
+- Contextual layout shortcuts and grouped Tools menus. Simple mode hides secondary rails; Standard retains everyday tools; Power starts expanded and reveals all composer sections. Change mode in Appearance settings.
+- Composer: essential writing fields first; attachment, poll and other options grouped; original rich formatting, custom fields, drafts and recording retained. Signed-in online users can paste image files into the editor and preview selected file images/videos before publishing. Files themselves are not autosaved in drafts. Existing upload limits apply.
+- Template gallery: purpose filters, visual previews, blank-board option and optional sample post. Writing, survey and spreadsheet templates start as existing board layouts, not automatically populated live documents/forms.
+- Sharing: access labels, clearer joining code field, scoped participant avatars and following an explicitly sharing participant. View following uses existing live presentation/whiteboard sharing, not automatic mirroring of arbitrary private views.
+- Mobile quick action bar and responsive sections, keyboard focus visibility, reduced-motion support, existing font sizing, themes and colour settings.
+
+Tests: `npm test`, `npm run check`, desktop/mobile browser smoke `tests/phase14-browser-smoke.cjs` in GitHub Actions. No backend migration required for this UI-only release.

@@ -144,7 +144,7 @@ for(const [width,height] of [[1440,900],[854,808],[390,844]]){
  assert.ok(scrollBounds.x>dialogBounds.x&&scrollBounds.y>dialogBounds.y&&scrollBounds.x+scrollBounds.width<dialogBounds.x+dialogBounds.width&&scrollBounds.y+scrollBounds.height<dialogBounds.y+dialogBounds.height);
 
 
- await page.getByRole('textbox',{name:'Tags (comma separated)'}).fill('science, inquiry');
+ await page.locator('[data-addition=style] summary').click();await page.getByRole('textbox',{name:'Tags (comma separated)'}).fill('science, inquiry');
  await page.getByRole('textbox',{name:'Equation (LaTeX, optional)'}).fill('x^2');
  await page.getByRole('button',{name:'Publish',exact:true}).click();
  await page.getByRole('heading',{name:'Rich entry'}).waitFor();
