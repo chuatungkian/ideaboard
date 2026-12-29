@@ -26,3 +26,22 @@ test('join links are untouched and malformed or error callbacks are scrubbed',as
  await assert.rejects(()=>db.acceptAuthCallback(loc('#error=access_denied&error_description=Expired'),hist),/Expired/);
  assert.equal(count,2);assert.equal(values.has('ib-session'),false)
 });
+test('password reset sends the exact redirect and leaves the workspace session untouched',async()=>{
+ let calls=0;globalThis.fetch=async(url,opts)=>{calls++;assert.equal(new URL(url).pathname,'/auth/v1/recover');assert.equal(new URL(url).searchParams.get('redirect_to'),'https://chuatungkian.github.io/ideasboard/');assert.equal(opts.method,'POST');assert.deepEqual(JSON.parse(opts.body),{email:'qa@example.invalid'});return {ok:true,json:async()=>({})}};
+ await db.requestPasswordReset(' qa@example.invalid ');assert.equal(calls,1);assert.equal(db.user(),undefined);assert.equal(values.has('ib-session'),false);
+ await assert.rejects(()=>db.requestPasswordReset('bad'),/email address/);
+});
+test('recovery validates token, updates password and revokes isolated session',async()=>{
+ let scrubbed=false,requests=[];globalThis.fetch=async(url,opts)=>{assert.ok(scrubbed);assert.equal(opts.headers.Authorization,'Bearer recovery-token');requests.push([new URL(url).pathname,opts.method]);if(opts.method==='PUT'){assert.deepEqual(JSON.parse(opts.body),{password:'new-good-password'});return {ok:true}}return {ok:true,json:async()=>({id:'recovery-user'})}};
+ assert.equal(await db.acceptAuthCallback(loc('#access_token=recovery-token&refresh_token=fake-refresh&expires_in=3600&type=recovery'),{replaceState(){scrubbed=true}}),'recovery');
+ assert.equal(db.hasPasswordRecovery(),true);assert.equal(db.user(),undefined);assert.equal(values.has('ib-session'),false);
+ await assert.rejects(()=>db.completePasswordRecovery('short'),/at least 8/);
+ await db.completePasswordRecovery('new-good-password');
+ assert.deepEqual(requests,[['/auth/v1/user',undefined],['/auth/v1/user','PUT'],['/auth/v1/logout','POST']]);assert.equal(db.hasPasswordRecovery(),false);assert.equal(db.user(),undefined);
+});
+test('invalid recovery and expired session cannot set a password',async()=>{
+ const hash='#access_token=bad&refresh_token=fake-refresh&expires_in=3600&type=recovery';const hist={replaceState(){}};
+ globalThis.fetch=async()=>({ok:false,status:401});await assert.rejects(()=>db.acceptAuthCallback(loc(hash),hist),/expired or invalid/);assert.equal(db.hasPasswordRecovery(),false);
+ globalThis.fetch=async(url,opts)=>opts.method==='PUT'?{ok:false,status:401,json:async()=>({})}:{ok:true,json:async()=>({id:'recovery'})};
+ await db.acceptAuthCallback(loc(hash),hist);await assert.rejects(()=>db.completePasswordRecovery('new-good-password'),/invalid or expired/);assert.equal(db.hasPasswordRecovery(),false);
+});

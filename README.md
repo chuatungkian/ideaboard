@@ -296,3 +296,8 @@ Replaced the large welcome hero with a slim slogan and two equal-sized Create bo
 
 ### v1.4.4 — Popup control polish
 Horizontal template category and preview scrollers reserve space for overlay scrollbars so the scrollbar stays below buttons/cards. The personal dashboard uses equal-sized primary action tiles (two columns on phones, four on wider screens), and consistent controls within widgets. No backend changes.
+
+### v1.4.5 — Password recovery and expanded toolbar
+- Cloud sign-in now offers **Forgot password?**. Request a reset email, open the recovery link, choose and confirm a new password, then sign in normally. Recovery credentials are removed from the URL and kept only in memory, separate from the workspace session. The Supabase email provider and allowed redirect must be configured for actual mail delivery.
+- Expanded board actions use equal-width buttons within groups and full-width two-column rows on narrow viewports. Search, filters, and collapse remain available, and compact mode is unchanged.
+- No database migration is required. Auth recovery and responsive layout have automated tests; actual email delivery requires a real mailbox test.
