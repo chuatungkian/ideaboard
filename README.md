@@ -258,3 +258,6 @@ Connected knowledge links now show inline, clickable previews of accessible post
 
 ### v1.2.4: In-place linked post peek
 Click a linked post card or named connection chip to open a larger read-only view on the same board. The sticky Back to original post control restores the source post's focused view; Open on its board is available for full editing and interaction. Connection chips show up to three accessible destination titles with ellipsis and full accessible labels. The separate Manage connections control opens the full list. Supabase permissions remain unchanged.
+
+### v1.2.5: In-place board previews and compact interactions
+Linked board chips and preview cards open a large, read-only viewer over the current board, retaining all accessible non-archived posts and the board layout (including table, map and isolated whiteboard/mind-map views). The Back to original post action stays in the header. Live mirror content and document titles are shown where available; use Open full board for editing, collaboration and document access. Existing enhanced interactions are now grouped into one icon button in the standard post footer, with the reaction/rank/rating summary and bookmark indicator; legacy likes and comments remain independent.

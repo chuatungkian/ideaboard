@@ -23,6 +23,7 @@ const shapes={
  close:'<path d="m6 6 12 12M18 6 6 18"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
  more:'<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>',
+ smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14c1.6 2.4 6.4 2.4 8 0M9 9h.01M15 9h.01" stroke-width="2"/>',
  heart:'<path d="M12 20 4.6 12.7C-.2 7.8 6.4 2.1 12 7c5.6-4.9 12.2.8 7.4 5.7z"/>',
  comment:'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',
  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/>',
