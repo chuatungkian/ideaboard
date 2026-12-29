@@ -62,8 +62,8 @@ export function mountAI(root,ctx){
  function studio(s){
   const profileKeys=Object.keys(s.profiles).filter(k=>providers[k]);if(!profileKeys.length){shell.append(el('p','Save your own provider and model to begin.'),button('Configure provider',()=>{tab='settings';render()},'primary'));return}
   const panel=el('div','','ai-stack'),picker=select(profileKeys.map(k=>[k,providers[k].label+' · '+s.profiles[k].model]),profileKeys.includes(s.active)?s.active:profileKeys[0]);
-  const task=select(Object.entries(tasks).map(([k,v])=>[k,v[0]]),ctx.board?'summary':'board');
-  const request=textarea('',4),source=select([['','All approved visible posts'],...ctx.posts.map((p,i)=>[p.id,'Response '+(i+1)+' · '+String(p.title||'Untitled').slice(0,70)])],'');
+  const task=select(Object.entries(tasks).map(([k,v])=>[k,v[0]]),ctx.initialInstructions?'summary':ctx.board?'summary':'board');
+  const request=textarea(ctx.initialInstructions||'',4),source=select([['','All approved visible posts'],...ctx.posts.map((p,i)=>[p.id,'Response '+(i+1)+' · '+String(p.title||'Untitled').slice(0,70)])],'');
   const multi=el('select');multi.multiple=true;multi.size=4;for(const b of ctx.multiBoards||[]){const o=el('option',b.title);o.value=b.id;multi.append(o)}const multiLabel=labelled('Additional AI-enabled boards (select multiple)',multi);
   const include=check('Include de-identified approved board responses'),ack=check('I reviewed this exact preview and approve sending it to the selected provider.');const review=textarea('',8);review.readOnly=false;review.spellcheck=false;
   const previewInfo=el('p','','ai-note'),output=textarea('',10),results=el('div','','ai-results'),run=button('Send to selected provider',()=>safe(send),'primary'),cancel=button('Cancel request',()=>controller?.abort());cancel.disabled=true;

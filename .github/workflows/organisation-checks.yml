@@ -31,5 +31,6 @@ jobs:
           node tests/knowledge-ux-browser-smoke.cjs
           node tests/board-peek-browser-smoke.cjs
           node tests/phase16-browser-smoke.cjs
+          node tests/phase17-browser-smoke.cjs
           node tests/ai-browser-smoke.cjs
           node tests/local-transfer-browser-smoke.cjs
