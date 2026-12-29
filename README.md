@@ -240,3 +240,8 @@ The original board layouts, collaboration, and BYOK AI features remain available
 - Mobile quick action bar and responsive sections, keyboard focus visibility, reduced-motion support, existing font sizing, themes and colour settings.
 
 Tests: `npm test`, `npm run check`, desktop/mobile browser smoke `tests/phase14-browser-smoke.cjs` in GitHub Actions. No backend migration required for this UI-only release.
+
+### v1.2.1: Cross-board posts
+From a post's options, choose Link to post, Copy to board, Move to board, Live mirror, Copy post URL or Connection map. Links and maps use Connected knowledge with the selected post focused. Cloud mirrors reference the canonical post (no duplicated content), require read access to both endpoints, and invalidate through destination-scoped Realtime events with a five-second refresh fallback. They appear in the Live mirrored posts section of all board layouts; edits are made at the original post, and removing a mirror does not delete it. Mirrors are limited to 200 visible references per board query and do not support offline cloud viewing. Local mirrors update in the same browser, including other tabs.
+
+Copy creates independent text, formatting, link, location, tags and poll choices; it omits uploaded files, board-specific answers and interaction records. Move keeps the original ID and associated records, requires managers of both boards in the same workspace, a published post, explicit consent, and no board-bound uploaded files. Direct post URLs resolve the stable ID (including after a move); cloud links require existing access; local links require the same browser profile. Apply `supabase/025_cross_board_posts.sql` before deployment.
