@@ -108,7 +108,7 @@ const assert=require('node:assert/strict');
  assert.ok((await seedTile.locator('.tile-post-snippets').textContent()).includes('Start with a question'));
  await page.getByRole('button',{name:'Templates',exact:true}).click();
  await page.getByRole('heading',{name:'Board templates'}).waitFor();
- assert.equal(await page.locator('.template-preview').count(),8);
+ assert.equal(await page.locator('.template-preview').count(),11);
  assert.equal(await page.locator('.template-mini-columns').count(),5);
  assert.equal(await page.locator('.template-mini-canvas').count(),1);
  assert.equal(await page.locator('.template-mini-mindmap').count(),1);

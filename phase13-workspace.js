@@ -2,7 +2,7 @@ import {statuses,statusNames,types,visibleQuestion,cleanAnswers,questionSummary,
 const n=(tag,text='',cls='')=>{const x=document.createElement(tag);x.textContent=text;x.className=cls;return x};
 const input=(value='',type='text')=>{const x=n('input');x.type=type;x.value=value??'';return x};
 const select=(options,value)=>{const x=n('select');for(const [key,label] of options){const o=n('option',label);o.value=key;x.append(o)}if(value!=null)x.value=value;return x};
-const field=(label,el)=>{const x=n('label',label);x.append(el);return x};
+const field=(label,el)=>{const x=n('label',label);if(['INPUT','SELECT','TEXTAREA'].includes(el.tagName)&&!el.hasAttribute('aria-label'))el.setAttribute('aria-label',label);x.append(el);return x};
 const area=value=>{const x=n('textarea',value||'');x.rows=3;return x};
 const enc=encodeURIComponent;
 export function createPhase13(c){
