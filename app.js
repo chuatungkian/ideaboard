@@ -1,4 +1,4 @@
-import {createPhase17,recordLocalVersion} from './phase17.js?v=1.4.0';
+import {createPhase17,recordLocalVersion} from './phase17.js?v=1.4.0.1';
 import {densities,densityDescriptions,readDensity,writeDensity,needsExcerpt} from './phase16-model.js?v=1.3.0';
 import {linkedPostPreviews,previewText,connectionTitle} from './post-preview.js?v=1.2.4';
 import {knowledgeCounts} from './connected-knowledge.js?v=1.2.2';
