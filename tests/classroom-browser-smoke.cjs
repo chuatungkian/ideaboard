@@ -53,7 +53,7 @@ const fs=require('node:fs/promises');
   await post.locator('[data-act="react"]').click();assert.match(await post.locator('[data-act="react"]').innerText(),/1/);
   await post.locator('[data-act="comment"]').click();await modal.getByRole('textbox',{name:'Name',exact:true}).fill('QA commenter');
   await modal.getByRole('textbox',{name:'Comment',exact:true}).fill('Helpful idea');await modal.getByRole('button',{name:'Submit',exact:true}).click();
-  await post.getByText('Helpful idea',{exact:false}).waitFor();
+  await post.locator('[data-act="comment"]').click();await modal.getByText('Helpful idea',{exact:false}).waitFor();await modal.locator('[data-act=close]').click();
   // Search and advanced filters operate on full content and author.
   await page.getByRole('textbox',{name:'Search posts'}).fill('Science');
   assert.equal(await page.locator('.post').count(),1);

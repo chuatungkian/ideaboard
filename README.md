@@ -261,3 +261,13 @@ Click a linked post card or named connection chip to open a larger read-only vie
 
 ### v1.2.5: In-place board previews and compact interactions
 Linked board chips and preview cards open a large, read-only viewer over the current board, retaining all accessible non-archived posts and the board layout (including table, map and isolated whiteboard/mind-map views). The Back to original post action stays in the header. Live mirror content and document titles are shown where available; use Open full board for editing, collaboration and document access. Existing enhanced interactions are now grouped into one icon button in the standard post footer, with the reaction/rank/rating summary and bookmark indicator; legacy likes and comments remain independent.
+
+### v1.3.0: Phase 16 — content-first post cards
+
+- 16A: single-line post metadata and grouped selection, drag, edit, focus and options controls.
+- 16B: named linked items with expandable preview cards; full previews in post focus. Existing in-place linked-board/post navigation remains unchanged.
+- 16C: unified compact footer for legacy likes, comment counts and enhanced reactions, rating, ranking, bookmarking and following.
+- 16D: dedicated threaded comments panel; read access follows the post, while commenting/replying requires write permission.
+- 16E: grouped post actions for editing, connections, review, feedback/rubric and management. Existing role checks and backend authorization remain.
+- 16F: per-account/workspace local compact, comfortable and expanded density controls (Tools → Post display); Read more opens full post focus.
+- No new database objects or migrations: existing comment, post, reaction, feedback and connection APIs are reused. BYOK integration is unchanged.
