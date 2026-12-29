@@ -290,3 +290,6 @@ Linked board chips and preview cards open a large, read-only viewer over the cur
 
 ### v1.4.2 — Dashboard tile consistency
 The four quick actions now share equal dimensions and wrap into a responsive grid. Board thumbnails, two-line title/description slots and card heights are consistent across the grid; list mode stays unchanged. The hero copy, artwork, navigation and onboarding remain available for a separate compact-header redesign.
+
+### v1.4.3 — Compact workspace homepage
+Replaced the large welcome hero with a slim slogan and two equal-sized Create board / Templates actions. Join remains in the global header; Recent is in workspace navigation; getting-started instructions remain in About. On phones the dashboard uses a fixed five-item dock (Boards, Recent, Favourites, Dashboard, More); More opens the remaining workspace, archive, discovery, recovery, and AI tools. The desktop collapsible sidebar and board-level navigation are unchanged. No schema or AI changes.

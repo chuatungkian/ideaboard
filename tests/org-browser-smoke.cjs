@@ -11,6 +11,7 @@ const assert=require('node:assert/strict');
  const previewPng=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGP438AARAwQCgAt7gX9iz9uhAAAAABJRU5ErkJggg==','base64'),previewVideo=Buffer.from('GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAPtEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEjTbuMU6uEHFO7a1OsggPX7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjEuNy4xMDNXQYxMYXZmNjEuNy4xMDNEiYhAj0AAAAAAABZUrmvIrgEAAAAAAAA/14EBc8WIdj7p8b9SQv6cgQAitZyDdW5kiIEAhoVWX1ZQOYOBASPjg4QCYloA4JCwgSC6gRiagQJVsIRVuYEBElTDZ0B/c3OfY8CAZ8iZRaOHRU5DT0RFUkSHjExhdmY2MS43LjEwM3Nz2mPAi2PFiHY+6fG/UkL+Z8ilRaOHRU5DT0RFUkSHmExhdmM2MS4xOS4xMDEgbGlidnB4LXZwOWfIoUWjiERVUkFUSU9ORIeTMDA6MDA6MDEuMDAwMDAwMDAwAB9DtnVCKeeBAKOsgQAAgIJJg0IAAfABdgA4JBwYSgAAMGAAABDf//bVh/////4E3P////+DMACjk4EAKACGAECSnABQAAADIAAAQ0Cjk4EAUACGAECSnABO4AADIAAAQ0Cjk4EAeACGAECSnABQAAADIAAAQ0Cjk4EAoACGAECSnABNQAADIAAAQ0Cjk4EAyACGAECSnABQAAADIAAAQ0Cjk4EA8ACGAECSnABO4AADIAAAQ0Cjk4EBGACGAECSnABQAAADIAAAQ0Cjk4EBQACGAECSnABKIAADIAAAQ0Cjk4EBaACGAECSnABQAAADIAAAQ0Cjk4EBkACGAMCSnABKIAADIAAAQ0Cjk4EBuACGAECSnABQAAADIAAAQ0Cjk4EB4ACGAECSnABNQAADIAAAQ0Cjk4ECCACGAECSnABQAAADIAAAQ0Cjk4ECMACGAECSnABO4AADIAAAQ0Cjk4ECWACGAECSnABQAAADIAAAQ0Cjk4ECgACGAECSnABKIAADIAAAQ0Cjk4ECqACGAECSnABQAAADIAAAQ0Cjk4EC0ACGAECSnABO4AADIAAAQ0Cjk4EC+ACGAECSnABQAAADIAAAQ0Cjk4EDIACGAMCSnABKIAADIAAAQ0Cjk4EDSACGAECSnABQAAADIAAAQ0Cjk4EDcACGAECSnABO4AADIAAAQ0Cjk4EDmACGAECSnABQAAADIAAAQ0Cjk4EDwACGAECSnABKIAADIAAAQ0AcU7trkbuPs4EAt4r3gQHxggGo8IED','base64');
  await ctx.route('**/storage/v1/object/sign/ideaboard-media/**',async route=>{const req=route.request(),url=new URL(req.url());if(req.method()==='POST')return route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({signedURL:url.pathname.replace('/storage/v1','')+'?token=qa'})});const video=url.pathname.endsWith('.webm');return route.fulfill({status:200,contentType:video?'video/webm':'image/png',body:video?previewVideo:previewPng,headers:{'access-control-allow-origin':'*'}})});
  const page=await ctx.newPage(),errors=[];page.setDefaultTimeout(12000);const settled=()=>page.waitForFunction(()=>document.querySelector('#org-root')?.getAttribute('aria-busy')!=='true');page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:8765/');
+ if(viewport.width>700){
  await page.getByRole('button',{name:'Organisations',exact:true}).waitFor();
  assert.equal(await page.getByText('Personal board',{exact:true}).count(),1);
  assert.equal(await page.getByText('Institutional board',{exact:true}).count(),0);
@@ -25,6 +26,14 @@ const assert=require('node:assert/strict');
  await rail.getByRole('button',{name:'QA School',exact:true}).click();
  await page.getByText('Institutional board',{exact:true}).waitFor();
  assert.equal(await page.getByText('Personal board',{exact:true}).count(),0);
+
+ }else{
+  await page.getByText('Personal board',{exact:true}).waitFor();
+  const selectWorkspace=async label=>{await page.getByRole('button',{name:'More',exact:true}).click();await page.locator('#modal').getByRole('button',{name:label,exact:true}).click()};
+  await selectWorkspace('QA School');await page.getByText('Institutional board',{exact:true}).waitFor();
+  await selectWorkspace('Personal');await page.getByText('Personal board',{exact:true}).waitFor();
+  await selectWorkspace('QA School');await page.getByText('Institutional board',{exact:true}).waitFor();assert.equal(await page.getByText('Personal board',{exact:true}).count(),0);
+ }
  await page.getByRole('button',{name:'Switch workspace: QA School'}).waitFor();
  await page.getByText('Institutional board',{exact:true}).click();
  const image=page.locator('.post-media img');await image.locator('..').scrollIntoViewIfNeeded();await page.waitForFunction(()=>document.querySelector('.post-media img')?.naturalWidth===2);

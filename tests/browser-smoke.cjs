@@ -42,13 +42,15 @@ const assert=require('node:assert/strict');
  await page.getByRole('button',{name:'Sign in',exact:true}).click();
  await page.getByRole('heading',{name:'Cloud sign in'}).waitFor();
  await page.getByRole('button',{name:'✕'}).click();
+ const rail=page.locator(width>700?'#workspace-sidebar-content':'.workspace-dock');
+ if(width>700){
  const before=await page.locator('main').boundingBox();
  const collapse=page.getByRole('button',{name:'Collapse sidebar',exact:true});
  await collapse.click();
  assert.equal(await page.locator('#workspace-sidebar-content').isVisible(),true);
  assert.equal(await page.locator('#workspace-sidebar-content .sidebar-link-label').first().isVisible(),false);
  assert.equal(await page.getByRole('button',{name:'Expand sidebar',exact:true}).getAttribute('aria-expanded'),'false');
- const rail=page.locator('#workspace-sidebar-content');
+
  for(const label of ['All boards','Recent boards','Favourites','Archived','Setup & roadmap','AI studio']){
   const icon=rail.getByRole('button',{name:label,exact:true});
   assert.equal(await icon.getAttribute('title'),label);
@@ -76,9 +78,34 @@ const assert=require('node:assert/strict');
  assert.equal(await page.locator('#workspace-sidebar-content .sidebar-link-label').first().isVisible(),true);
  await page.getByRole('button',{name:'Collapse sidebar',exact:true}).waitFor();
  assert.equal(await page.locator('#workspace-sidebar').isVisible(),true);
- const heroGap=await page.locator('.hero-actions').evaluate(el=>parseFloat(getComputedStyle(el).gap));
+
+ }else{
+  assert.equal(await page.locator('#workspace-sidebar').isVisible(),false);
+  assert.equal(await rail.getByRole('button').count(),5);
+  const dock=await rail.boundingBox();assert.ok(Math.abs(dock.y+dock.height-height)<=2,'mobile dock anchored at bottom');
+  assert.ok(await rail.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'mobile dock must not scroll horizontally');
+  for(const label of ['Recent boards','Favourites','All boards']){
+   await rail.getByRole('button',{name:label,exact:true}).click();
+   await page.getByRole('heading',{name:label,exact:true}).waitFor();
+   assert.equal(await rail.getByRole('button',{name:label,exact:true}).getAttribute('aria-current'),'page');
+  }
+  await rail.getByRole('button',{name:'My dashboard',exact:true}).click();
+  await page.getByRole('heading',{name:'My workspace',exact:true}).waitFor();
+  await page.getByRole('button',{name:'✕'}).click();
+  await rail.getByRole('button',{name:'More',exact:true}).click();
+  await page.getByRole('heading',{name:'More workspace tools'}).waitFor();
+  await page.locator('#modal').getByRole('button',{name:'Archived',exact:true}).click();
+  await page.getByRole('heading',{name:'Archived',exact:true}).waitFor();
+  assert.equal(await page.locator('#modal').isVisible(),false);
+  await rail.getByRole('button',{name:'More',exact:true}).click();
+  await page.locator('#modal').getByRole('button',{name:'Setup & roadmap',exact:true}).click();
+  await page.getByRole('heading',{name:'Release roadmap'}).waitFor();
+  await page.getByRole('button',{name:'✕'}).click();
+  await rail.getByRole('button',{name:'All boards',exact:true}).click();
+ }
+ const heroGap=await page.locator('.workspace-launcher').evaluate(el=>parseFloat(getComputedStyle(el).gap));
  assert.ok(heroGap>=8,'hero actions must have spacing');
- const buttons=await page.locator('.hero-actions button').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom}}));
+ const buttons=await page.locator('.workspace-launcher button').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom}}));
  assert.ok(buttons[1].left-buttons[0].right>=8||buttons[1].top-buttons[0].bottom>=8,'hero buttons must not touch');
  assert.ok(await page.locator('.tiles').evaluate(el=>parseFloat(getComputedStyle(el).gap))>=12,'board tile gap');
  await page.getByRole('button',{name:'Appearance settings'}).click();
@@ -89,8 +116,7 @@ const assert=require('node:assert/strict');
  await page.getByRole('combobox',{name:'Font size'}).selectOption({label:'100%'});
  await page.keyboard.press('Escape');
  assert.equal(await page.locator('#nav-panel-appearance').isVisible(),false);
- await page.getByRole('button',{name:'Collapse sidebar',exact:true}).click();
- await page.getByRole('button',{name:'Expand sidebar',exact:true}).click();
+ if(width>700){await page.getByRole('button',{name:'Collapse sidebar',exact:true}).click();await page.getByRole('button',{name:'Expand sidebar',exact:true}).click();}
  console.log('PASS',name,'compact header, join/account dialogs, appearance menu, sidebar rail and persisted preference, dashboard scaling');
  await page.getByRole('button',{name:'Open Team brainstorming',exact:true}).click();
  await page.getByRole('button',{name:'ideasBoard home'}).click();
@@ -102,7 +128,7 @@ const assert=require('node:assert/strict');
  await rail.getByRole('button',{name:'Recent boards',exact:true}).click();
  assert.deepEqual(await page.locator('.tile h3').allTextContents(),['Learning reflections','Team brainstorming']);
  await rail.getByRole('button',{name:'All boards',exact:true}).click();
- if(width<=700){const dock=await page.locator('#workspace-sidebar').boundingBox();assert.ok(Math.abs(dock.y+dock.height-height)<=2,'expanded dock anchored at bottom');}
+ if(width<=700){const dock=await rail.boundingBox();assert.ok(Math.abs(dock.y+dock.height-height)<=2,'dock anchored at bottom');}
  const seedTile=page.locator('.tile').filter({has:page.getByRole('heading',{name:'Team brainstorming',exact:true})});
  assert.equal(await seedTile.locator('.tile-post-snippet').count(),2);
  assert.ok((await seedTile.locator('.tile-post-snippets').textContent()).includes('Start with a question'));

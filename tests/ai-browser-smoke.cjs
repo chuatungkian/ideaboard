@@ -16,6 +16,7 @@ const assert=require('node:assert/strict');
   });
   await page.goto('http://127.0.0.1:8765/');
   if(await page.locator('.board-menu').count())await page.locator('.board-menu summary').filter({hasText:'Tools'}).click();
+  if(name==='mobile')await page.getByRole('button',{name:'More',exact:true}).click();
   await page.getByRole('button',{name:'AI studio',exact:true}).click();
   const d=page.getByRole('dialog');
   await d.getByLabel('Vault passphrase (10+ characters)').fill('qa-passphrase-only');
