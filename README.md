@@ -255,3 +255,6 @@ Copy creates independent text, formatting, link, location, tags and poll choices
 
 ### v1.2.3: Linked previews and post focus
 Connected knowledge links now show inline, clickable previews of accessible posts and boards (up to three per post), including board layout, description and up to two recent published post snippets where available. Incoming post backlinks are included. Cloud previews use the existing row-level security checks and refresh periodically; no new database migration is required. Double-click a post or use its expand icon to open a centred, larger card over the dimmed board. Close with Escape, the close button, or a click outside the card. Editing and link actions remain available.
+
+### v1.2.4: In-place linked post peek
+Click a linked post card or named connection chip to open a larger read-only view on the same board. The sticky Back to original post control restores the source post's focused view; Open on its board is available for full editing and interaction. Connection chips show up to three accessible destination titles with ellipsis and full accessible labels. The separate Manage connections control opens the full list. Supabase permissions remain unchanged.
