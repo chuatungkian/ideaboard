@@ -1,5 +1,5 @@
 import {decorateButton} from './icons.js?v=0.6.6';
-import {providers,tasks,endpoint,validateProfile,generate,listModels,boardContext,promptFor,parseDraft,wordCloud} from './ai-core.js?v=1.6.0';
+import {providers,tasks,endpoint,validateProfile,generate,listModels,boardContext,promptFor,parseDraft,wordCloud} from './ai-core.js?v=1.7.0';
 import {createVault} from './ai-vault.js?v=0.6.3';
 const el=(tag,text='',cls='')=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(text,fn,cls='')=>{const n=el('button',text,cls);n.type='button';decorateButton(n,text,({'Configure provider':'settings','Export audit JSON':'export','Cancel request':'close','Save settings':'check','Send to selected provider':'spark'})[text]);n.addEventListener('click',fn);return n};

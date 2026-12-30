@@ -1,4 +1,4 @@
-import {viewKinds,viewLabels,taskStates,cleanView,viewPosts,groupPosts,taskInfo,dateOnly,addDays,today,cleanRule,triggers,actions,applyRules,weightedMatrix,impactQuadrant,riskRating,pestle,delphiSummary,criticalPath,workload} from './phase19-model.js?v=1.6.0';
+import {viewKinds,viewLabels,taskStates,cleanView,viewPosts,groupPosts,taskInfo,dateOnly,addDays,today,cleanRule,triggers,actions,applyRules,weightedMatrix,impactQuadrant,riskRating,pestle,delphiSummary,criticalPath,workload} from './phase19-model.js?v=1.7.0';
 import {statusNames,projectProgress} from './phase13-model.js?v=1.1.0';
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const btn=(label,act,id='',extra='')=>'<button type="button" data-act="p19-'+act+'" data-id="'+e(id)+'" '+extra+'>'+e(label)+'</button>';
