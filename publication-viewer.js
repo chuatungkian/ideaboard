@@ -26,16 +26,22 @@ async function read() {
 
 function unavailable(message) {
   previous = null;
+  document.title = 'ideas publication';
   root.replaceChildren();
   const title = document.createElement('h1');
   title.textContent = message;
   const text = document.createElement('p');
-  text.textContent = 'If this is a live view, sign in to ideas with an account that can access its board, then reload this page.';
+  const signIn = validLink(id) && !user();
+  text.textContent = signIn ?
+    'If this is a live view, sign in with an account that can access its board.' :
+    'Ask the publication owner to confirm that this link is active and your account has access.';
   const link = document.createElement('a');
-  link.href = './';
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  link.textContent = 'Open ideas';
+  link.href = signIn ? './?viewPublication=' + encodeURIComponent(id) : './';
+  if (params.has('embed')) {
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+  }
+  link.textContent = signIn ? 'Sign in to ideas' : 'Open ideas';
   root.append(title, text, link);
 }
 

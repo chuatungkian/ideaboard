@@ -76,6 +76,10 @@ async function run(browser,width) {
     })),owner);
     await routeCloud(context,rows);
     await routeCloud(external,rows);
+    await external.route('**/auth/v1/token?grant_type=password', route => route.fulfill({
+      status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},
+      body:JSON.stringify({access_token:'qa-owner',refresh_token:'qa-refresh',expires_in:7200,user:{id:owner,is_anonymous:false}})
+    }));
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -164,10 +168,13 @@ async function run(browser,width) {
     const liveLink = await modal.getByLabel('Publication link').inputValue();
     await viewer.goto(liveLink);
     await viewer.getByRole('heading',{name:'Publication unavailable'}).waitFor();
-    const signedViewer = await context.newPage();
-    await signedViewer.goto(liveLink);
-    await signedViewer.getByText('Edited after the snapshot',{exact:true}).waitFor();
-    await signedViewer.close();
+    await viewer.getByRole('link',{name:'Sign in to ideas',exact:true}).click();
+    await viewer.getByRole('heading',{name:'Cloud sign in'}).waitFor();
+    await viewer.locator('input[name=email]').fill('test@example.invalid');
+    await viewer.locator('input[name=password]').fill('browser-fixture-only');
+    await viewer.getByRole('button',{name:'Continue',exact:true}).click();
+    await viewer.getByText('Edited after the snapshot',{exact:true}).waitFor();
+    assert.equal(viewer.url(),liveLink);
 
     await press('Publishing Studio');
     page.once('dialog',dialog => dialog.accept());
