@@ -2,7 +2,7 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
 (async()=>{const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true,args:['--no-sandbox']});try{for(const width of [320,390,768,1440]){
  const ctx=await browser.newContext({viewport:{width,height:850},isMobile:width<600,hasTouch:width<600}),page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:8765/');await page.getByRole('heading',{name:'Your ideas visible'}).waitFor();
- const modal=page.locator('#modal'),close=()=>modal.locator('[data-act=close]').click();
+ const modal=page.locator('#modal'),close=()=>modal.locator('.modalhead [data-act=close]').click();
  const board=page.locator('.tile').filter({has:page.getByRole('button',{name:'Open Learning reflections',exact:true})});
  await board.getByRole('button',{name:'Pin board',exact:true}).click();
  assert.match(await page.locator('.tile').first().innerText(),/Learning reflections/);
