@@ -34,38 +34,52 @@ body{background-image:var(--ib-pattern);background-size:var(--ib-pattern-size)}
 /* Glass mode uses mostly opaque surfaces, never translucent post text or controls.
    Blur is confined to a pseudo-element and modal backdrop: no new containing block
    for fixed-position menus, popups or whiteboard tools. */
-:root:is([data-background-style=glass],[data-background-style=hybrid]):not([data-high-contrast=true]){
+:root:is([data-background-style=glass],[data-background-style=hybrid],[data-background-style=artisan]):not([data-high-contrast=true]){
  --ib-glass-surface:color-mix(in srgb,var(--surface) 88%,transparent);
  --ib-glass-solid:color-mix(in srgb,var(--surface) 94%,var(--page));
  --ib-glass-border:color-mix(in srgb,var(--border) 75%,var(--surface));
 }
-:root:is([data-background-style=glass],[data-background-style=hybrid]):not([data-high-contrast=true]) :is(.compact-header,.board-chrome){
+:root:is([data-background-style=glass],[data-background-style=hybrid],[data-background-style=artisan]):not([data-high-contrast=true]) :is(.compact-header,.board-chrome){
  background:var(--ib-glass-surface);
  border-color:var(--ib-glass-border);
 }
-:root:is([data-background-style=glass],[data-background-style=hybrid]):not([data-high-contrast=true]) .compact-header::before{
+:root:is([data-background-style=glass],[data-background-style=hybrid],[data-background-style=artisan]):not([data-high-contrast=true]) .compact-header::before{
  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
 }
-:root:is([data-background-style=glass],[data-background-style=hybrid]):not([data-high-contrast=true]) :is(.board-navigation,.boardhead,.board-toolbar,.nav-panel,#modal){
+:root:is([data-background-style=glass],[data-background-style=hybrid],[data-background-style=artisan]):not([data-high-contrast=true]) :is(.board-navigation,.boardhead,.board-toolbar,.nav-panel,#modal){
  background-color:var(--ib-glass-solid);
  border-color:var(--ib-glass-border);
 }
-:root:is([data-background-style=glass],[data-background-style=hybrid]):not([data-high-contrast=true]) :is(.tile,.workspace-quick,.background-preview i){
+:root:is([data-background-style=glass],[data-background-style=hybrid],[data-background-style=artisan]):not([data-high-contrast=true]) :is(.tile,.workspace-quick,.background-preview i){
  background-color:var(--ib-glass-surface);
  border-color:var(--ib-glass-border);
 }
-:root:is([data-background-style=glass],[data-background-style=hybrid]):not([data-high-contrast=true]) #workspace-sidebar{
+:root:is([data-background-style=glass],[data-background-style=hybrid],[data-background-style=artisan]):not([data-high-contrast=true]) #workspace-sidebar{
  background-image:linear-gradient(145deg,color-mix(in srgb,var(--studio-sidebar) 88%,var(--studio-sidebar-active)),var(--studio-sidebar) 60%);
 }
-:root:is([data-background-style=glass],[data-background-style=hybrid]):not([data-high-contrast=true]) #modal::backdrop{
+:root:is([data-background-style=glass],[data-background-style=hybrid],[data-background-style=artisan]):not([data-high-contrast=true]) #modal::backdrop{
  background:#10131e72;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
 }
+/* Tapered, hand-painted vector compositions are generated locally. Keep a
+   viewport-sized composition rather than stretching artwork across long boards. */
+:root:is([data-background-style=artisan],[data-background-style=silk],[data-background-style=watercolour],[data-background-style=calligraphy],[data-background-style=marble],[data-background-style=abstract]){
+ --ib-pattern:var(--ib-artwork,none);
+ --ib-pattern-size:100% max(680px,100dvh);
+}
+:root:is([data-background-style=artisan],[data-background-style=silk],[data-background-style=watercolour],[data-background-style=calligraphy],[data-background-style=marble],[data-background-style=abstract]) .background-preview{
+ height:112px;background-size:100% 100%;background-repeat:no-repeat;
+}
+:root:is([data-background-style=artisan],[data-background-style=silk],[data-background-style=watercolour],[data-background-style=calligraphy],[data-background-style=marble],[data-background-style=abstract]) .background-preview i{display:none}
+.artwork-controls{display:grid;gap:10px;min-width:0;border-top:1px solid var(--border);padding-top:10px}
+.artwork-controls[hidden]{display:none!important}
+.art-regenerate{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;width:100%;white-space:normal;overflow-wrap:anywhere}
+.art-regenerate svg{flex:none;width:18px;height:18px}
 :root[data-high-contrast=true]{--ib-pattern:none;--ib-pattern-size:auto}
 @media(max-width:700px){
  .nav-appearance .nav-panel{width:auto}
  /* Reduce the expensive backdrop effect on mobile devices. */
- :root:is([data-background-style=glass],[data-background-style=hybrid]) .compact-header::before{backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+ :root:is([data-background-style=glass],[data-background-style=hybrid],[data-background-style=artisan]) .compact-header::before{backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 }
 @media print{
  body,.boardcontent,.linked-board-body{background-image:none!important}

@@ -306,3 +306,8 @@ Horizontal template category and preview scrollers reserve space for overlay scr
 - Hybrid glass and contour lines is the default (20% intensity). In the top-right gear, select any of six styles: Plain, Architectural lines, Frosted glass, Contour lines, Connected ideas, or Hybrid glass and contours. Adjust the live intensity slider from 0–100%.
 - Preferences are stored in this browser alongside the colour scheme, dark mode and font scaling. Existing preferences are preserved, and custom board colours and gradient settings remain intact, including linked-board previews.
 - Static CSS gradients and light glass treatments are used rather than downloaded artwork. High-contrast mode suppresses decorative patterns, while print removes background decoration. Cards, editors, and visual/map workspaces retain their legibility and controls.
+
+### v1.4.7 — Artisan Glass
+- New default Artisan Glass at 20% intensity; five other artistic styles: Ethereal Silk, Abstract Watercolour, Contemporary Calligraphy, Fluid Marble and Modern Abstract Painting. All six classic styles are still selectable.
+- The artwork is generated from seeded vector curves, naturally tapered, variable-width strokes and translucent gradient washes. No remote artwork or animation loop is used. Pick Ocean, Lavender, Jade, Rose, Champagne or Monochrome; adjust intensity and stroke weight separately; regenerate the composition to choose another variation.
+- Appearance settings and the composition seed are stored locally. A previously saved classic background remains selected until the user switches to an artistic style; unset preferences default to Artisan Glass. Custom board gradients, high contrast, dark mode and printing remain supported.

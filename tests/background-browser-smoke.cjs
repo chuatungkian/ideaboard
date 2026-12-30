@@ -3,11 +3,26 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
  for(const width of [320,390,768,1440]){
   const ctx=await browser.newContext({viewport:{width,height:850},hasTouch:width<600,isMobile:width<600,colorScheme:'light'}),page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:8765/');await page.getByRole('heading',{name:'Your ideas visible'}).waitFor();
-  const root=page.locator('html');assert.equal(await root.getAttribute('data-background-style'),'hybrid');
+  const root=page.locator('html');assert.equal(await root.getAttribute('data-background-style'),'artisan');
   const gear=page.getByRole('button',{name:'Appearance settings',exact:true});
   const select=page.getByLabel('Background style',{exact:true}),slider=page.getByLabel('Pattern intensity',{exact:true});
-  await gear.click();await select.waitFor();assert.equal(await select.inputValue(),'hybrid');assert.equal(await slider.inputValue(),'20');
+  await gear.click();await select.waitFor();assert.equal(await select.inputValue(),'artisan');assert.equal(await slider.inputValue(),'20');
   const getPattern=()=>page.evaluate(()=>getComputedStyle(document.body).backgroundImage);
+  const gallery=new Set(),palette=page.getByLabel('Colour palette',{exact:true}),weight=page.getByLabel('Stroke weight',{exact:true});
+  for(const style of ['artisan','silk','watercolour','calligraphy','marble','abstract']){
+   await select.selectOption(style);await palette.waitFor();const pattern=await getPattern();assert.match(pattern,/data:image\/svg\+xml/);gallery.add(pattern);
+  }
+  assert.equal(gallery.size,6);await select.selectOption('artisan');const original=await getPattern();
+  await palette.selectOption('rose');assert.notEqual(await getPattern(),original);const pink=await getPattern();
+  await weight.focus();await weight.press('End');assert.equal(await weight.inputValue(),'100');assert.notEqual(await getPattern(),pink);
+  await weight.press('Home');assert.equal(await weight.inputValue(),'0');const delicate=await getPattern();
+  await page.getByRole('button',{name:'Regenerate artwork',exact:true}).click();const generated=await getPattern();assert.notEqual(generated,delicate);assert.ok(await palette.isVisible());
+  const prefs=await page.evaluate(()=>JSON.parse(localStorage.getItem('ideaboard-appearance-v1')));assert.equal(prefs.artPalette,'rose');assert.equal(prefs.strokeWeight,0);
+  // Validate the generated vector resource actually decodes in the browser.
+  const decoded=await page.evaluate(async()=>{const v=getComputedStyle(document.body).backgroundImage;const src=v.match(/^url\(["']?(.*?)["']?\)$/)?.[1];if(!src)return false;const img=new Image();img.src=src;try{await img.decode();return img.naturalWidth>0&&img.naturalHeight>0}catch{return false}});assert.ok(decoded,'vector artwork must decode');
+  await page.reload();await gear.waitFor();assert.equal(await getPattern(),generated);await gear.click();assert.equal(await palette.inputValue(),'rose');assert.equal(await weight.inputValue(),'0');
+  await slider.focus();await slider.press('Home');assert.equal(await getPattern(),'none');await slider.press('End');assert.match(await getPattern(),/data:image\/svg\+xml/);
+  await slider.press('Home');for(let i=0;i<20;i++)await slider.press('ArrowRight');
   const patterns=new Set();
   for(const style of ['plain','architectural','glass','contour','connected','hybrid']){
    await select.selectOption(style);assert.equal(await root.getAttribute('data-background-style'),style);
@@ -15,7 +30,7 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
    if(style==='plain'){assert.equal(pattern,'none');assert.ok(await slider.isDisabled());}else{assert.notEqual(pattern,'none');assert.ok(await slider.isEnabled());}
    assert.equal(await page.locator('.background-preview').evaluate(x=>getComputedStyle(x).backgroundImage),pattern);
   }
-  assert.equal(patterns.size,6);
+  assert.equal(patterns.size,6);assert.ok(await palette.isHidden());
   await slider.focus();await slider.press('End');assert.equal(await slider.inputValue(),'100');assert.equal(await page.locator('#pattern-intensity-value').innerText(),'100%');assert.equal(await root.evaluate(el=>el.style.getPropertyValue('--ib-pattern-strength')),'45%');
   await slider.press('Home');assert.equal(await slider.inputValue(),'0');assert.equal(await root.evaluate(el=>el.style.getPropertyValue('--ib-pattern-strength')),'0%');await slider.press('ArrowRight');assert.equal(await slider.inputValue(),'1');
   await select.selectOption('contour');await page.getByLabel('Colour scheme',{exact:true}).selectOption('maroon');
@@ -31,8 +46,8 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
   const bg=await canvas.evaluate(el=>({image:getComputedStyle(el).backgroundImage,base:getComputedStyle(el).backgroundColor,gradient:el.style.getPropertyValue('--ib-board-gradient')}));
   assert.match(bg.image,/repeating-radial-gradient/);assert.match(bg.image,/linear-gradient/);assert.match(bg.gradient,/#e0f5e0/);
   await gear.click();await select.selectOption('plain');const plain=await canvas.evaluate(el=>({image:getComputedStyle(el).backgroundImage,base:getComputedStyle(el).backgroundColor}));assert.equal(plain.base,bg.base);assert.match(plain.image,/linear-gradient/);assert.doesNotMatch(plain.image,/repeating-radial-gradient/);
-  await select.selectOption('hybrid');await page.getByRole('button',{name:'Accessibility settings',exact:true}).click();const modal=page.locator('#modal');await modal.getByLabel('High contrast',{exact:true}).check();await modal.locator('button[type=submit]').click();await modal.waitFor({state:'hidden'});assert.equal(await root.getAttribute('data-high-contrast'),'true');assert.equal(await getPattern(),'none');
-  const canvasHC=await canvas.evaluate(el=>getComputedStyle(el).backgroundImage);assert.doesNotMatch(canvasHC,/repeating-radial-gradient/);assert.match(canvasHC,/linear-gradient/);
+  await select.selectOption('artisan');assert.match(await canvas.evaluate(el=>getComputedStyle(el).backgroundImage),/data:image\/svg\+xml/);await page.getByRole('button',{name:'Accessibility settings',exact:true}).click();const modal=page.locator('#modal');await modal.getByLabel('High contrast',{exact:true}).check();await modal.locator('button[type=submit]').click();await modal.waitFor({state:'hidden'});assert.equal(await root.getAttribute('data-high-contrast'),'true');assert.equal(await getPattern(),'none');
+  const canvasHC=await canvas.evaluate(el=>getComputedStyle(el).backgroundImage);assert.doesNotMatch(canvasHC,/data:image\/svg\+xml|repeating-radial-gradient/);assert.match(canvasHC,/linear-gradient/);
   await page.getByRole('button',{name:'+ New post',exact:true}).click();await page.getByRole('heading',{name:'New submission',exact:true}).waitFor();await modal.locator('[data-act=close]').click();
   assert.deepEqual(errors,[]);await ctx.close();console.log('PASS background preferences, board gradient, 150% scale and high contrast '+width+'px');
  }
