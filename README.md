@@ -1,4 +1,4 @@
-# ideas v1.4.8
+# ideas v1.5.0
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -316,3 +316,7 @@ Horizontal template category and preview scrollers reserve space for overlay scr
 - Production site and repository are now https://chuatungkian.github.io/ideas/ and https://github.com/chuatungkian/ideas. Supabase Site URL and exact redirect allowlist include the new URL; prior URLs were removed after verifying the old sites return HTTP 404.
 - Board, post, invitation and QR links use the canonical production base. Legacy app URLs embedded in content are normalised when opened in ideas; old external bookmarks may need manual replacement.
 - Local storage keys, IndexedDB / encryption labels, backup format identifiers, storage buckets, realtime topics and Supabase project reference remain unchanged. No database migration is required. Existing data on the same GitHub Pages origin is preserved; installed PWAs may need reinstalling at the new URL.
+
+### v1.5.0 — Phase 18A–I: board-first UX
+
+Pinned and searchable boards, purpose-filtered interactive template previews, compact workspace modes, richer composer attachment actions, contextual post menus, per-board design studio and presets, grouped invitation tools and read-only participant previews. Existing BYOK and collaboration services are retained. Board design is stored in the existing boards.presentation JSONB; no SQL migration is needed.
