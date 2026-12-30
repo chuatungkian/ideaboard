@@ -1,4 +1,4 @@
-# ideas v1.5.0
+# ideas v1.6.0
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -320,3 +320,7 @@ Horizontal template category and preview scrollers reserve space for overlay scr
 ### v1.5.0 — Phase 18A–I: board-first UX
 
 Pinned and searchable boards, purpose-filtered interactive template previews, compact workspace modes, richer composer attachment actions, contextual post menus, per-board design studio and presets, grouped invitation tools and read-only participant previews. Existing BYOK and collaboration services are retained. Board design is stored in the existing boards.presentation JSONB; no SQL migration is needed.
+
+### v1.6.0 — Phase 19B, 19A, 19C, 19E, 19F
+
+Independent personal/shared views of the same posts (Kanban, calendar, Gantt, table, gallery, grouped mind map); safe event-driven workflows; BYOK analysis presets with locally resolved source references; weighted, impact–effort, SWOT, PESTLE, risk and Delphi analyses and a decision-to-task register; project portfolio, critical dependency path estimate, workload, deadline checks and repeat-task action using the existing project records. Cloud automation uses migration 029. Rules do not bypass moderation, RLS or frozen boards, or automatically move content across different boards. Personal views are browser-local and reminders/recurrence are in-app rather than background email or cron automation.

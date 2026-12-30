@@ -99,12 +99,12 @@ export function redact(value,names=[]){
  return s.replace(/https?:\/\/[^\s]+/gi,'[link]').replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g,'[email]').replace(/\b[STFGM]\d{7}[A-Z]\b/gi,'[identifier]').replace(/\b(?:\+?65[- ]?)?[3689]\d{3}[- ]?\d{4}\b/g,'[number]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi,'[id]');
 }
 export function boardContext(posts,comments=[],selected=''){
- const published=posts.filter(p=>p.status==='approved'&&(!p.publish_at||Date.parse(p.publish_at)<=Date.now()));
+ const published=posts.filter(p=>!p.archived&&p.status==='approved'&&(!p.publish_at||Date.parse(p.publish_at)<=Date.now()));
  const names=published.map(p=>p.author).concat(comments.map(c=>c.author));
  const included=(selected?published.filter(p=>p.id===selected):published).slice(0,60);
  const rows=included.map((p,i)=>({response:'Response '+(i+1),title:redact(p.title,names).slice(0,350),body:redact(p.body,names).slice(0,1500),comments:comments.filter(c=>c.post_id===p.id).slice(0,3).map(c=>redact(c.body,names).slice(0,350))}));
  let text='',count=0;for(const row of rows){const line=JSON.stringify(row)+'\n';if(text.length+line.length>22000)break;text+=line;count++}
- return {text,count,total:selected?included.length:published.length};
+ return {text,count,total:selected?included.length:published.length,refs:included.slice(0,count).map((p,i)=>({id:p.id,board:p.board_id,label:'Response '+(i+1)}))};
 }
 export function promptFor(task,request,context=''){
  const t=tasks[task];if(!t)throw Error('Choose an AI task.');
