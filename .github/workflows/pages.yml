@@ -1,4 +1,4 @@
-name: Publish ideasBoard
+name: Publish ideas
 on:
   push:
     branches: [main]

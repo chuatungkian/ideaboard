@@ -1,4 +1,4 @@
-import {escapeHtml as e,randomDisplayName} from './model.js?v=0.9.0';
+import {escapeHtml as e,randomDisplayName} from './model.js?v=1.4.8';
 export const kinds={assessment:'Assessment',quiz:'Quiz',exit:'Exit ticket',reflection:'Reflection',journal:'Learning journal',self:'Self-assessment',peer:'Peer assessment'};
 const h=(name,label,value='',type='text')=>'<label>'+e(label)+'<input type="'+type+'" name="'+name+'" value="'+e(value)+'"></label>';
 const area=(name,label,value='')=>'<label>'+e(label)+'<textarea name="'+name+'">'+e(value)+'</textarea></label>';

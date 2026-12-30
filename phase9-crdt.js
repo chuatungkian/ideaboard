@@ -1,7 +1,7 @@
-import {mountDocTools} from './phase12-doc.js?v=1.1.0';
+import {mountDocTools} from './phase12-doc.js?v=1.4.8';
 import {icon} from './icons.js?v=0.10.3';
 import {retryDelay} from './phase9h-sync.js?v=0.9.2';
-import {escapeHtml as e} from './model.js?v=0.9.0';
+import {escapeHtml as e} from './model.js?v=1.4.8';
 // Replicated growable array. Insertions are stable IDs ordered by Lamport clock,
 // deletions are tombstones, and replay/arrival order cannot change the result.
 export function mergeText(batches){

@@ -1,8 +1,8 @@
 import {icon} from './icons.js?v=1.2.5';
 import {presenceDelay} from './phase9h-sync.js?v=0.9.2';
 import {classroom,classroomRemaining,sessionTransition,wordCloud,emojiOptions,interactionSummary} from './phase8-model.js?v=0.8.0';
-import {presentationFile} from './phase8-export.js?v=0.8.0';
-import {escapeHtml as e,randomDisplayName} from './model.js?v=0.8.0';
+import {presentationFile} from './phase8-export.js?v=1.4.8';
+import {escapeHtml as e,randomDisplayName} from './model.js?v=1.4.8';
 const button=(label,act,extra='')=>'<button type="button" data-act="p8-'+act+'" '+extra+'>'+e(label)+'</button>';
 const select=(name,label,values,value)=>'<label>'+e(label)+'<select name="'+name+'">'+values.map(([v,t])=>'<option value="'+e(v)+'" '+(String(v)===String(value)?'selected':'')+'>'+e(t)+'</option>').join('')+'</select></label>';
 const input=(name,label,value='',type='text')=>'<label>'+e(label)+'<input name="'+name+'" type="'+type+'" value="'+e(value)+'"></label>';
@@ -80,7 +80,7 @@ export function createPhase8(ctx){
  case'laser':case'annotate':{const c=document.querySelector('#p8-annotation');c.className=act==='laser'?'laser':'drawing';break}
  case'clear':{const c=document.querySelector('#p8-annotation');c.getContext('2d').clearRect(0,0,c.width,c.height);c.className='';document.querySelector('#p8-laser').hidden=true;break}
  case'print':document.body.classList.add('p8-print');try{window.print()}finally{document.body.classList.remove('p8-print')}break;
- case'pptx':ctx.download('ideaboard-presentation.pptx',presentationFile(b.title,posts()),'application/vnd.openxmlformats-officedocument.presentationml.presentation');break;
+ case'pptx':ctx.download('ideas-presentation.pptx',presentationFile(b.title,posts()),'application/vnd.openxmlformats-officedocument.presentationml.presentation');break;
  case'offline':ctx.offlineDialog(b);break;
  case'install':if(installPrompt){await installPrompt.prompt();installPrompt=null}else ctx.toast('Use your browser menu → Install app / Add to Home Screen');break;
  case'notify':if(!('Notification'in window))throw Error('Notifications are not supported');{const result=await Notification.requestPermission();ctx.toast('Notifications: '+result);break}

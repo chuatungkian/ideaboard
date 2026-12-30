@@ -1,4 +1,4 @@
-import {editBatches} from './phase9-crdt.js?v=1.4.0';
+import {editBatches} from './phase9-crdt.js?v=1.4.8';
 import {modes,search,related,topics,graph,ballot,results,snapshot} from './phase17-model.js?v=1.4.0';
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const btn=(label,act,id='',extra='')=>'<button type="button" data-act="p17-'+act+'" data-id="'+e(id)+'" '+extra+'>'+e(label)+'</button>';

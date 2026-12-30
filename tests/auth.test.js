@@ -2,18 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 const values=new Map();
 globalThis.sessionStorage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
-globalThis.location={origin:'https://chuatungkian.github.io',pathname:'/ideasboard/',hash:''};
+globalThis.location={origin:'https://chuatungkian.github.io',pathname:'/ideas/',hash:''};
 const db=await import('../backend.js');
 const loc=hash=>({...location,hash,search:''});
 test('signup sends exact redirect and does not create a session before email confirmation',async()=>{
  let called;globalThis.fetch=async(url,opts)=>{called={url,opts};return {ok:true,json:async()=>({user:{id:'pending'}})}};
  await db.login('qa@example.invalid','mock-password',true);
- assert.equal(new URL(called.url).searchParams.get('redirect_to'),'https://chuatungkian.github.io/ideasboard/');
+ assert.equal(new URL(called.url).searchParams.get('redirect_to'),'https://chuatungkian.github.io/ideas/');
  assert.equal(db.user(),undefined);assert.equal(values.has('ib-session'),false)
 });
 test('callback scrubs the fragment before validating token and establishes confirmed session',async()=>{
  let scrubbed=false;globalThis.fetch=async(url,options)=>{assert.ok(scrubbed);assert.match(url,/\/auth\/v1\/user$/);assert.equal(options.headers.Authorization,'Bearer fake-access');return {ok:true,json:async()=>({id:'confirmed'})}};
- const changed=await db.acceptAuthCallback(loc('#access_token=fake-access&refresh_token=fake-refresh&expires_in=3600&type=signup'),{replaceState(a,b,path){assert.equal(path,'/ideasboard/');scrubbed=true}});
+ const changed=await db.acceptAuthCallback(loc('#access_token=fake-access&refresh_token=fake-refresh&expires_in=3600&type=signup'),{replaceState(a,b,path){assert.equal(path,'/ideas/');scrubbed=true}});
  assert.equal(changed,true);assert.equal(db.user().id,'confirmed');assert.equal(JSON.parse(values.get('ib-session')).refresh_token,'fake-refresh')
 });
 test('logout invalidates local session and requests server revocation',async()=>{
@@ -27,7 +27,7 @@ test('join links are untouched and malformed or error callbacks are scrubbed',as
  assert.equal(count,2);assert.equal(values.has('ib-session'),false)
 });
 test('password reset sends the exact redirect and leaves the workspace session untouched',async()=>{
- let calls=0;globalThis.fetch=async(url,opts)=>{calls++;assert.equal(new URL(url).pathname,'/auth/v1/recover');assert.equal(new URL(url).searchParams.get('redirect_to'),'https://chuatungkian.github.io/ideasboard/');assert.equal(opts.method,'POST');assert.deepEqual(JSON.parse(opts.body),{email:'qa@example.invalid'});return {ok:true,json:async()=>({})}};
+ let calls=0;globalThis.fetch=async(url,opts)=>{calls++;assert.equal(new URL(url).pathname,'/auth/v1/recover');assert.equal(new URL(url).searchParams.get('redirect_to'),'https://chuatungkian.github.io/ideas/');assert.equal(opts.method,'POST');assert.deepEqual(JSON.parse(opts.body),{email:'qa@example.invalid'});return {ok:true,json:async()=>({})}};
  await db.requestPasswordReset(' qa@example.invalid ');assert.equal(calls,1);assert.equal(db.user(),undefined);assert.equal(values.has('ib-session'),false);
  await assert.rejects(()=>db.requestPasswordReset('bad'),/email address/);
 });
@@ -44,4 +44,9 @@ test('invalid recovery and expired session cannot set a password',async()=>{
  globalThis.fetch=async()=>({ok:false,status:401});await assert.rejects(()=>db.acceptAuthCallback(loc(hash),hist),/expired or invalid/);assert.equal(db.hasPasswordRecovery(),false);
  globalThis.fetch=async(url,opts)=>opts.method==='PUT'?{ok:false,status:401,json:async()=>({})}:{ok:true,json:async()=>({id:'recovery'})};
  await db.acceptAuthCallback(loc(hash),hist);await assert.rejects(()=>db.completePasswordRecovery('new-good-password'),/invalid or expired/);assert.equal(db.hasPasswordRecovery(),false);
+});
+
+test('legacy and index entry points canonicalise to the allowlisted URL; local deployments remain relative',()=>{
+ for(const pathname of ['/ideasboard/','/ideaboard/','/ideas/index.html','/ideas']) assert.equal(db.redirectURL({origin:location.origin,pathname}),'https://chuatungkian.github.io/ideas/');
+ assert.equal(db.redirectURL({origin:'http://localhost:8000',pathname:'/demo/index.html'}),'http://localhost:8000/demo/');
 });

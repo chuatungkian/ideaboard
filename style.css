@@ -151,7 +151,7 @@ dialog:has(#org-root){width:min(850px,calc(100vw - 24px))}
 .org-board[hidden]{display:none}.org-detail summary, #org-root summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
 @media(max-width:650px){.org-switch,.org-line{align-items:stretch;flex-direction:column}.org-switch label{min-width:0}.org-tabs button,.org-buttons button{padding:8px 10px}.org-metrics{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}}
 
-/* ideaBoard identity and spacing: shared control rhythm, independent of workspace colour scheme. */
+/* ideas identity and spacing: shared control rhythm, independent of workspace colour scheme. */
 :root{--control-gap:8px;--card-gap:18px}
 .header-start{display:flex;align-items:center;gap:12px;flex-shrink:0;max-width:100%}
 button.brand{display:inline-flex;align-items:center;gap:10px;background:transparent;border:0;padding:3px 0;color:var(--ink);font-weight:800;line-height:1.2;cursor:pointer}

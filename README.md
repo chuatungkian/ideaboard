@@ -1,4 +1,4 @@
-# ideasBoard v1.2.0
+# ideas v1.4.8
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -12,7 +12,7 @@ Open http://localhost:8000. The demo uses local storage; it never uploads demo d
 ## Hosted Supabase
 The project is provisioned in Singapore (ap-southeast-1); config.js contains only its public project URL and browser-safe publishable key. Migrations 001–015 are applied to the hosted project.
 
-Production configuration: email/password and mandatory email confirmation are enabled; anonymous sign-in is enabled. The current Pages URL is https://chuatungkian.github.io/ideasboard/. This exact URL is configured as the Supabase Auth Site URL and allowed redirect; the previous URL remains allowed for compatibility. GitHub Pages publishes main using the explicit Publish ideasBoard Actions workflow. It deploys only the application files after automated tests pass. HTML, CSS and JavaScript module URLs include the release version so new deployments do not reuse older cached assets.
+Production configuration: email/password and mandatory email confirmation are enabled; anonymous sign-in is enabled. The current Pages URL is https://chuatungkian.github.io/ideas/. This exact URL is configured as the Supabase Auth Site URL and allowed redirect; the previous URLs remain allowed for compatibility. GitHub Pages publishes main using the explicit Publish ideas Actions workflow. It deploys only the application files after automated tests pass. HTML, CSS and JavaScript module URLs include the release version so new deployments do not reuse older cached assets.
 
 Before wider rollout:
 1. Guests authenticate into an isolated account and join private boards using an invitation. Review anonymous-user retention and enable CAPTCHA/rate-limit protection before broad public use.
@@ -311,3 +311,8 @@ Horizontal template category and preview scrollers reserve space for overlay scr
 - New default Artisan Glass at 20% intensity; five other artistic styles: Ethereal Silk, Abstract Watercolour, Contemporary Calligraphy, Fluid Marble and Modern Abstract Painting. All six classic styles are still selectable.
 - The artwork is generated from seeded vector curves, naturally tapered, variable-width strokes and translucent gradient washes. No remote artwork or animation loop is used. Pick Ocean, Lavender, Jade, Rose, Champagne or Monochrome; adjust intensity and stroke weight separately; regenerate the composition to choose another variation.
 - Appearance settings and the composition seed are stored locally. A previously saved classic background remains selected until the user switches to an artistic style; unset preferences default to Artisan Glass. Custom board gradients, high contrast, dark mode and printing remain supported.
+
+### v1.4.8 — ideas
+- Production site and repository are now https://chuatungkian.github.io/ideas/ and https://github.com/chuatungkian/ideas. Supabase Site URL and exact redirect allowlist include the new URL; prior approved URLs remain for compatibility.
+- Board, post, invitation and QR links use the canonical production base. Legacy app URLs embedded in content are normalised when opened in ideas; old external bookmarks may need manual replacement.
+- Local storage keys, IndexedDB / encryption labels, backup format identifiers, storage buckets, realtime topics and Supabase project reference remain unchanged. No database migration is required. Existing data on the same GitHub Pages origin is preserved; installed PWAs may need reinstalling at the new URL.

@@ -1,3 +1,4 @@
+import {appBaseURL} from './model.js?v=1.4.8';
 import {workspaceTables,boardTables,emptyDelta,applyDelta,manifest,materialize,mergeBoard,validDelta,retryDelay,createMetrics} from './phase9h-sync.js?v=0.9.2';
 import {resumableUpload,storageEndpoint,CHUNK} from './phase9-infra.js?v=0.9.0';
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=0.6.3';
@@ -8,7 +9,7 @@ let generation=0,refreshing=null,socket=null,heartbeat=null,stopped=true,reconne
 export const user=()=>session?.user;
 async function auth(path,body){let r=await fetch(SUPABASE_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});let data=await r.json();if(!r.ok)throw Error(r.status===429?'Sign-in rate limit reached. Use an existing account or retry after the administrator has reviewed the authentication limits.':data.msg||data.message||data.error_description||'Authentication failed');return data}
 function store(s){if(session?.user?.id!==s?.user?.id){scoped.clear();scopeLocks.clear();syncMode=null;generation++}session=s;sessionStorage.setItem('ib-session',JSON.stringify(s))}
-export const redirectURL=loc=>loc.origin+loc.pathname;
+export const redirectURL=appBaseURL;
 export async function requestPasswordReset(email){const address=String(email||'').trim();if(!address||!address.includes('@'))throw Error('Enter your email address');try{await auth('recover?redirect_to='+encodeURIComponent(redirectURL(location)),{email:address})}catch(err){if(/rate limit/i.test(err.message))throw Error('Too many requests. Wait before trying again.');throw Error('Unable to request a reset link right now. Please try again later.')}return true}
 export const hasPasswordRecovery=()=>Boolean(passwordRecovery);
 function clearLocalSession(){generation++;stopRealtime();scoped.clear();scopeLocks.clear();syncMode=null;session=null;refreshing=null;sessionStorage.removeItem('ib-session')}

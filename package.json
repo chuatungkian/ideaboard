@@ -1,6 +1,6 @@
 {
-  "name": "ideasboard",
-  "version": "1.4.7",
+  "name": "ideas",
+  "version": "1.4.8",
   "private": true,
   "type": "module",
   "scripts": {

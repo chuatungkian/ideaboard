@@ -1,5 +1,5 @@
 import {decorateButton} from './icons.js?v=0.6.6';
-import {providers,tasks,endpoint,validateProfile,generate,listModels,boardContext,promptFor,parseDraft,wordCloud} from './ai-core.js?v=1.0.0';
+import {providers,tasks,endpoint,validateProfile,generate,listModels,boardContext,promptFor,parseDraft,wordCloud} from './ai-core.js?v=1.4.8';
 import {createVault} from './ai-vault.js?v=0.6.3';
 const el=(tag,text='',cls='')=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(text,fn,cls='')=>{const n=el('button',text,cls);n.type='button';decorateButton(n,text,({'Configure provider':'settings','Export audit JSON':'export','Cancel request':'close','Save settings':'check','Send to selected provider':'spark'})[text]);n.addEventListener('click',fn);return n};
@@ -57,7 +57,7 @@ export function mountAI(root,ctx){
   const tiles=el('div','','ai-metrics');for(const [label,value] of [['Requests today',rows.length+' / '+s.dailyLimit],['Reported input tokens',sum('input')],['Reported output tokens',sum('output')]]){const c=el('div','','ai-metric');c.append(el('strong',String(value)),el('span',label));tiles.append(c)}
   shell.append(tiles,el('p','Local audit only, no prompts, responses or keys in the log. Counts include attempted requests. Provider billing may differ; use provider-side spend limits. Multiple tabs/devices are not a global quota. Model discovery is unmetered here.','ai-note'));
   const grid=el('div','','ai-audit');for(const r of s.history.slice(0,100)){const card=el('div','','ai-audit-row');card.append(el('strong',tasks[r.task]?.[0]||r.task),el('span',new Date(r.at).toLocaleString()+' · '+(providers[r.provider]?.label||r.provider)+' · '+r.model),el('span',r.status+' · '+r.input+' in / '+r.output+' out'));grid.append(card)}
-  shell.append(grid,button('Export audit JSON',()=>download('ideaboard-ai-audit.json',new Blob([JSON.stringify(s.history,null,2)],{type:'application/json'}))));
+  shell.append(grid,button('Export audit JSON',()=>download('ideas-ai-audit.json',new Blob([JSON.stringify(s.history,null,2)],{type:'application/json'}))));
  }
  function studio(s){
   const profileKeys=Object.keys(s.profiles).filter(k=>providers[k]);if(!profileKeys.length){shell.append(el('p','Save your own provider and model to begin.'),button('Configure provider',()=>{tab='settings';render()},'primary'));return}
@@ -79,7 +79,7 @@ export function mountAI(root,ctx){
   }
   function renderResult(){clearImage();results.replaceChildren(el('h3','Review generated draft'));if(draft.image){const bytes=Uint8Array.from(atob(draft.image),c=>c.charCodeAt(0)),blob=new Blob([bytes],{type:'image/png'});imageURL=URL.createObjectURL(blob);const img=el('img');img.src=imageURL;img.alt='Generated educational illustration';img.className='ai-image';results.append(img,button('Download image',()=>download('ideaboard-illustration.png',blob)));if(ctx.board&&ctx.canUpload)results.append(button('Attach image to new post',()=>safe(async()=>{guard();await ctx.attachImage(blob)}),'primary'));return}
    results.append(el('p','Editable draft. AI outputs may be inaccurate or biased. Check evidence and remove inappropriate content.','ai-note'),labelled('AI draft',output));const bar=el('div','','ai-nav');
-   bar.append(button('Download draft',()=>download('ideaboard-ai-draft.txt',new Blob([output.value],{type:'text/plain'}))));
+   bar.append(button('Download draft',()=>download('ideas-ai-draft.txt',new Blob([output.value],{type:'text/plain'}))));
    if(outputKind==='board'||outputKind==='mindmap')bar.append(button('Create reviewed private '+(outputKind==='mindmap'?'mind map':'board'),()=>safe(async()=>{guard();await ctx.createPlan(parseDraft(output.value,outputKind),outputKind)}),'primary'));
    else if(ctx.board&&outputKind==='poll')bar.append(button('Open reviewed poll draft',()=>safe(async()=>{guard();await ctx.openPoll(parseDraft(output.value,'poll'))}),'primary'));
    else if(ctx.board&&outputKind==='feedback'&&sourceId&&ctx.canFeedback)bar.append(button('Open private feedback draft',()=>safe(async()=>{guard();await ctx.openFeedback(sourceId,output.value)}),'primary'));

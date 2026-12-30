@@ -1,4 +1,4 @@
-name: IdeaBoard organisation checks
+name: ideas organisation checks
 on:
   push:
   pull_request:
