@@ -1,4 +1,4 @@
-# ideas v1.7.0
+# ideas v1.7.1
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -43,7 +43,7 @@ To move to another Supabase project, execute migrations 001–015 in order on a 
 ## Phase 4 visual workspaces
 - **Whiteboard**: pan and zoom over an effectively unbounded vector workspace (coordinates bounded server-side), draw with a pen, create notes/text/rectangles/ellipses/arrows, resize, move, duplicate, recolour and layer objects. Select two objects to make a linked connector.
 - **Mind Map**: same vector tools, child nodes, directed links, automatic level arrangement, locally collapsible branches. Cycles are handled during arrangement. Undo/redo is local per user/board, up to 100 commands; conflicting remote edits prevent destructive undo. Arrange and add-child operations can involve multiple undo steps. Managers can edit objects; writers own their objects. Moderated boards restrict visual edits to managers so the drawing surface cannot bypass post approval. Existing board posts remain available on visual boards.
-- **Map**: interactive pan/zoom, latitude/longitude entry, tap-to-place pins, custom marker colours and titles, map-linked post cards and geography exploration template. Map tile availability depends on OpenStreetMap's best-effort public service; attribution is visible, only visible tiles are requested and browser caching is used. For high-traffic deployments, use an appropriate hosted or self-hosted tile provider. Coordinates remain in Supabase; browsing a map viewport requests tiles from OpenStreetMap. No address geocoding or location tracking.
+- **Map**: interactive pan/zoom, latitude/longitude entry, tap-to-place pins, custom marker colours and titles, map-linked post cards and geography exploration template. Map tile availability depends on OpenStreetMap's best-effort public service; attribution is visible, only visible tiles are requested and browser caching is used. For high-traffic deployments, use an appropriate hosted or self-hosted tile provider. Coordinates remain in Supabase. Place-name searches use the Photon OpenStreetMap geocoder when you choose Find place; the map also supports offline country lookup, manually entered coordinates, and dropped pins.
 - Saved visual objects use per-row ownership, the board's existing permission/deadline/freeze/section/visibility rules, audit events and Realtime; JSON backups include accessible visual objects. CSV/Excel include post coordinates.
 - Create a board and choose Whiteboard, Mind Map or Map, or use Visual brainstorm, Concept map and Geography exploration templates.
 

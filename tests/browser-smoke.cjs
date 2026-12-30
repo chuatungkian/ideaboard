@@ -313,7 +313,7 @@ const assert=require('node:assert/strict');
  assert.equal(await page.getByRole('radio',{name:'Map',exact:true}).isChecked(),true);
  await page.getByRole('button',{name:'Apply layout',exact:true}).click();
  await page.getByRole('button',{name:'Board layout: Map',exact:true}).waitFor();
- await page.getByRole('button',{name:'Add country',exact:true}).click();
+ await page.getByRole('button',{name:'Add place',exact:true}).click();
  await page.getByRole('textbox',{name:'Title',exact:true}).fill('Singapore QA');
  await page.locator('#form [name=location]').fill('Singapore');
  assert.equal(await page.getByRole('spinbutton',{name:'Latitude'}).inputValue(),'1.367');
@@ -335,6 +335,43 @@ const assert=require('node:assert/strict');
  await page.getByRole('button',{name:'Singapore QA',exact:true}).click();
  await page.getByRole('dialog').getByRole('heading',{name:'Singapore QA'}).waitFor();
  await page.locator('#modal [data-act=close]').click();
+ const place = (label,type,lng,lat,parents) => ({
+   geometry:{type:'Point',coordinates:[lng,lat]},properties:{name:label,type,...parents}
+ });
+ const places = {
+   'Ontario, Canada':[place('Ontario','state',-86.000977,50.000678,{country:'Canada'})],
+   'Bedok North, Singapore':[place('Bedok North','locality',103.9360164,1.3304271,{district:'Bedok',country:'Singapore'})],
+   'King, Washington':[place('King','county',-121.816,47.4902,{state:'Washington',country:'United States'})]
+ };
+ await page.route('https://photon.komoot.io/api/**',route=>{
+   const params=new URL(route.request().url()).searchParams;
+   const query=params.get('q');
+   if(query==='King, Washington')assert.deepEqual(params.getAll('layer'),['county']);
+   return route.fulfill({json:{features:places[query]||[]},headers:{'access-control-allow-origin':'*'}});
+ });
+ await page.getByRole('button',{name:'Add place',exact:true}).click();
+ await page.getByRole('textbox',{name:'Title',exact:true}).fill('King County QA');
+ const location=page.locator('#form [name=location]');
+ const latitude=page.getByRole('spinbutton',{name:'Latitude'});
+ await location.fill('Ontario, Canada');
+ await location.press('Enter');
+ await page.getByRole('button',{name:'Ontario, Canada State or province',exact:true}).click();
+ assert.equal(await latitude.inputValue(),'50.000678');
+ await location.fill('Bedok North, Singapore');
+ assert.equal(await latitude.inputValue(),'');
+ await page.getByRole('button',{name:'Find place',exact:true}).click();
+ await page.getByRole('button',{name:'Bedok North, Bedok, Singapore Locality',exact:true}).click();
+ assert.equal(await latitude.inputValue(),'1.3304271');
+ await location.fill('King County, Washington');
+ await location.press('Enter');
+ await page.getByRole('button',{name:'King, Washington, United States County',exact:true}).click();
+ assert.equal(await latitude.inputValue(),'47.4902');
+ await page.getByRole('button',{name:'Publish',exact:true}).click();
+ await page.locator('.geo-marker').getByText('King County QA',{exact:true}).waitFor();
+ assert.equal(await page.locator('.geo-atlas').isHidden(),true);
+ const mapped=await page.evaluate(()=>JSON.parse(localStorage.getItem('ideaboard-v1')).posts.find(post=>post.title==='King County QA'));
+ assert.deepEqual([mapped.lat,mapped.lng,mapped.presentation.map_zoom],[47.4902,-121.816,9]);
+ assert.equal(mapped.location,'King, Washington, United States');
  await page.getByRole('button',{name:'Board layout: Map',exact:true}).click();
  await page.locator('#layout-gallery .layout-card[data-layout="Table"]').click();
  await page.getByRole('button',{name:'Apply layout',exact:true}).click();

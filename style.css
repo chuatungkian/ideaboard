@@ -105,6 +105,16 @@ dialog{width:min(540px,calc(100vw - 24px))}
 .geo-list{border-top:1px solid var(--border);background:var(--surface);font-size:.85rem}
 .geo-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
 .geo-fields input{min-width:0;width:100%}
+.geo-lookup{display:grid;gap:.35rem;min-width:0}
+.geo-lookup label{margin:0}
+.geo-lookup-row{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.geo-lookup-row input{flex:1 1 12rem;min-width:0;margin:0}
+.geo-lookup-row button{flex:none;min-height:2.5rem}
+.geo-lookup-results{display:grid;gap:.3rem;max-height:14rem;overflow:auto;list-style:none;margin:0;padding:.2rem}
+.geo-lookup-results[hidden]{display:none}
+.geo-lookup-results button{display:grid;width:100%;min-height:2.5rem;text-align:left;gap:.1rem;overflow-wrap:anywhere}
+.geo-lookup-results button small{color:var(--muted)}
+
 .geo-cards{margin-top:1rem}
 @media(max-width:550px){.visual-stage{height:52vh}.geo-map{height:48vh}.visual-modes,.visual-controls,.visual-inspector,.geo-controls{gap:.3rem}.visual-toolbar button,.visual-inspector button,.geo-controls button{font-size:.77rem;padding:.42rem .55rem}.visual-inspector .visual-text{flex-basis:100%}.geo-fields{grid-template-columns:1fr}.geo-status{white-space:normal}}
 @media print{.visual-toolbar,.visual-inspector,.geo-controls,.geo-list{display:none!important}.visual-stage,.geo-map{height:550px;break-inside:avoid}}
