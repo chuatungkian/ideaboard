@@ -301,3 +301,8 @@ Horizontal template category and preview scrollers reserve space for overlay scr
 - Cloud sign-in now offers **Forgot password?**. Request a reset email, open the recovery link, choose and confirm a new password, then sign in normally. Recovery credentials are removed from the URL and kept only in memory, separate from the workspace session. The Supabase email provider and allowed redirect must be configured for actual mail delivery.
 - Expanded board actions use equal-width buttons within groups and full-width two-column rows on narrow viewports. Search, filters, and collapse remain available, and compact mode is unchanged.
 - No database migration is required. Auth recovery and responsive layout have automated tests; actual email delivery requires a real mailbox test.
+
+### v1.4.6 — Contemporary backgrounds
+- Hybrid glass and contour lines is the default (20% intensity). In the top-right gear, select any of six styles: Plain, Architectural lines, Frosted glass, Contour lines, Connected ideas, or Hybrid glass and contours. Adjust the live intensity slider from 0–100%.
+- Preferences are stored in this browser alongside the colour scheme, dark mode and font scaling. Existing preferences are preserved, and custom board colours and gradient settings remain intact, including linked-board previews.
+- Static CSS gradients and light glass treatments are used rather than downloaded artwork. High-contrast mode suppresses decorative patterns, while print removes background decoration. Cards, editors, and visual/map workspaces retain their legibility and controls.

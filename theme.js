@@ -2,9 +2,12 @@ export const themes=['navy','maroon','white','black'];
 export const labels={navy:'Navy',maroon:'Maroon',white:'White',black:'Black'};
 export const boardColors={navy:'#dce5f2',maroon:'#f2dce3',white:'#f2f1ed',black:'#e3e4e8'};
 export const fontSizes=Array.from({length:11},(_,i)=>50+i*10);
+export const backgroundStyles=['plain','architectural','glass','contour','connected','hybrid'];
+export const backgroundLabels={plain:'Plain',architectural:'Architectural lines',glass:'Frosted glass',contour:'Contour lines',connected:'Connected ideas',hybrid:'Hybrid glass and contours'};
+export const defaultIntensity=20;
 export const themeKey='ideaboard-appearance-v1';
-export function normalizeTheme(value){return {scheme:themes.includes(value?.scheme)?value.scheme:'navy',dark:value?.dark===true,fontSize:fontSizes.includes(value?.fontSize)?value.fontSize:100}}
-export function initialTheme(storage,prefersDark=false){try{const raw=storage?.getItem(themeKey);return raw?normalizeTheme(JSON.parse(raw)):{scheme:'navy',dark:prefersDark,fontSize:100}}catch{return {scheme:'navy',dark:prefersDark,fontSize:100}}}
+export function normalizeTheme(value){return {scheme:themes.includes(value?.scheme)?value.scheme:'navy',dark:value?.dark===true,fontSize:fontSizes.includes(value?.fontSize)?value.fontSize:100,backgroundStyle:backgroundStyles.includes(value?.backgroundStyle)?value.backgroundStyle:'hybrid',patternIntensity:typeof value?.patternIntensity==='number'&&Number.isFinite(value.patternIntensity)?Math.max(0,Math.min(100,Math.round(value.patternIntensity))):defaultIntensity}}
+export function initialTheme(storage,prefersDark=false){try{const raw=storage?.getItem(themeKey);return raw?normalizeTheme(JSON.parse(raw)):normalizeTheme({dark:prefersDark})}catch{return normalizeTheme({dark:prefersDark})}}
 export function storeTheme(storage,settings){const clean=normalizeTheme(settings);try{storage?.setItem(themeKey,JSON.stringify(clean))}catch{}return clean}
 const toRGB=hex=>hex.match(/.{2}/g).map(v=>parseInt(v,16));
 function validColor(hex){return /^#[0-9a-f]{6}$/i.test(hex||'')?hex.toLowerCase():'#ffffff'}
@@ -17,5 +20,5 @@ export function contrastLink(hex){
  return candidates.find(c=>ratio(c)>=4.5)||contrastInk(hex);
 }
 export function colorVars(hex){const value=validColor(hex),dark=darkColor(value);return '--custom-color:'+value+';--custom-ink:'+contrastInk(value)+';--custom-dark:'+dark+';--custom-dark-ink:'+contrastInk(dark)+';--custom-link:'+contrastLink(value)+';--custom-dark-link:'+contrastLink(dark)+';'}
-export function applyTheme(root,settings){const clean=normalizeTheme(settings);root.dataset.scheme=clean.scheme;root.dataset.mode=clean.dark?'dark':'light';root.style?.setProperty('--font-scale',String(clean.fontSize/100));return clean}
+export function applyTheme(root,settings){const clean=normalizeTheme(settings);root.dataset.scheme=clean.scheme;root.dataset.mode=clean.dark?'dark':'light';root.dataset.backgroundStyle=clean.backgroundStyle;root.style?.setProperty('--font-scale',String(clean.fontSize/100));root.style?.setProperty('--ib-pattern-strength',String(clean.patternIntensity*.45)+'%');root.style?.setProperty('--ib-glow-strength',String(clean.patternIntensity*.8)+'%');return clean}
 

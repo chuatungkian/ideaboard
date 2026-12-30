@@ -1,7 +1,7 @@
 import {escapeHtml as e,safeUrl} from './model.js?v=0.7.9';
 export const attachments=p=>Array.isArray(p.attachments)&&p.attachments.length?p.attachments:p.media_path?[{media_path:p.media_path,media_name:p.media_name,media_type:p.media_type}]:[];
 export const validColor=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'';
-export function appearanceStyle(p){const a=p.presentation||{};return validColor(a.gradient)?'background-image:linear-gradient(135deg,'+(validColor(p.color)||'#dce5f2')+','+a.gradient+');':''}
+export function appearanceStyle(p){const a=p.presentation||{};return validColor(a.gradient)?'--ib-board-gradient:linear-gradient(135deg,'+(validColor(p.color)||'#dce5f2')+','+a.gradient+');':''}
 export function tags(v){return String(v||'').split(',').map(s=>s.trim().slice(0,45)).filter(Boolean).filter((s,i,a)=>a.indexOf(s)===i).slice(0,10)}
 export const richFonts=['Inter','Arial','Verdana','Georgia','Times New Roman','Trebuchet MS','Courier New','monospace','sans-serif','serif'];
 export const richSizes=['10px','13px','16px','18px','24px','32px','48px'];
