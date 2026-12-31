@@ -1,5 +1,5 @@
 import {SUPABASE_URL, SUPABASE_KEY} from './config.js?v=1.7.0';
-import {user, request} from './backend.js?v=1.7.0';
+import {user, request} from './backend.js?v=1.7.4';
 import {validLink, publicationMarkup, bindPublicationDeck} from './publication-model.js?v=1.7.3';
 
 const root = document.querySelector('#publication');

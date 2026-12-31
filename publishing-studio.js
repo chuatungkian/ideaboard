@@ -1,4 +1,4 @@
-import {appBaseURL, escapeHtml as escape} from './model.js?v=1.7.0';
+import {appBaseURL, escapeHtml as escape} from './model.js?v=1.7.4';
 import {bindPublicationDeck, layouts, maxPosts, publicationFields, publicationMarkup, publicationURL, themes} from './publication-model.js?v=1.7.3';
 
 const select = (name, label, values, current) => '<label>' + label + '<select name="' + name + '">' +

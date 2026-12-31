@@ -1,4 +1,4 @@
-# ideate v1.7.3
+# ideate v1.7.4
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -12,7 +12,7 @@ Open http://localhost:8000. The demo uses local storage; it never uploads demo d
 ## Hosted Supabase
 The project is provisioned in Singapore (ap-southeast-1); config.js contains only its public project URL and browser-safe publishable key. Migrations 001–015 are applied to the hosted project.
 
-Production configuration: email/password and mandatory email confirmation are enabled; anonymous sign-in is enabled. The production site is https://chuatungkian.github.io/ideas/, with source at https://github.com/chuatungkian/ideas. The production address is the Supabase Auth Site URL and an allowed redirect. GitHub Pages publishes main using the Publish ideate workflow. It deploys only the application files after automated tests pass. HTML, CSS and JavaScript module URLs include the release version so new deployments do not reuse older cached assets.
+Production configuration: email/password and mandatory email confirmation are enabled; anonymous sign-in is enabled. The production site is https://chuatungkian.github.io/ideate/, with source at https://github.com/chuatungkian/ideate. Account confirmation and password recovery requests explicitly return to the production site. GitHub Pages publishes main using the Publish ideate workflow. It deploys only the application files after automated tests pass. HTML, CSS and JavaScript module URLs include the release version so new deployments do not reuse older cached assets.
 
 Before wider rollout:
 1. Guests authenticate into an isolated account and join private boards using an invitation. Review anonymous-user retention and enable CAPTCHA/rate-limit protection before broad public use.
@@ -337,3 +337,7 @@ Independent personal/shared views of the same posts (Kanban, calendar, Gantt, ta
 ### v1.7.3 — ideate
 
 The app, downloads, installable web app and repository documentation use the ideate name. Board, invitation and publication links continue to use the production address. Browser data and existing Supabase records use their established identifiers so they remain accessible after the rebrand.
+
+### v1.7.4 — Production URL
+
+New board links, invitations, publication links and sign-in callbacks use /ideate/. Links to the former site are normalised when opened from inside ideate. The installable app keeps its original manifest identity.

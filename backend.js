@@ -1,4 +1,4 @@
-import {appBaseURL} from './model.js?v=1.4.8';
+import {appBaseURL} from './model.js?v=1.7.4';
 import {workspaceTables,boardTables,emptyDelta,applyDelta,manifest,materialize,mergeBoard,validDelta,retryDelay,createMetrics} from './phase9h-sync.js?v=0.9.2';
 import {resumableUpload,storageEndpoint,CHUNK} from './phase9-infra.js?v=0.9.0';
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=0.6.3';
