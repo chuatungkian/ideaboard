@@ -1,6 +1,6 @@
 import {SUPABASE_URL, SUPABASE_KEY} from './config.js?v=1.7.0';
 import {user, request} from './backend.js?v=1.7.0';
-import {validLink, publicationMarkup, bindPublicationDeck} from './publication-model.js?v=1.7.0';
+import {validLink, publicationMarkup, bindPublicationDeck} from './publication-model.js?v=1.7.3';
 
 const root = document.querySelector('#publication');
 const params = new URLSearchParams(location.search);
@@ -26,7 +26,7 @@ async function read() {
 
 function unavailable(message) {
   previous = null;
-  document.title = 'ideas publication';
+  document.title = 'ideate publication';
   root.replaceChildren();
   const title = document.createElement('h1');
   title.textContent = message;
@@ -41,7 +41,7 @@ function unavailable(message) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
   }
-  link.textContent = signIn ? 'Sign in to ideas' : 'Open ideas';
+  link.textContent = signIn ? 'Sign in to ideate' : 'Open ideate';
   root.append(title, text, link);
 }
 
@@ -60,7 +60,7 @@ async function refresh() {
     if (['publication-prev','publication-next'].includes(keepFocus)) {
       root.querySelector('.' + keepFocus)?.focus();
     }
-    document.title = content.title + ' · ideas';
+    document.title = content.title + ' · ideate';
     previous = current;
   } catch {
     unavailable('Could not load publication');

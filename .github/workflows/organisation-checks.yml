@@ -1,4 +1,4 @@
-name: ideas organisation checks
+name: ideate organisation checks
 on:
   push:
   pull_request:

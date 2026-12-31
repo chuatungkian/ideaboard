@@ -1,4 +1,4 @@
-# ideas v1.7.2
+# ideate v1.7.3
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -12,7 +12,7 @@ Open http://localhost:8000. The demo uses local storage; it never uploads demo d
 ## Hosted Supabase
 The project is provisioned in Singapore (ap-southeast-1); config.js contains only its public project URL and browser-safe publishable key. Migrations 001–015 are applied to the hosted project.
 
-Production configuration: email/password and mandatory email confirmation are enabled; anonymous sign-in is enabled. The current Pages URL is https://chuatungkian.github.io/ideas/. This exact URL is configured as the Supabase Auth Site URL and allowed redirect; the previous URLs were removed after confirming they return HTTP 404. GitHub Pages publishes main using the explicit Publish ideas Actions workflow. It deploys only the application files after automated tests pass. HTML, CSS and JavaScript module URLs include the release version so new deployments do not reuse older cached assets.
+Production configuration: email/password and mandatory email confirmation are enabled; anonymous sign-in is enabled. The production site is https://chuatungkian.github.io/ideas/, with source at https://github.com/chuatungkian/ideas. The production address is the Supabase Auth Site URL and an allowed redirect. GitHub Pages publishes main using the Publish ideate workflow. It deploys only the application files after automated tests pass. HTML, CSS and JavaScript module URLs include the release version so new deployments do not reuse older cached assets.
 
 Before wider rollout:
 1. Guests authenticate into an isolated account and join private boards using an invitation. Review anonymous-user retention and enable CAPTCHA/rate-limit protection before broad public use.
@@ -333,3 +333,7 @@ Independent personal/shared views of the same posts (Kanban, calendar, Gantt, ta
 - **Publishing Studio** is available to board owners under Tools. Select up to 40 approved, published posts and preview a report, site, portfolio or slide deck. Choose a theme and contents navigation. Decks can also be downloaded as standalone HTML presentations.
 - **Public snapshots** copy the selected titles and plain text at publication. **Live views** show current text only to signed-in viewers with access to the source posts. Links and embeds use the same access rules. Unpublishing disables both. Local boards support preview and deck download; sharing requires a cloud board. Text is included without private attachments, comments, or feedback.
 - Apply `030_phase19_knowledge_hub.sql` and then `031_phase19_publishing.sql`. The additive migrations create collection and publication records with row-level security. `tests/knowledge-publishing-smoke.sql` verifies access and rolls its fixtures back.
+
+### v1.7.3 — ideate
+
+The app, downloads, installable web app and repository documentation use the ideate name. Board, invitation and publication links continue to use the production address. Browser data and existing Supabase records use their established identifiers so they remain accessible after the rebrand.

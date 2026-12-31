@@ -43,7 +43,7 @@ export function publicationMarkup(data, {prefix = 'publication', preview = false
     '<div class="publication-posts">' + (articles || '<p>No posts are currently visible.</p>') + '</div>' +
     (deck ? '<div class="publication-deck-controls"><button type="button" class="publication-prev">Previous slide</button>' +
       '<span class="publication-slide-count" role="status"></span><button type="button" class="publication-next">Next slide</button></div>' : '') +
-    (!preview && !embedded ? '<footer><a href="./">ideas</a> · ' + (content.mode === 'live' ? 'Live board view' : 'Published snapshot') + '</footer>' : '') + '</div>';
+    (!preview && !embedded ? '<footer><a href="./">ideate</a> · ' + (content.mode === 'live' ? 'Live board view' : 'Published snapshot') + '</footer>' : '') + '</div>';
 }
 
 export function bindPublicationDeck(root, initial = 0) {

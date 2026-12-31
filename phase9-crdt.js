@@ -1,4 +1,4 @@
-import {mountDocTools} from './phase12-doc.js?v=1.4.8';
+import {mountDocTools} from './phase12-doc.js?v=1.7.3';
 import {icon} from './icons.js?v=0.10.3';
 import {retryDelay} from './phase9h-sync.js?v=0.9.2';
 import {escapeHtml as e} from './model.js?v=1.4.8';

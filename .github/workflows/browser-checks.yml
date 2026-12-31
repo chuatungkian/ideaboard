@@ -1,4 +1,4 @@
-name: IdeaBoard browser checks
+name: ideate browser checks
 on: [push, workflow_dispatch]
 permissions:
   contents: read

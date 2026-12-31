@@ -138,7 +138,7 @@ async function run(browser,width) {
     const downloadPromise = page.waitForEvent('download');
     await press('Download presentation');
     const download = await downloadPromise;
-    assert.equal(download.suggestedFilename(),'ideas-presentation.html');
+    assert.equal(download.suggestedFilename(),'ideate-presentation.html');
     const deck = await readFile(await download.path(),'utf8');
     assert.ok(deck.includes('&lt;img src=x onerror='));
     assert.ok(deck.includes('Slide '));
@@ -168,7 +168,7 @@ async function run(browser,width) {
     const liveLink = await modal.getByLabel('Publication link').inputValue();
     await viewer.goto(liveLink);
     await viewer.getByRole('heading',{name:'Publication unavailable'}).waitFor();
-    await viewer.getByRole('link',{name:'Sign in to ideas',exact:true}).click();
+    await viewer.getByRole('link',{name:'Sign in to ideate',exact:true}).click();
     await viewer.getByRole('heading',{name:'Cloud sign in'}).waitFor();
     await viewer.locator('input[name=email]').fill('test@example.invalid');
     await viewer.locator('input[name=password]').fill('browser-fixture-only');

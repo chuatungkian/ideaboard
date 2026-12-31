@@ -69,7 +69,7 @@ const fs=require('node:fs/promises');
   await menu('Tools','export');await modal.getByRole('heading',{name:'Export board'}).waitFor();
   for(const [name,ext] of [['CSV spreadsheet','csv'],['Excel workbook','xlsx']]){
    const [download]=await Promise.all([page.waitForEvent('download'),modal.getByRole('button',{name,exact:true}).click()]);
-   assert.equal(download.suggestedFilename(),'ideas.'+ext);
+   assert.equal(download.suggestedFilename(),'ideate.'+ext);
    const bytes=await fs.readFile(await download.path());assert.ok(bytes.length>100);
    if(ext==='csv')assert.match(bytes.toString(),/Poll and draft QA/);else assert.equal(bytes.subarray(0,2).toString(),'PK');
   }

@@ -1,6 +1,6 @@
 {
-  "name": "ideas",
-  "version": "1.7.2",
+  "name": "ideate",
+  "version": "1.7.3",
   "private": true,
   "type": "module",
   "scripts": {

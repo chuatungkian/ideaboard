@@ -1,5 +1,5 @@
 import {appBaseURL, escapeHtml as escape} from './model.js?v=1.7.0';
-import {bindPublicationDeck, layouts, maxPosts, publicationFields, publicationMarkup, publicationURL, themes} from './publication-model.js?v=1.7.0';
+import {bindPublicationDeck, layouts, maxPosts, publicationFields, publicationMarkup, publicationURL, themes} from './publication-model.js?v=1.7.3';
 
 const select = (name, label, values, current) => '<label>' + label + '<select name="' + name + '">' +
   Object.entries(values).map(([key,value]) => '<option value="' + key + '"' + (key === current ? ' selected' : '') +
@@ -217,7 +217,7 @@ previous.onclick=()=>move(-1);next.onclick=()=>move(1);document.addEventListener
     const html = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
       escape(content.title) + '</title><style>' + css + '</style><body class="publication-page"><main class="publication-main">' +
       markup + '</main><script>' + controls + '</script></body></html>';
-    ctx.download('ideas-presentation.html',html,'text/html');
+    ctx.download('ideate-presentation.html',html,'text/html');
   }
 
   async function action(name, id) {

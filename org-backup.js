@@ -15,7 +15,7 @@ export function backupRows(snapshot){
  return rows;
 }
 export function backupCsv(snapshot){return '\ufeff'+backupRows(snapshot).map(row=>row.map(csvCell).join(',')).join('\r\n')}
-export function backupXlsx(snapshot){return xlsxRows(backupRows(snapshot),'ideas recovery')}
+export function backupXlsx(snapshot){return xlsxRows(backupRows(snapshot),'ideate recovery')}
 export function parseCsv(text){
  text=text.replace(/^\ufeff/,'');const rows=[];let row=[],cell='',quoted=false;
  for(let i=0;i<text.length;i++){const ch=text[i];if(quoted){if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++}else quoted=false}else cell+=ch}
@@ -23,7 +23,7 @@ export function parseCsv(text){
  if(quoted)throw Error('Incomplete quoted CSV field');if(cell.length||row.length){row.push(cell);rows.push(row)}return rows;
 }
 export function restoreRows(rows){
- if(!rows.length||header.some((v,i)=>rows[0][i]!==v))throw Error('Choose a CSV or Excel organisation backup exported by ideas.');
+ if(!rows.length||header.some((v,i)=>rows[0][i]!==v))throw Error('Choose a CSV or Excel organisation backup exported by ideate.');
  const groups=new Map(),result={};
  for(const row of rows.slice(1)){if(row.every(x=>!x))continue;const [key,idx,part,total,,,data]=row;
   if(!keys.includes(key)||!/^\d+$/.test(idx)||!/^\d+$/.test(part)||!/^\d+$/.test(total)||!data?.startsWith('data:'))throw Error('Invalid recovery row');

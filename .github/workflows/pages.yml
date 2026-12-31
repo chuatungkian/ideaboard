@@ -1,4 +1,4 @@
-name: Publish ideas
+name: Publish ideate
 on:
   push:
     branches: [main]

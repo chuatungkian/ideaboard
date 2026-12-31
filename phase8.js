@@ -80,7 +80,7 @@ export function createPhase8(ctx){
  case'laser':case'annotate':{const c=document.querySelector('#p8-annotation');c.className=act==='laser'?'laser':'drawing';break}
  case'clear':{const c=document.querySelector('#p8-annotation');c.getContext('2d').clearRect(0,0,c.width,c.height);c.className='';document.querySelector('#p8-laser').hidden=true;break}
  case'print':document.body.classList.add('p8-print');try{window.print()}finally{document.body.classList.remove('p8-print')}break;
- case'pptx':ctx.download('ideas-presentation.pptx',presentationFile(b.title,posts()),'application/vnd.openxmlformats-officedocument.presentationml.presentation');break;
+ case'pptx':ctx.download('ideate-presentation.pptx',presentationFile(b.title,posts()),'application/vnd.openxmlformats-officedocument.presentationml.presentation');break;
  case'offline':ctx.offlineDialog(b);break;
  case'install':if(installPrompt){await installPrompt.prompt();installPrompt=null}else ctx.toast('Use your browser menu → Install app / Add to Home Screen');break;
  case'notify':if(!('Notification'in window))throw Error('Notifications are not supported');{const result=await Notification.requestPermission();ctx.toast('Notifications: '+result);break}

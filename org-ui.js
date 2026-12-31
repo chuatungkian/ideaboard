@@ -1,5 +1,5 @@
 import {icon} from './icons.js?v=0.6.6';
-import {backupCsv,backupXlsx,readOrganisationBackup} from './org-backup.js?v=1.4.8';
+import {backupCsv,backupXlsx,readOrganisationBackup} from './org-backup.js?v=1.7.3';
 import {escapeHtml as e,board} from './model.js?v=1.4.8';
 import {orgRows,orgRole,membership,staff,manager,orgMetrics,portableOrg,rosterNames,restorePatch} from './org-model.js?v=1.4.8';
 const orgIcons={Overview:'chart',People:'users','Classes & teams':'users',Boards:'grid',Knowledge:'note',Governance:'shield','Export organisation':'export',Edit:'edit',Organise:'layers',Open:'arrow-right',Close:'close',Cancel:'close',Copy:'copy','Archive organisation':'archive','Restore organisation':'refresh'};
@@ -97,7 +97,7 @@ export function mountOrganisation(root,ctx){
  else if(a==='resource-edit'){const r=table('org_resources').find(x=>x.id===d.id);editor('Edit knowledge entry','edit-resource',field('title','Title',r.title)+select('kind','Type',kindChoices.map(x=>[x,x]),r.kind)+area('body','Content / activity instructions',r.body)+field('due','Due date',r.due_at?.slice(0,10)||'','date'),'data-id="'+r.id+'"');return}
  else if(a==='resource-status'||a==='resource-archive'){const r=table('org_resources').find(x=>x.id===d.id);await change('org_resources',d.id,{status:a==='resource-archive'?'archived':r.status==='done'?'open':'done'})}
  else if(a==='resource-board'){const r=table('org_resources').find(x=>x.id===d.id);const b={...board(r.title),description:r.body,organisation_id:oid,owner_id:ctx.uid};await request('boards','POST','',b);await ctx.refresh();ctx.open(oid,b.id);return}
- else if(a==='export'){const snapshot=portableOrg(fresh(),oid);const format=root.querySelector('[name="export-format"]')?.value||'xlsx';ctx.download('ideas-organisation-'+oid+'.'+format,format==='csv'?backupCsv(snapshot):backupXlsx(snapshot),format==='csv'?'text/csv;charset=utf-8':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');return}
+ else if(a==='export'){const snapshot=portableOrg(fresh(),oid);const format=root.querySelector('[name="export-format"]')?.value||'xlsx';ctx.download('ideate-organisation-'+oid+'.'+format,format==='csv'?backupCsv(snapshot):backupXlsx(snapshot),format==='csv'?'text/csv;charset=utf-8':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');return}
  else if(a==='archive-org'){if(!confirm('Archive organisation? All board access will be paused until restored.'))return;await change('organisations',oid,{archived:true})}
  else if(a==='restore-org')await change('organisations',oid,{archived:false});
  await load();ctx.toast('Saved');

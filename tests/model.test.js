@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {board,post,visiblePosts,escapeHtml,safeUrl,csv,layouts} from '../model.js';
+import test from 'node:test';import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';import {board,post,visiblePosts,escapeHtml,safeUrl,csv,layouts} from '../model.js';
 test('eleven layouts; defaults private',()=>{assert.equal(layouts.length,11);assert.equal(board().visibility,'private')});
 test('visibility, search and pin ordering',()=>{const b=board();const a=post(b.id,'Ideas','Alpha',''),c=post(b.id,'Ideas','Beta',''),d=post(b.id,'Ideas','Alpha secret','');c.pinned=true;d.status='pending';assert.equal(visiblePosts([a,c,d],b,'',false)[0],c);assert.deepEqual(visiblePosts([a,c,d],b,'alpha',false),[a]);assert.equal(visiblePosts([a,c,d],b,'alpha',true).length,2)});
 test('safe content and links',()=>{assert.equal(escapeHtml('<script>"'), '&lt;script&gt;&quot;');assert.equal(safeUrl('javascript:alert(1)'),'');assert.equal(safeUrl('https://example.com'),'https://example.com/')});
@@ -17,4 +17,13 @@ test('legacy app links resolve to ideas without changing hashes or unrelated des
  }
  assert.equal(safeUrl('https://example.org/ideasboard/#join=AB12CD34'),'https://example.org/ideasboard/#join=AB12CD34');
  assert.equal(safeUrl(base+'/ideasboard/other'),base+'/ideasboard/other');
+});
+
+test('the ideate manifest preserves the installed app identity and entry path',async()=>{
+ const manifest=JSON.parse(await readFile(new URL('../manifest.webmanifest',import.meta.url),'utf8'));
+ assert.equal(manifest.name,'ideate');
+ assert.equal(manifest.short_name,'ideate');
+ assert.equal(manifest.id,'./');
+ assert.equal(manifest.start_url,'./');
+ assert.equal(manifest.share_target.action,'./');
 });
