@@ -1,5 +1,6 @@
 import {resolveCountry} from './atlas.js';
-import {coordinates} from './visual-model.js?v=0.8.0';
+import {findBoundary,fitBoundary,paintBoundary,prepareBoundary,readBoundary} from './map-boundary.js?v=1.7.2';
+import {coordinates,visibleTiles} from './visual-model.js?v=0.8.0';
 
 const endpoint = 'https://photon.komoot.io/api/';
 const areaLayers = ['country','state','county','city','district','locality','other'];
@@ -48,7 +49,13 @@ function placeResults(features) {
     if (seen.has(key)) continue;
     seen.add(key);
     const [kind,zoom] = Object.hasOwn(levels,type) ? levels[type] : levels.other;
-    places.push({label,kind,zoom,lat,lng});
+    const osm = properties.osm_type;
+    const id = properties.osm_id;
+    const area = type === 'state' || type === 'county' ||
+      (type !== 'country' && properties.osm_key === 'boundary' && properties.osm_value === 'administrative');
+    const boundarySource = area && ['R','W'].includes(osm) && Number.isSafeInteger(id) && id > 0 ?
+      {type:osm==='R'?'relation':'way',id} : null;
+    places.push({label,kind,zoom,lat,lng,boundarySource});
   }
   return places.slice(0,8);
 }
@@ -86,8 +93,64 @@ export function bindPlaceSearch(form) {
   const results = form.querySelector('#map-place-results');
   const status = form.querySelector('#map-place-status');
   const dialog = form.closest('dialog');
-  let active;
+  const boundary = form.elements.namedItem('map-boundary');
+  const preview = form.querySelector('#map-boundary-preview');
+  const canvas = preview.querySelector('canvas');
+  const submit = form.querySelector('button[type=submit]');
+  let active, boundaryRequest;
+  let shape = readBoundary(boundary.value);
   let automatic = Boolean(placeZoom(zoom.value));
+
+  function drawPreview() {
+    if (!shape) { preview.hidden = true; return; }
+    preview.hidden = false;
+    const width = preview.clientWidth;
+    if (!width) return;
+    const height = 140;
+    const pin = lat.value && lng.value ? {lat:Number(lat.value),lng:Number(lng.value)} : null;
+    const plan = prepareBoundary(shape,pin);
+    const center = fitBoundary(plan,width,height);
+    paintBoundary(canvas,plan,visibleTiles(center,center.z,width,height),center.z,width,height,pin);
+  }
+
+  function cancelBoundary() {
+    if (!boundaryRequest) return;
+    boundaryRequest.abort();
+    boundaryRequest = null;
+    if (!form.dataset.saving) submit.disabled = false;
+  }
+
+  function storeBoundary(value) {
+    shape = value;
+    boundary.value = value ? JSON.stringify(value) : '';
+    drawPreview();
+  }
+
+  async function loadBoundary(point) {
+    if (!point.boundarySource) return;
+    const request = new AbortController();
+    const timer = setTimeout(() => request.abort(),16000);
+    boundaryRequest = request;
+    submit.disabled = true;
+    status.textContent = 'Pin set. Loading the region boundary…';
+    try {
+      const shape = await findBoundary(point.boundarySource,request.signal);
+      if (boundaryRequest !== request || !form.isConnected || !dialog.open) return;
+      storeBoundary(shape);
+      status.textContent = shape ? 'Pin and boundary ready for ' + point.label + '.' : 'Pin set. No boundary data was found for this place.';
+      form.dispatchEvent(new Event('input',{bubbles:true}));
+    } catch {
+      if (boundaryRequest === request && form.isConnected && dialog.open) {
+        status.textContent = 'Pin set. The boundary is temporarily unavailable.';
+      }
+    } finally {
+      clearTimeout(timer);
+      if (boundaryRequest === request) {
+        boundaryRequest = null;
+        if (!form.dataset.saving) submit.disabled = false;
+      }
+    }
+  }
 
   function clearResults() {
     active?.abort();
@@ -109,6 +172,8 @@ export function bindPlaceSearch(form) {
 
   location.addEventListener('input',() => {
     clearResults();
+    cancelBoundary();
+    storeBoundary(null);
     if (automatic) {
       lat.value = lng.value = zoom.value = '';
       automatic = false;
@@ -123,6 +188,7 @@ export function bindPlaceSearch(form) {
     automatic = false;
     zoom.value = '';
     status.textContent = 'Using the coordinates you enter.';
+    drawPreview();
   });
 
   async function lookup() {
@@ -156,7 +222,10 @@ export function bindPlaceSearch(form) {
         button.onclick = () => {
           location.value = match.label;
           clearResults();
+          cancelBoundary();
+          storeBoundary(null);
           setPoint(match);
+          loadBoundary(match);
           location.focus();
         };
         const row = document.createElement('li');
@@ -184,5 +253,15 @@ export function bindPlaceSearch(form) {
     event.preventDefault();
     if (!search.disabled) lookup();
   });
-  dialog.addEventListener('close',clearResults,{once:true});
+  drawPreview();
+  const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => {
+    if (form.isConnected) drawPreview();
+    else observer.disconnect();
+  }) : null;
+  observer?.observe(preview);
+  dialog.addEventListener('close',() => {
+    clearResults();
+    cancelBoundary();
+    observer?.disconnect();
+  },{once:true});
 }

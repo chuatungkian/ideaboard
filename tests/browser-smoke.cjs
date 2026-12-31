@@ -339,15 +339,36 @@ const assert=require('node:assert/strict');
    geometry:{type:'Point',coordinates:[lng,lat]},properties:{name:label,type,...parents}
  });
  const places = {
-   'Ontario, Canada':[place('Ontario','state',-86.000977,50.000678,{country:'Canada'})],
+   'Ontario, Canada':[place('Ontario','state',-86.000977,50.000678,{country:'Canada',osm_type:'R',osm_id:68841})],
    'Bedok North, Singapore':[place('Bedok North','locality',103.9360164,1.3304271,{district:'Bedok',country:'Singapore'})],
-   'King, Washington':[place('King','county',-121.816,47.4902,{state:'Washington',country:'United States'})]
+   'King, Washington':[place('King','county',-121.816,47.4902,{state:'Washington',country:'United States',osm_type:'R',osm_id:1153346})]
  };
  await page.route('https://photon.komoot.io/api/**',route=>{
    const params=new URL(route.request().url()).searchParams;
    const query=params.get('q');
    if(query==='King, Washington')assert.deepEqual(params.getAll('layer'),['county']);
    return route.fulfill({json:{features:places[query]||[]},headers:{'access-control-allow-origin':'*'}});
+ });
+ const outlines = {
+   '68841':[[-95,42],[-75,42],[-75,56],[-95,56],[-95,42]],
+   '1153346':[[-122.54,47.08],[-121.06,47.08],[-121.06,47.78],[-122.54,47.78],[-122.54,47.08]]
+ };
+ await page.route('https://overpass.private.coffee/api/interpreter**',route=>{
+   const query=new URL(route.request().url()).searchParams.get('data');
+   const id=query?.match(/relation\((\d+)\)/)?.[1];
+   assert.ok(outlines[id],query);
+   if(id==='68841')return route.fulfill({status:503,body:'Temporary boundary service failure',headers:{'access-control-allow-origin':'*'}});
+   const path=outlines[id];
+   const members=[path.slice(0,3),path.slice(2)].map((segment,index)=>({
+     type:'way',ref:index+1,role:'outer',geometry:segment.map(([lon,lat])=>({lon,lat}))
+   }));
+   return route.fulfill({json:{elements:[{type:'relation',id:Number(id),members}]},headers:{'access-control-allow-origin':'*'}});
+ });
+ await page.route('https://api.openstreetmap.org/api/0.6/relation/68841/full.json',route=>{
+   const points=outlines['68841'].slice(0,-1).map(([lon,lat],index)=>({type:'node',id:index+1,lon,lat}));
+   const elements=[...points,{type:'way',id:8,nodes:[1,2,3,4,1]},
+     {type:'relation',id:68841,members:[{type:'way',ref:8,role:'outer'}]}];
+   return route.fulfill({json:{elements},headers:{'access-control-allow-origin':'*'}});
  });
  await page.getByRole('button',{name:'Add place',exact:true}).click();
  await page.getByRole('textbox',{name:'Title',exact:true}).fill('King County QA');
@@ -357,8 +378,10 @@ const assert=require('node:assert/strict');
  await location.press('Enter');
  await page.getByRole('button',{name:'Ontario, Canada State or province',exact:true}).click();
  assert.equal(await latitude.inputValue(),'50.000678');
+ await page.locator('#map-boundary-preview').waitFor();
  await location.fill('Bedok North, Singapore');
  assert.equal(await latitude.inputValue(),'');
+ assert.equal(await page.locator('#map-boundary-preview').isHidden(),true);
  await page.getByRole('button',{name:'Find place',exact:true}).click();
  await page.getByRole('button',{name:'Bedok North, Bedok, Singapore Locality',exact:true}).click();
  assert.equal(await latitude.inputValue(),'1.3304271');
@@ -366,12 +389,30 @@ const assert=require('node:assert/strict');
  await location.press('Enter');
  await page.getByRole('button',{name:'King, Washington, United States County',exact:true}).click();
  assert.equal(await latitude.inputValue(),'47.4902');
+ await page.locator('#map-boundary-preview').waitFor();
  await page.getByRole('button',{name:'Publish',exact:true}).click();
  await page.locator('.geo-marker').getByText('King County QA',{exact:true}).waitFor();
  assert.equal(await page.locator('.geo-atlas').isHidden(),true);
  const mapped=await page.evaluate(()=>JSON.parse(localStorage.getItem('ideaboard-v1')).posts.find(post=>post.title==='King County QA'));
  assert.deepEqual([mapped.lat,mapped.lng,mapped.presentation.map_zoom],[47.4902,-121.816,9]);
  assert.equal(mapped.location,'King, Washington, United States');
+ assert.equal(mapped.presentation.map_boundary.length,1);
+ const outline=page.getByRole('img',{name:'Boundary of King, Washington, United States'});
+ await outline.waitFor();
+ const fitted=await outline.evaluate(canvas=>{
+   const {width,height}=canvas;
+   const pixels=canvas.getContext('2d').getImageData(0,0,width,height).data;
+   let left=width,right=0,top=height,bottom=0;
+   for(let y=0;y<height;y++) for(let x=0;x<width;x++) if(pixels[(y*width+x)*4+3]){
+     left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+   }
+   return left>5&&right<width-5&&top>5&&bottom<height-5&&left<right&&top<bottom;
+ });
+ assert.equal(fitted,true,'The complete outline should fit within the map.');
+ await page.getByRole('button',{name:'World',exact:true}).click();
+ assert.equal(await outline.isHidden(),true);
+ await page.locator('.geo-list').getByRole('button',{name:/King County QA/}).click();
+ await outline.waitFor();
  await page.getByRole('button',{name:'Board layout: Map',exact:true}).click();
  await page.locator('#layout-gallery .layout-card[data-layout="Table"]').click();
  await page.getByRole('button',{name:'Apply layout',exact:true}).click();
