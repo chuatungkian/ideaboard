@@ -708,3 +708,14 @@ dialog:has(#layout-gallery) form{grid-template-columns:minmax(0,1fr)}
 .mirror-card{min-width:0;overflow-wrap:anywhere;padding:.85rem;background:var(--surface);border:1px dashed var(--accent);border-radius:12px}
 .mirror-meta{font-size:.8rem;color:var(--muted);margin-bottom:.5rem}
 .mirror-card h3{margin:.3rem 0}.mirror-card .actions{margin-top:.75rem;flex-wrap:wrap}.mirror-card .rich-body{max-height:16rem;overflow:auto}
+
+.ideate-compose-feedback:empty{display:none}
+.ideate-compose-feedback{margin:0;color:var(--ink);font-size:.88rem;overflow-wrap:anywhere}
+.ideate-compose-footer{display:flex;align-items:center;justify-content:flex-end;gap:.75rem}
+.ideate-compose-footer button{flex:none}
+#toast button{margin-inline-start:.75rem;min-height:2.25rem}
+@media(max-width:700px),(pointer:coarse){
+ #modal[data-studio-panel=editor]{position:fixed;inset:calc(var(--ideate-editor-top,0px) + 6px) 0 auto;margin:0 auto;max-height:calc(var(--ideate-editor-height,100dvh) - 12px);overflow:hidden}
+ #modal[data-studio-panel=editor] .modal-scroll{max-height:calc(var(--ideate-editor-height,100dvh) - 14px);padding-bottom:0;scroll-padding-bottom:5rem}
+ .ideate-compose-footer{position:sticky;bottom:0;z-index:2;background:var(--surface,var(--page));border-top:1px solid var(--border);padding:.58rem 0 max(.58rem,env(safe-area-inset-bottom));margin-top:.5rem}
+}

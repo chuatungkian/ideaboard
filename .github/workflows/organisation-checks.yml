@@ -21,6 +21,7 @@ jobs:
           node tests/phase19-browser-smoke.cjs
           node tests/knowledge-publishing-browser-smoke.cjs
           node tests/auth-toolbar-browser-smoke.cjs
+          node tests/usability-browser-smoke.cjs
           node tests/phase9-browser-smoke.cjs
           node tests/shared-text-browser-smoke.cjs
           node tests/phase8-browser-smoke.cjs

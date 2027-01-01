@@ -1,4 +1,4 @@
-# ideate v1.7.4
+# ideate v1.8.0
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -341,3 +341,7 @@ The app, downloads, installable web app and repository documentation use the ide
 ### v1.7.4 — Production URL
 
 New board links, invitations, publication links and sign-in callbacks use /ideate/. Links to the former site are normalised when opened from inside ideate. The installable app keeps its original manifest identity.
+
+### v1.8.0 — Everyday usability
+
+Board invitations carry the code through sign-in and email confirmation. After joining, the board offers posting when the membership permits it. The mobile composer keeps Publish in view and retains the draft and successfully uploaded files while retrying an upload. Board view, filters and scroll position are remembered as you navigate. Sharing explains the audience and access before copying, and common post moves and archive changes offer immediate Undo.

@@ -1,4 +1,5 @@
 import {appBaseURL} from './model.js?v=1.7.4';
+import {boardInvitation} from './ease-of-use.js?v=1.8.0';
 import {workspaceTables,boardTables,emptyDelta,applyDelta,manifest,materialize,mergeBoard,validDelta,retryDelay,createMetrics} from './phase9h-sync.js?v=0.9.2';
 import {resumableUpload,storageEndpoint,CHUNK} from './phase9-infra.js?v=0.9.0';
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=0.6.3';
@@ -10,12 +11,18 @@ export const user=()=>session?.user;
 async function auth(path,body){let r=await fetch(SUPABASE_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});let data=await r.json();if(!r.ok)throw Error(r.status===429?'Sign-in rate limit reached. Use an existing account or retry after the administrator has reviewed the authentication limits.':data.msg||data.message||data.error_description||'Authentication failed');return data}
 function store(s){if(session?.user?.id!==s?.user?.id){scoped.clear();scopeLocks.clear();syncMode=null;generation++}session=s;sessionStorage.setItem('ib-session',JSON.stringify(s))}
 export const redirectURL=appBaseURL;
-export async function requestPasswordReset(email){const address=String(email||'').trim();if(!address||!address.includes('@'))throw Error('Enter your email address');try{await auth('recover?redirect_to='+encodeURIComponent(redirectURL(location)),{email:address})}catch(err){if(/rate limit/i.test(err.message))throw Error('Too many requests. Wait before trying again.');throw Error('Unable to request a reset link right now. Please try again later.')}return true}
+function authRedirect(invite) {
+ const target=new URL(redirectURL(location));
+ const code=boardInvitation(invite);
+ if(code)target.searchParams.set('invite',code);
+ return target.href;
+}
+export async function requestPasswordReset(email,invite){const address=String(email||'').trim();if(!address||!address.includes('@'))throw Error('Enter your email address');try{await auth('recover?redirect_to='+encodeURIComponent(authRedirect(invite)),{email:address})}catch(err){if(/rate limit/i.test(err.message))throw Error('Too many requests. Wait before trying again.');throw Error('Unable to request a reset link right now. Please try again later.')}return true}
 export const hasPasswordRecovery=()=>Boolean(passwordRecovery);
 function clearLocalSession(){generation++;stopRealtime();scoped.clear();scopeLocks.clear();syncMode=null;session=null;refreshing=null;sessionStorage.removeItem('ib-session')}
 export async function discardPasswordRecovery(){const recovery=passwordRecovery;passwordRecovery=null;if(recovery)try{await fetch(SUPABASE_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+recovery.access}})}catch{/* recovery credentials are already discarded */}}
 export async function completePasswordRecovery(password){const recovery=passwordRecovery;if(!recovery)throw Error('Request a new password reset link.');if(recovery.expires<=Date.now()/1000){await discardPasswordRecovery();throw Error('Reset link expired. Request a new one.')}if(typeof password!=='string'||password.length<8)throw Error('Choose a password of at least 8 characters.');const response=await fetch(SUPABASE_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+recovery.access,'Content-Type':'application/json'},body:JSON.stringify({password})});if(!response.ok){const info=await response.json().catch(()=>({}));if(response.status===401||response.status===403){await discardPasswordRecovery();throw Error('Reset link is invalid or expired. Request a new one.')}throw Error(response.status===429?'Too many attempts. Please wait before trying again.':info.msg||info.message||'Password could not be updated. Check the password requirements.')}await discardPasswordRecovery();return true}
-export async function login(email,password,signup=false){const path=signup?'signup?redirect_to='+encodeURIComponent(redirectURL(location)):'token?grant_type=password';let s=await auth(path,{email,password});if(s.access_token)store(s);return s}
+export async function login(email,password,signup=false,invite){const path=signup?'signup?redirect_to='+encodeURIComponent(authRedirect(invite)):'token?grant_type=password';let s=await auth(path,{email,password});if(s.access_token)store(s);return s}
 // Supabase email verification links may return an implicit-flow session in the URL fragment.
 // Remove credentials from browser history immediately, then validate the access token with Auth.
 export async function acceptAuthCallback(loc=location,hist=history){const hash=String(loc.hash||'');const params=new URLSearchParams(hash.slice(1));if(!params.has('access_token')&&!params.has('error')&&!params.has('error_code'))return false;hist.replaceState(null,'',loc.pathname+(loc.search||''));if(params.has('error')||params.has('error_code'))throw Error(params.get('error_description')||'Email confirmation failed. Sign in again.');
