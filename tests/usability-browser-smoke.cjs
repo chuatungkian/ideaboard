@@ -98,6 +98,91 @@ async function desktop(browser) {
   }
 }
 
+async function spreadsheetAndLanding(browser,width) {
+  const context = await browser.newContext({
+    viewport:{width,height:850},hasTouch:width<600,isMobile:width<600,serviceWorkers:'block'
+  });
+  try {
+    const spreadsheet = {...board,layout:'Table',presentation:{table_columns:Array.from({length:9},(_,i) => (
+      {id:'col'+i,title:'Column '+(i+1),width:145}
+    ))}};
+    const posts = [testPost('First response',1),testPost('Second response',2)];
+    await context.addInitScript(data => {
+      localStorage.setItem('ideaboard-v1',JSON.stringify(data));
+    },{boards:[spreadsheet,other],posts,comments:[],reactions:[],visual_objects:[]});
+    const page = await context.newPage();
+    page.setDefaultTimeout(10000);
+    const ui = actions(page);
+    await page.goto(root);
+    await page.locator('.workspace-launcher').waitFor();
+    const widths = await page.evaluate(() => {
+      const rect = selector => document.querySelector(selector).getBoundingClientRect();
+      const sizes = selector => [...document.querySelectorAll(selector)]
+        .map(el => el.getBoundingClientRect()).filter(box => box.width>0).map(box => box.height);
+      return {
+        actions:sizes('.sectionhead .dashboard-view-controls button'),
+        header:sizes('#app > .compact-header :is(.nav-global-search,.nav-trigger,.nav-notifications)'),
+        tiles:sizes('.tile .tile-actions button'),
+        launch:sizes('.workspace-launcher > button'),
+        launchEdge:rect('.workspace-launcher').right,
+        searchEdge:rect('.sectionhead #search').right,
+        sectionEdge:rect('.sectionhead').right,
+        pageWidth:document.documentElement.scrollWidth,
+        viewportWidth:document.documentElement.clientWidth,
+        color:getComputedStyle(document.documentElement).getPropertyValue('--page').trim()
+      };
+    });
+    for (const sizes of [widths.actions,widths.header,widths.tiles,widths.launch]) {
+      assert.ok(sizes.length>=2);
+      assert.equal(new Set(sizes).size,1);
+    }
+    assert.ok(Math.abs(widths.searchEdge-widths.sectionEdge)<2);
+    assert.ok(Math.abs(widths.launchEdge-widths.sectionEdge)<2);
+    assert.ok(widths.pageWidth<=widths.viewportWidth+2);
+    assert.equal(widths.color,'#f5f8fc');
+    await page.getByRole('textbox',{name:'Search boards',exact:true}).fill('First response');
+    assert.equal(await page.locator('.tile').count(),1);
+    await ui.openBoard('Workshop');
+    const boardSearchAligned = () => page.evaluate(() => {
+      const toolbar = document.querySelector('#board-toolbar');
+      const style = getComputedStyle(toolbar);
+      const innerRight = toolbar.getBoundingClientRect().right-parseFloat(style.paddingRight)-parseFloat(style.borderRightWidth);
+      return Math.abs(innerRight-toolbar.querySelector('.board-toolbar-search').getBoundingClientRect().right)<2;
+    });
+    assert.ok(await boardSearchAligned());
+    await page.getByRole('button',{name:'Expand board toolbar',exact:true}).click();
+    assert.ok(await boardSearchAligned());
+
+    const table = page.locator('.editable-table');
+    const scroll = page.locator('.table-editor .tablewrap');
+    await table.waitFor();
+    await scroll.evaluate(el => {el.scrollLeft=120});
+    await page.getByRole('button',{name:'Select posts',exact:true}).click();
+    const first = table.getByRole('checkbox',{name:'Select First response',exact:true});
+    const second = table.getByRole('checkbox',{name:'Select Second response',exact:true});
+    await first.evaluate(el => el.focus({preventScroll:true}));
+    await first.press('Space');
+    assert.equal(await first.isChecked(),true);
+    assert.equal(await first.evaluate(el => el===document.activeElement),true);
+    assert.equal(await scroll.evaluate(el => el.scrollLeft),120);
+    await second.check();
+    assert.equal(await second.isChecked(),true);
+
+    await page.getByRole('button',{name:'Selected (2)',exact:true}).click();
+    await ui.modal.locator('[name=operation]').selectOption('Archive');
+    await ui.press('Apply');
+    await first.waitFor({state:'detached'});
+    assert.equal(await table.locator('tbody tr').count(),0);
+    const archived = await page.evaluate(() => JSON.parse(localStorage.getItem('ideaboard-v1')).posts);
+    assert.equal(archived.filter(post => post.archived).length,2);
+    await page.getByRole('button',{name:'Done selecting',exact:true}).click();
+    assert.equal(await table.getByRole('columnheader',{name:'Select',exact:true}).count(),0);
+    console.log('PASS spreadsheet selection, right-aligned search and landing controls at '+width+'px');
+  } finally {
+    await context.close();
+  }
+}
+
 async function cloudFixture(context, role, guest) {
   const state = {joined:false,posts:[],uploads:[],redirect:null};
   const session = {access_token:'qa-invite',refresh_token:'qa-refresh',expires_in:7200,user:{id:visitorId,is_anonymous:guest}};
@@ -222,6 +307,7 @@ async function signIn(browser, confirmEmail) {
   const browser = await chromium.launch({headless:true,args:['--no-sandbox'],
     ...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
   try {
+    for (const width of [320,390,768,1440]) await spreadsheetAndLanding(browser,width);
     await desktop(browser);
     await mobile(browser);
     await signIn(browser,false);

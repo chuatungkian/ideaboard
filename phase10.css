@@ -2,9 +2,9 @@
    backgrounds and card colours remain the source of truth. */
 :root {
   --studio-radius:10px; --studio-space:16px;
-  --studio-sidebar:#20354f; --studio-sidebar-ink:#f4f7fb;
-  --studio-sidebar-muted:#b9cbe1; --studio-sidebar-active:#3c5679;
-  --studio-sidebar-line:#405775;
+  --studio-sidebar:#28415e; --studio-sidebar-ink:#f4f7fb;
+  --studio-sidebar-muted:#b9cbe1; --studio-sidebar-active:#426184;
+  --studio-sidebar-line:#496586;
   --studio-elevation:0 2px 5px var(--shadow),0 5px 20px -15px var(--shadow);
 }
 [data-scheme=maroon]{--studio-sidebar:#4e2b3b;--studio-sidebar-muted:#e4c6d1;--studio-sidebar-active:#78475e;--studio-sidebar-line:#785366}
@@ -181,3 +181,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* Align paired inputs and action buttons along their control baseline. */
 .p13-row:has(>label){align-items:flex-end}.p13-row:has(>label)>button{align-self:flex-end;margin-bottom:0}.p13-row>label{margin-bottom:0}
 @media(max-width:600px){.p13-row:has(>label)>button{flex:0 0 auto}}
+
+/* Keep row selection accessible while horizontally scrolling a spreadsheet. */
+.editable-table .table-post-selection{position:sticky;inset-inline-start:0;z-index:1;min-width:0;width:3rem;padding:.35rem;text-align:center;background:var(--surface)}
+.editable-table thead .table-post-selection{background:var(--raised);font-size:.8em}
+.editable-table .table-post-selection:has(input:checked){background:var(--tint)}
+.table-post-selection .select-post{display:grid;place-items:center;min-width:36px;min-height:36px;margin:0;cursor:pointer}
+.table-post-selection input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+@media print{.editable-table .table-post-selection{display:none}}

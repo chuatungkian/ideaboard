@@ -1,4 +1,4 @@
-# ideate v1.8.0
+# ideate v1.8.1
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -345,3 +345,7 @@ New board links, invitations, publication links and sign-in callbacks use /ideat
 ### v1.8.0 — Everyday usability
 
 Board invitations carry the code through sign-in and email confirmation. After joining, the board offers posting when the membership permits it. The mobile composer keeps Publish in view and retains the draft and successfully uploaded files while retrying an upload. Board view, filters and scroll position are remembered as you navigate. Sharing explains the audience and access before copying, and common post moves and archive changes offer immediate Undo.
+
+### v1.8.1 — Spreadsheet selection and layout polish
+
+Spreadsheet rows support post selection and the existing bulk actions. Search fields line up with the right edge, landing-page buttons are sized consistently, and the default light palette is slightly brighter.
