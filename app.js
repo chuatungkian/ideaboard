@@ -1317,7 +1317,7 @@ globalThis.addEventListener?.('ib-upload-progress',ev=>{
  if(modal.open&&feedback)feedback.textContent=message;else toast(message);
 });
 globalThis.addEventListener?.('offline',enterOffline);globalThis.addEventListener?.('online',()=>{if(online)restoreCloud()});
-if('serviceWorker' in navigator&&location.protocol?.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=1.8.1').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol?.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=1.8.2').catch(()=>{});
 syncAppearance();
 const authParams=new URLSearchParams(location.search),initialInvite=boardInvitation(authParams.get('invite'));
 if(initialInvite)rememberInvitation(initialInvite);

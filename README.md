@@ -1,4 +1,4 @@
-# ideate v1.8.1
+# ideate v1.8.2
 An original, responsive collaboration workspace for classrooms and teams. Dependency-free ES modules; static hosting compatible (including GitHub Pages).
 
 ## Quick start
@@ -349,3 +349,7 @@ Board invitations carry the code through sign-in and email confirmation. After j
 ### v1.8.1 — Spreadsheet selection and layout polish
 
 Spreadsheet rows support post selection and the existing bulk actions. Search fields line up with the right edge, landing-page buttons are sized consistently, and the default light palette is slightly brighter.
+
+### v1.8.2 — Spreadsheet row actions
+
+Spreadsheet row actions stay on a single line. Wide spreadsheets scroll horizontally within the board.

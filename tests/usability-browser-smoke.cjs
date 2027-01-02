@@ -109,6 +109,10 @@ async function spreadsheetAndLanding(browser,width) {
     const posts = [testPost('First response',1),testPost('Second response',2)];
     await context.addInitScript(data => {
       localStorage.setItem('ideaboard-v1',JSON.stringify(data));
+      const [source,target] = data.posts;
+      localStorage.setItem('ib-p13-local:knowledge_edges',JSON.stringify([
+        {id:crypto.randomUUID(),source_post:source.id,target_post:target.id}
+      ]));
     },{boards:[spreadsheet,other],posts,comments:[],reactions:[],visual_objects:[]});
     const page = await context.newPage();
     page.setDefaultTimeout(10000);
@@ -156,6 +160,21 @@ async function spreadsheetAndLanding(browser,width) {
     const table = page.locator('.editable-table');
     const scroll = page.locator('.table-editor .tablewrap');
     await table.waitFor();
+    await table.getByRole('button',{name:'Connection: Second response',exact:true}).waitFor();
+    const rowActionsFit = () => table.locator('tbody tr').first().locator('.table-cell-actions').evaluate(group => {
+      const cell = group.closest('td').getBoundingClientRect();
+      const buttons = [...group.querySelectorAll(':scope > button,:scope > .touch-drag,.ck-post-controls button')]
+        .map(control => control.getBoundingClientRect());
+      const centers = buttons.map(rect => (rect.top+rect.bottom)/2);
+      return buttons.length >= 5 && Math.max(...centers)-Math.min(...centers)<2 &&
+        buttons.every(rect => rect.right <= cell.right);
+    });
+    assert.ok(await rowActionsFit(),'Spreadsheet row actions should fit on one line');
+    await page.getByRole('button',{name:'+ Add column',exact:true}).click();
+    await table.getByRole('textbox',{name:'Column title New column',exact:true}).waitFor();
+    assert.ok(await rowActionsFit(),'Row actions should still fit after a column is added');
+    assert.ok(await scroll.evaluate(el => el.scrollWidth>el.clientWidth &&
+      document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
     await scroll.evaluate(el => {el.scrollLeft=120});
     await page.getByRole('button',{name:'Select posts',exact:true}).click();
     const first = table.getByRole('checkbox',{name:'Select First response',exact:true});
@@ -307,7 +326,7 @@ async function signIn(browser, confirmEmail) {
   const browser = await chromium.launch({headless:true,args:['--no-sandbox'],
     ...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
   try {
-    for (const width of [320,390,768,1440]) await spreadsheetAndLanding(browser,width);
+    for (const width of [320,390,768,1280,1440]) await spreadsheetAndLanding(browser,width);
     await desktop(browser);
     await mobile(browser);
     await signIn(browser,false);
